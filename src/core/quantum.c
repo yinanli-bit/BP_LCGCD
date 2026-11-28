@@ -121,6 +121,7 @@ QuantumStatus quantum_code_init(QuantumCode *code,
     return QUANTUM_OK;
 }
 
+//获取measured syndrome
 QuantumStatus quantum_code_syndrome(const QuantumCode *code, const Pauli *error,
                                     size_t length, BitVector *syndrome)
 {

@@ -1,3 +1,21 @@
 /build/
 /build-*/
+
+
+# Generated quantum matrices
+/assets/quantum/*
+
+# Keep unit test matrices
+!/assets/quantum/five_qubit_hx.txt
+!/assets/quantum/five_qubit_hz.txt
+
+# Simulation results
 /results/
+
+
+# Build files
+/build/
+
+# Python cache
+__pycache__/
+*.pyc

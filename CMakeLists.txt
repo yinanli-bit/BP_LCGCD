@@ -81,6 +81,9 @@ if(BUILD_TESTING)
     set_tests_properties(quantum_decoder PROPERTIES TIMEOUT 30)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
+        add_test(NAME qldpc_generator COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/qldpc_generator_test.py")
+        set_tests_properties(qldpc_generator PROPERTIES TIMEOUT 30)
         add_test(NAME quantum_sim_cli COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/quantum_sim_cli.py" "$<TARGET_FILE:bp_lcgcd>"
             "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/quantum-sim")

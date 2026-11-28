@@ -13,7 +13,58 @@ cmake --build build/quantum -j 4
 python3 tools/plot_quantum.py results/quantum/run.csv
 ```
 
-作图需 matplotlib。当前 main.c 只保留 Quantum 仿真与帮助入口，已删除旧经典单帧、AWGN 单点/配对、SLVA demo 及其参数解析。旧 CLI 的两项测试注册已移除，保留 17 项库测试和一个 Quantum CLI 测试，共 18 项。TASK1/TASK2 的数学与算法实现未改动。
+作图需 matplotlib。当前 main.c 只保留 Quantum 仿真与帮助入口，已删除旧经典单帧、AWGN 单点/配对、SLVA demo 及其参数解析。旧 CLI 的两项测试注册已移除，保留 17 项库测试和一个 Quantum CLI 测试；另增加一个 QLDPC 生成器测试，共 19 项。TASK1/TASK2 的数学与算法实现未改动。
+
+## 生成论文中的 QLDPC 校验矩阵
+
+[tools/generate_qldpc.py](tools/generate_qldpc.py) 使用 Python 3.10+ 标准库，按本地 Panteleev、Kalachev（2021）论文 *Degenerate Quantum LDPC Codes With Good Finite Length Performance* 的 §4.2、§5 和 Appendix B 构造 A1–A6（GB）、B1–B3（GHP）、C1–C2（HP）。D/E/F 暂未实现。参数直接取自 Appendix B 的多项式及多项式矩阵，二进制矩阵由通用循环矩阵、块矩阵和 Kronecker 积展开。
+
+```bash
+# 在项目根目录执行；也可以从其他目录用脚本的完整路径运行
+python3 tools/generate_qldpc.py --code A5
+python3 tools/generate_qldpc.py --code all
+```
+
+输出为 `assets/quantum/<码型>/hx.txt` 和 `hz.txt`，例如 [A3/hx.txt](assets/quantum/A3/hx.txt)、[A3/hz.txt](assets/quantum/A3/hz.txt)。首行为 `rows cols`，随后每行以空格分隔 0/1，与原有 five-qubit 输入格式相同。生成全部码型的 22 个矩阵文件合计约 270 MiB，主要来自 C1 的稠密文本输出。
+
+循环矩阵严格采用论文的列向量约定：`P e_j = e_((j+1) mod ell)`，即 `P[r,c]=1` 当且仅当 `r=(c+1) mod ell`。多项式 `a(x)=sum a_s x^s` 展开为 `sum a_s P^s`，系数是矩阵的**第一列**；转置对应指数 `s → -s mod ell`。
+
+论文的 CSS 校验矩阵 `H_X`、`H_Z` 分别描述 X、Z 校验，不能直接作为本仓库同一组稳定子的两部分输入。生成器保存的是纵向补零后的 **`hx=[H_X;0]`、`hz=[0;H_Z]`**：前半行是纯 X 稳定子，后半行是纯 Z 稳定子。这 11 个码的原始矩阵均为 `(N/2)×N`，保存后两文件均为 `N×N`。GF(2) 消元只用于算秩，全部原始校验行（包括线性相关行）仍保留在输出 Tanner 图中。
+
+每次生成前自动检查 `H_X H_Z^T=0`、GF(2) 秩、码长、`K=N-rank(H_X)-rank(H_Z)`，以及两种 CSS 矩阵完整的行重/列重分布。以下指标已实际生成并验证，与论文 Table 1 一致；秩由二进制消元计算，表中的每个秩同时适用于 X、Z 矩阵。
+
+| 码型 | 码族 | N | K | rank X / Z | CSS 行重 | CSS 列重 |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| A1 | GB | 254 | 28 | 113 / 113 | 10 | 5 |
+| A2 | GB | 126 | 28 | 49 / 49 | 10 | 5 |
+| A3 | GB | 48 | 6 | 21 / 21 | 8 | 4 |
+| A4 | GB | 46 | 2 | 22 / 22 | 8 | 4 |
+| A5 | GB | 180 | 10 | 85 / 85 | 8 | 4 |
+| A6 | GB | 900 | 50 | 425 / 425 | 8 | 4 |
+| B1 | GHP | 882 | 24 | 429 / 429 | 6 | 3 |
+| B2 | GHP | 882 | 48 | 417 / 417 | 8 | 3、5，各一半 |
+| B3 | GHP | 1270 | 28 | 621 / 621 | 6 | 3 |
+| C1 | HP | 7938 | 578 | 3680 / 3680 | 10 | 5 |
+| C2 | HP | 1922 | 50 | 936 / 936 | 6 | 3 |
+
+权重口径是**原始 CSS 矩阵**：补零后每个文件多出 `N/2` 个零行，非零行重、列重不变；合并后的 Pauli Tanner 图每个 qubit 的度数为两份 CSS 列重之和。最小距离和 girth 未作为本生成器的验证项目。
+
+可直接使用现有 `--quantum` 入口运行 A3 小规模仿真（不改译码器、信道或仿真流程）：
+
+```bash
+cmake -S . -B build/quantum -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/quantum -j 4
+python3 tools/generate_qldpc.py --code A3
+mkdir -p results/quantum
+./build/quantum/bp_lcgcd --quantum \
+  assets/quantum/A3/hx.txt assets/quantum/A3/hz.txt \
+  0.08 0.08 0.01 16 0 4 0.625 2 16 2026 results/quantum/A3-smoke.csv > /dev/null
+ctest --test-dir build/quantum --output-on-failure
+```
+
+这组参数依次表示单个 `p=0.08` 点、最多 16 帧、不设失败帧目标、BP 最多 4 次迭代、NMS scale 为 0.625、delta 为 2、候选上限 16、seed 为 2026。QNMS 和 BP-LCGCD 共用每一帧的物理 Pauli error 与 syndrome，逻辑成功仍按已有的 `E XOR R in rowspan(S)` 判据统计。重定向仅隐藏现有搜索教学输出，终端仍显示简短汇总，结果写入 CSV。也可在 `run_quantum_sim.sh` 顶部将 `HX`、`HZ` 改为 A3 文件路径再运行脚本。
+
+上述 A3 命令已实际运行：入口识别 `n=48, m=48, k=6`，两译码器均完成 16 帧；QNMS 逻辑失败 8 帧，BP-LCGCD 失败 7 帧，后者共评估 128 个 LC 候选。此处仅验证输入和调用链可用，不作为性能结论。Release 构建后的 CTest 为 19/19 通过，其中生成器测试包含移位方向、块展开、HP 坐标、全部 11 种码的 Table 1 校验，以及 A3 补零文件往返检查。
 
 以下的经典 CLI 命令与 S0～S17 内容是历史开发记录，不再属于当前 executable 的入口；经典算法库及 API 单元测试仍然保留。
 

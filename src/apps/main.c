@@ -116,23 +116,22 @@ int main(int argc, char *argv[])
     FILE *hxFp=fopen(simPara.hxFile,"r"), *hzFp=fopen(simPara.hzFile,"r"), *rsltFp=NULL;
     int exitCode=CLI_FAILURE;
 
-    if (!hxFp || !hzFp || binary_matrix_load(hxFp,&hx)!=GF2_OK ||
-        binary_matrix_load(hzFp,&hz)!=GF2_OK || quantum_code_init(&quantumCode,&hx,&hz)!=QUANTUM_OK) {
+    if (!hxFp || !hzFp || binary_matrix_load(hxFp,&hx)!=GF2_OK || binary_matrix_load(hzFp,&hz)!=GF2_OK || quantum_code_init(&quantumCode,&hx,&hz)!=QUANTUM_OK) {
         fputs("INPUT_ERROR: cannot load commuting Hx/Hz matrices.\n",stderr);
         goto finish;
     }
     fclose(hxFp); hxFp=NULL;
     fclose(hzFp); hzFp=NULL;
+
     size_t n=quantumCode.graph.cols;
     physicalError=malloc(n*sizeof(*physicalError));
     priorLlr=malloc(3*n*sizeof(*priorLlr));
-    if (!physicalError || !priorLlr || bit_vector_init(&syndrome,quantumCode.graph.rows)!=GF2_OK ||
-        qbp_workspace_init(&qnmsDataMem,&quantumCode)!=QUANTUM_OK) {
+
+    if (!physicalError || !priorLlr || bit_vector_init(&syndrome,quantumCode.graph.rows)!=GF2_OK || qbp_workspace_init(&qnmsDataMem,&quantumCode)!=QUANTUM_OK) {
         fputs("INPUT_ERROR: quantum workspace allocation failed.\n",stderr);
         goto finish;
     }
-    QbpConfig bpPara={.max_iterations=(size_t)simPara.maxIterNum,
-        .nms_scale=simPara.nmsScale, .message_clip=quantumSingletonMessage};
+    QbpConfig bpPara={.max_iterations=(size_t)simPara.maxIterNum, .nms_scale=simPara.nmsScale, .message_clip=quantumSingletonMessage};
     QuantumLcgcdConfig lcPara=quantumLcDefaults;
     lcPara.delta=(size_t)simPara.delta;
     lcPara.candidate_limit=simPara.candidateLimit;
@@ -142,9 +141,12 @@ int main(int argc, char *argv[])
         goto finish;
     }
     rsltFp=fopen(simPara.rsltFile,"w");
-    if (!rsltFp) { perror(simPara.rsltFile); goto finish; }
+    if (!rsltFp) {
+         perror(simPara.rsltFile); goto finish; 
+        }
     fputs("p,decoder,frames,logical_failures,ler,bp_iterations_total,bp_iterations_avg,"
           "lc_searches_total,lc_searches_avg,bp_converged_frames\n",rsltFp);
+    
     QbpPrior prior={n,priorLlr,priorLlr+n,priorLlr+2*n};
     fprintf(stderr,"Quantum: n=%zu m=%zu k=%zu BP_iter=%" PRIu64 " scale=%.6g delta=%" PRIu64
         " candidate_limit=%" PRIu64 " seed=%" PRIu64 "\n",n,quantumCode.graph.rows,
@@ -153,12 +155,16 @@ int main(int argc, char *argv[])
 
     for (size_t pointIdx=0; ; ++pointIdx) {
         double p=simPara.pStart+pointIdx*simPara.pStep;
-        if (p>simPara.pStop+simPara.pStep*1e-9) break;
+        if (p>simPara.pStop+simPara.pStep*1e-9) 
+            break;
+
         p=fmin(p,simPara.pStop);
+
         PauliProbabilities chnnlPara;
         double priorXYZ[3];
-        if (quantum_depolarizing_probabilities(p,&chnnlPara)!=QUANTUM_OK ||
-            quantum_prior_llr(&chnnlPara,priorXYZ)!=QUANTUM_OK) {
+
+        //信道+priorXYZ[]计算
+        if (quantum_depolarizing_probabilities(p,&chnnlPara)!=QUANTUM_OK || quantum_prior_llr(&chnnlPara,priorXYZ)!=QUANTUM_OK) {
             fputs("INPUT_ERROR: cannot form finite channel prior.\n",stderr);
             goto finish;
         }
@@ -174,6 +180,7 @@ int main(int argc, char *argv[])
 
             QbpResult qnmsResult;
             QuantumDecodeResult lcResult;
+
             if (qbp_decode(&qnmsDataMem,&bpPara,&prior,&syndrome,&qnmsResult)!=QUANTUM_OK) {
                 fprintf(stderr,"DECODE_ERROR: QNMS p=%.6g frame=%" PRIu64 "\n",p,frmNum);
                 goto finish;
@@ -183,6 +190,7 @@ int main(int argc, char *argv[])
                 fprintf(stderr,"DECODE_ERROR: BP-LCGCD %s\n",status_name(status));
                 goto finish;
             }
+
             QuantumRecoveryCheck qnmsCheck,lcCheck={0};
             quantum_recovery_check(&lcDataMem,physicalError,qnmsResult.hard_estimate,n,&qnmsCheck);
             if (lcResult.candidate_valid)
@@ -203,7 +211,9 @@ int main(int argc, char *argv[])
             lcStat.errFrmNum,(double)lcStat.errFrmNum/frmNum,(double)lcStat.iterNum/frmNum,(double)lcStat.searchNum/frmNum);
         QuantumResultPrint(rsltFp,p,"QNMS",frmNum,&qnmsStat);
         QuantumResultPrint(rsltFp,p,"BP-LCGCD",frmNum,&lcStat);
-        if (ferror(rsltFp) || fflush(rsltFp)!=0) { fputs("IO_ERROR: CSV write failed.\n",stderr); goto finish; }
+        if (ferror(rsltFp) || fflush(rsltFp)!=0) { 
+            fputs("IO_ERROR: CSV write failed.\n",stderr); goto finish; 
+        }
     }
     exitCode=CLI_OK;
 finish:
