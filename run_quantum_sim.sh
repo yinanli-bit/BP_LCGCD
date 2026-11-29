@@ -1,29 +1,52 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 cd -- "$(dirname -- "$0")"
 
-# Edit these values, then run ./run_quantum_sim.sh.
-EXECUTABLE=./build/quantum/bp_lcgcd
-HX=assets/quantum/A2/hx.txt
-HZ=assets/quantum/A2/hz.txt
+# Global parameters. Edit experiments[] in src/apps/main.c for decoder curves.
+EXECUTABLE=${EXECUTABLE:-./build/quantum/bp_lcgcd}
+CODE=${1:-A2}
+OUTPUT_DIR=${2:-results/quantum/manual/$CODE}
 P_START=0.02
 P_STOP=0.12
-P_STEP=0.01
+P_STEP=0.03
 MAX_FRAMES=1000
 MAX_LOGICAL_FAILURES=100
-BP_MAX_ITERATIONS=12
-NMS_SCALE=0.625
-DELTA=8
-CANDIDATE_LIMIT=128
 SEED=2026
-OUTPUT=results/A2/run.csv
+case "$CODE" in
+    A2|B2) ;;
+    *) echo 'Usage: ./run_quantum_sim.sh [A2|B2] [output-directory]' >&2; exit 2 ;;
+esac
+HX=assets/quantum/$CODE/hx.txt
+HZ=assets/quantum/$CODE/hz.txt
+OUTPUT=$OUTPUT_DIR/result.csv
+LOG=$OUTPUT_DIR/run.log
+STDOUT_LOG=$OUTPUT_DIR/stdout.log.xz
 
 if [[ ! -x "$EXECUTABLE" ]]; then
     echo 'Build first: cmake -S . -B build/quantum -DCMAKE_BUILD_TYPE=Release && cmake --build build/quantum -j 4' >&2
     exit 2
 fi
-mkdir -p -- "$(dirname -- "$OUTPUT")"
-# TASK1/2 teaching prints stay unchanged; point summaries go to stderr.
-exec "$EXECUTABLE" --quantum "$HX" "$HZ" "$P_START" "$P_STOP" "$P_STEP" \
-    "$MAX_FRAMES" "$MAX_LOGICAL_FAILURES" "$BP_MAX_ITERATIONS" "$NMS_SCALE" \
-    "$DELTA" "$CANDIDATE_LIMIT" "$SEED" "$OUTPUT" > /dev/null
+mkdir -p -- "$OUTPUT_DIR"
+if [[ -e "$OUTPUT" || -e "$LOG" || -e "$STDOUT_LOG" ]]; then
+    echo "Output already exists in $OUTPUT_DIR; choose a new directory." >&2
+    exit 2
+fi
+printf 'start=%s\ncode=%s\nexecutable=%s\np=%s:%s:%s max_frames=%s failure_target=%s seed=%s\n' \
+    "$(date --iso-8601=seconds)" "$CODE" "$EXECUTABLE" "$P_START" "$P_STEP" "$P_STOP" \
+    "$MAX_FRAMES" "$MAX_LOGICAL_FAILURES" "$SEED" > "$LOG"
+echo "Running $CODE: $OUTPUT (progress: $LOG)" >&2
+# Preserve all teaching stdout compressed with xz; stderr keeps short point summaries.
+set +e
+"$EXECUTABLE" --quantum "$HX" "$HZ" "$P_START" "$P_STOP" "$P_STEP" \
+    "$MAX_FRAMES" "$MAX_LOGICAL_FAILURES" "$SEED" "$OUTPUT" 2>> "$LOG" | xz -T2 -3 > "$STDOUT_LOG"
+pipeline_status=("${PIPESTATUS[@]}")
+set -e
+exit_code=${pipeline_status[0]}
+if (( exit_code == 0 && pipeline_status[1] != 0 )); then exit_code=${pipeline_status[1]}; fi
+if (( exit_code == 0 )) && { [[ ! -s "$OUTPUT" ]] || (( $(wc -l < "$OUTPUT") < 2 )); }; then
+    echo 'CSV missing or contains no result rows.' >> "$LOG"
+    exit_code=4
+fi
+printf 'finish=%s\nexit_code=%s\n' "$(date --iso-8601=seconds)" "$exit_code" >> "$LOG"
+echo "Finished $CODE: exit=$exit_code, $OUTPUT" >&2
+exit "$exit_code"

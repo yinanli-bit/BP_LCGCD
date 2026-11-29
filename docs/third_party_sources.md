@@ -34,4 +34,6 @@ Quantum LC-GCD 复用本项目 `local_constraints_prepare`、`syndrome_trellis_p
 
 ## TASK3：简化的 Quantum main
 
-重新读取固定 commit `439fd79012971bc46f8aa4cdf711f5e81f94b6cb` 的 `main.c`，重点参考 `SnglThrdCodecStatistic`、point loop 和 main 的参数/矩阵/信道/decoder 初始化顺序。新逻辑直接写在本项目 `src/apps/main.c`：一次初始化、point/frame loop、共享物理帧、两算法统计、逐点 CSV。采用接近参考的 `QuantumSimPara`、`errFrmNum/iterNum/frmNum` 命名；没有复制第三方代码或引入其 classical 译码公式。TASK1/TASK2 既有版权及算法保持不变。使用说明见 [quantum_task3.md](quantum_task3.md)。
+重新读取固定 commit `439fd79012971bc46f8aa4cdf711f5e81f94b6cb` 的 `main.c`，重点参考 `SnglThrdCodecStatistic`、point loop 和 main 的参数/矩阵/信道/decoder 初始化顺序。新逻辑直接写在本项目 `src/apps/main.c`：一次初始化、point/frame loop、共享物理帧、逐点 CSV。采用接近参考的 `QuantumSimPara`、`errFrmNum/iterNum/frmNum` 命名；没有复制第三方代码或引入其 classical 译码公式。使用说明见 [quantum_task3.md](quantum_task3.md)。
+
+2026-11-28 按用户要求改为 main.c 中的简单 experiment 数组；再次读取参考缓存，并通过 GitHub 工具核对上述固定 commit 的 main.c 帧循环。新增 fixed BP iterations 是本项目的研究停止策略：只在 `qbp_decode` 的返回条件增加开关，不改变 TASK1 更新公式或 TASK2 后处理数学。默认四个实例使用 fixed T=1/2/4/8 + `BP_POST_ALWAYS`。仍未引入参考工程的 callbacks、多线程、量化或其他框架部分；既有版权声明保留。

@@ -547,6 +547,55 @@ static void test_end_to_end(void)
     quantum_decoder_free(&always); quantum_decoder_free(&failure); quantum_code_free(&code);
 }
 
+static void test_fixed_posterior_to_lcgcd(void)
+{
+    QuantumCode code=make_code(&five);
+    QbpWorkspace bp={0};
+    QuantumDecoderWorkspace wrapped={0},separate={0};
+    QuantumLcgcdConfig cfg=config(2);
+    cfg.post_policy=BP_POST_ALWAYS;
+    cfg.candidate_limit=128;
+    CHECK(qbp_workspace_init(&bp,&code)==QUANTUM_OK);
+    CHECK(quantum_decoder_init(&wrapped,&code,&cfg)==DECODE_SUCCESS);
+    CHECK(quantum_decoder_init(&separate,&code,&cfg)==DECODE_SUCCESS);
+    double llr[5];
+    for (size_t i=0;i<5;++i) llr[i]=log(22.0);
+    QbpPrior prior={5,llr,llr,llr};
+    const size_t rounds[]={1,2,4,8};
+    unsigned matched_but_postprocessed=0;
+    for (uint64_t frame=0;frame<16;++frame) {
+        reset_log();
+        Pauli error[5]; uint8_t data[4]; BitVector syn={4,data};
+        CHECK(quantum_depolarizing_sample(.12,2026,frame,5,error)==QUANTUM_OK);
+        CHECK(quantum_code_syndrome(&code,error,5,&syn)==QUANTUM_OK);
+        for (size_t t=0;t<4;++t) {
+            QbpConfig bp_cfg={.max_iterations=rounds[t],.nms_scale=.625,.fixed_iterations=true};
+            QbpResult posterior;
+            CHECK(qbp_decode(&bp,&bp_cfg,&prior,&syn,&posterior)==QUANTUM_OK);
+            QuantumDecodeResult a,b;
+            CHECK(run_bp(&wrapped,&bp_cfg,&prior,&syn,&a)==DECODE_SUCCESS);
+            CHECK(run_post(&separate,&posterior,&syn,&b)==DECODE_SUCCESS);
+            CHECK(a.posterior.iterations_used==rounds[t] && a.postprocess_invoked);
+            CHECK(a.stats.candidates_evaluated>0);
+            CHECK(memcmp(a.posterior.post_x,posterior.post_x,sizeof(llr))==0);
+            CHECK(memcmp(a.posterior.post_y,posterior.post_y,sizeof(llr))==0);
+            CHECK(memcmp(a.posterior.post_z,posterior.post_z,sizeof(llr))==0);
+            CHECK(memcmp(wrapped.swt,separate.swt,5*sizeof(PauliSwt))==0);
+            CHECK(memcmp(a.recovery,b.recovery,5*sizeof(Pauli))==0 && near(a.cost,b.cost));
+            CHECK(a.stats.candidates_evaluated==b.stats.candidates_evaluated);
+            double best;
+            oracle_best(&five,&posterior,oracle_syndrome(&five,pack(error,5)),&best);
+            CHECK(near(a.cost,best));
+            matched_but_postprocessed+=posterior.syndrome_matched;
+        }
+    }
+    CHECK(matched_but_postprocessed>0);
+    quantum_decoder_free(&separate);
+    quantum_decoder_free(&wrapped);
+    qbp_workspace_free(&bp);
+    quantum_code_free(&code);
+}
+
 int main(int argc,char **argv)
 {
     if (argc>1) { debug_log=argv[1]; reset_log(); }
@@ -556,6 +605,7 @@ int main(int argc,char **argv)
     test_stopping_policies();
     test_logical_equivalence();
     test_end_to_end();
+    test_fixed_posterior_to_lcgcd();
 #ifdef QBP_TRACK_ALLOCATIONS
     CHECK(allocations==0 && frees==0 && eliminations==0);
     fprintf(stderr,"Frame/search/logical allocator calls=%u free=%u GE=%u\n",allocations,frees,eliminations);

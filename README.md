@@ -4,16 +4,24 @@
 
 ## 当前范围：TASK3 / PAUSE C
 
-Quantum 对比仿真直接位于现有 `src/apps/main.c`，使用原 `bp_lcgcd --quantum` 入口，固定比较 QNMS 与 BP-LCGCD。常用参数集中在 [run_quantum_sim.sh](run_quantum_sim.sh) 开头；运行后只写简单 CSV，绘图脚本只输出 LER、平均 BP iterations、平均 LC candidates 三张 PNG。流程、参数、输入矩阵格式和验证见 [TASK3 报告](docs/quantum_task3.md)。
+Quantum 对比仿真直接位于现有 `src/apps/main.c`，使用 `bp_lcgcd --quantum` 入口。实验配置集中在 main.c 顶部的 `experiments[]`：默认比较固定 BP 轮数为 1/2/4/8、始终进行 LC 后处理的四个实例，也可改为 QNMS、不同 delta 或 DAI 对照。全局参数集中在 [run_quantum_sim.sh](run_quantum_sim.sh) 开头；修改实验数组后重新编译，运行脚本即可。流程、人工操作、CSV 口径与验证见 [TASK3 报告](docs/quantum_task3.md)。
 
 ```bash
 cmake -S . -B build/quantum -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build/quantum -j 4
 ./run_quantum_sim.sh
-python3 tools/plot_quantum.py results/quantum/run.csv
+python3 tools/plot_quantum.py results/A2_fixed_bp/run.csv
 ```
 
-作图需 matplotlib。当前 main.c 只保留 Quantum 仿真与帮助入口，已删除旧经典单帧、AWGN 单点/配对、SLVA demo 及其参数解析。旧 CLI 的两项测试注册已移除，保留 17 项库测试和一个 Quantum CLI 测试；另增加一个 QLDPC 生成器测试，共 19 项。TASK1/TASK2 的数学与算法实现未改动。
+作图需 matplotlib。当前 main.c 只保留 Quantum 仿真与帮助入口，已删除旧经典单帧、AWGN 单点/配对、SLVA demo 及其参数解析。旧 CLI 的两项测试注册已移除，保留 17 项库测试和一个 Quantum CLI 测试；另增加一个 QLDPC 生成器测试，共 19 项。TASK1 更新公式和 TASK2 后处理数学保持原样，本轮增加 BP 停止方式选择。
+
+普通 BP 默认仍可在 syndrome 匹配后早停；`QbpConfig.fixed_iterations=true` 时严格执行 `max_iterations=T` 轮，并输出第 T 轮 posterior。研究轮数时，实验数组使用 `BP_POST_ALWAYS`，把“BP 提前成功是否跳过 LC”的影响从比较中去掉。CSV 每个 `(p, experiment)` 一行，11 个字段；其中 `bp_iterations` 为累计实际轮数，`avg_bp_iterations` 为每帧平均轮数。fixed 实验的平均 BP 曲线应水平位于 T。
+
+绘图脚本顶部的 `plot_cases=[]` 表示画全部 experiment；也可设为 `["lc_T1", "lc_T2", "lc_T4", "lc_T8"]` 或自己定义的 delta 对照名称。只生成 `ler.png`、`lc_searches.png`、`bp_iterations.png` 三张多曲线 PNG。临时选择也可用 `--cases lc_T1 lc_T8`。CLI 现为 9 个全局位置值：
+
+```text
+bp_lcgcd --quantum HX HZ P_START P_STOP P_STEP MAX_FRAMES MAX_FAILURES SEED OUTPUT.csv
+```
 
 ## 生成论文中的 QLDPC 校验矩阵
 
@@ -55,16 +63,17 @@ python3 tools/generate_qldpc.py --code all
 cmake -S . -B build/quantum -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build/quantum -j 4
 python3 tools/generate_qldpc.py --code A3
-mkdir -p results/quantum
+mkdir -p results/fixed_bp_smoke
 ./build/quantum/bp_lcgcd --quantum \
   assets/quantum/A3/hx.txt assets/quantum/A3/hz.txt \
-  0.08 0.08 0.01 16 0 4 0.625 2 16 2026 results/quantum/A3-smoke.csv > /dev/null
+  0.04 0.08 0.04 16 0 2026 results/fixed_bp_smoke/run.csv > /dev/null
+python3 tools/plot_quantum.py results/fixed_bp_smoke/run.csv
 ctest --test-dir build/quantum --output-on-failure
 ```
 
-这组参数依次表示单个 `p=0.08` 点、最多 16 帧、不设失败帧目标、BP 最多 4 次迭代、NMS scale 为 0.625、delta 为 2、候选上限 16、seed 为 2026。QNMS 和 BP-LCGCD 共用每一帧的物理 Pauli error 与 syndrome，逻辑成功仍按已有的 `E XOR R in rowspan(S)` 判据统计。重定向仅隐藏现有搜索教学输出，终端仍显示简短汇总，结果写入 CSV。也可在 `run_quantum_sim.sh` 顶部将 `HX`、`HZ` 改为 A3 文件路径再运行脚本。
+这组参数表示 `p=0.04、0.08` 两点、每点 16 帧、禁用失败帧目标、seed 为 2026。默认四个实例仅改变固定 BP 轮数，均采用 scale=0.625、delta=2、候选上限 128、`BP_POST_ALWAYS` 和 Trivial 早停。每帧只采样一次 physical Pauli error 和 syndrome，所有实例共享输入；逻辑成功仍按已有的 `E XOR R in rowspan(S)` 判据统计。重定向仅隐藏现有搜索教学输出，终端保留摘要。也可修改 `run_quantum_sim.sh` 顶部的 `HX`、`HZ` 和全局参数。
 
-上述 A3 命令已实际运行：入口识别 `n=48, m=48, k=6`，两译码器均完成 16 帧；QNMS 逻辑失败 8 帧，BP-LCGCD 失败 7 帧，后者共评估 128 个 LC 候选。此处仅验证输入和调用链可用，不作为性能结论。Release 构建后的 CTest 为 19/19 通过，其中生成器测试包含移位方向、块展开、HP 坐标、全部 11 种码的 Table 1 校验，以及 A3 补零文件往返检查。
+上述 A3 命令已实际运行：四个实例每点均完成 16 帧，平均 BP 轮数严格为 1/2/4/8；三张图均显示四条曲线。`p=0.08` 的失败帧数依次为 7/7/6/4；小样本仅用于流程验证。Debug、Release、ASan/UBSan 的 CTest 均为 19/19 通过；fixed posterior 另经 dense QNMS oracle 和独立后处理路径核对。完整记录见 TASK3 报告。
 
 以下的经典 CLI 命令与 S0～S17 内容是历史开发记录，不再属于当前 executable 的入口；经典算法库及 API 单元测试仍然保留。
 
@@ -72,7 +81,7 @@ TASK1 增加独立的 `bplcgcd_quantum` 库：generic `Hx/Hz`、stabilizer commu
 
 TASK2 在此基础上打通 `QNMS posterior → Pauli SWT → X/Z partial SWT → fixed-basis LC-GCD → full Pauli score → recovery`，并独立检查 `E XOR R` 是否属于 stabilizer row space。默认 BP syndrome 匹配时直接返回，支持 `BP_POST_ALWAYS` 对照策略。后处理默认使用 Pauli 下界的 Trivial 早停；可选择 DAI 阈值早停或关闭早停作 exhaustive 对照。binary partial cost 保留为枚举顺序，完整评分始终使用 Pauli SWT；DAI-only 停止不作最优性证明。公式、固定 basis 适配、下界证明及测试见 [量子早停补充](docs/quantum_early_stopping.md)；此前的接口和 PAUSE B 记录保留在 [TASK2 报告](docs/quantum_task2_.md)。
 
-TASK1/TASK2 提供 C API 和 `quantum_test` / `qbp_test` / `quantum_decoder_test` 例子。TASK3 直接调用这些 API，不改变已有的 QNMS、SWT、搜索、评分、早停或 logical check。量子 frame/search/logical 路径继续复用工作区。
+TASK1/TASK2 提供 C API 和 `quantum_test` / `qbp_test` / `quantum_decoder_test` 例子。TASK3 直接调用这些 API，QNMS 消息更新公式、SWT、搜索、评分、LC 早停及 logical check 保持原样，BP 停止方式由 `fixed_iterations` 单独配置。量子 frame/search/logical 路径继续复用工作区。
 
 以下为保留的 S0～S17 经典功能。
 

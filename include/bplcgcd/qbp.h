@@ -2,6 +2,7 @@
 #define BPLCGCD_QBP_H
 
 #include "bplcgcd/quantum.h"
+#include <stdbool.h>
 
 typedef struct {
     size_t length;
@@ -14,6 +15,8 @@ typedef struct {
     double message_clip;   /* Finite positive replacement for min(empty set) at
                             * degree-one checks, before scale; zero selects 50.
                             * Ignored for degree >= 2; no ordinary check clipping. */
+    bool fixed_iterations; /* False: stop when syndrome matches. True: run
+                            * max_iterations rounds and return the last posterior. */
 } QbpConfig;
 
 /* Owning, initialized with {0}; code must outlive workspace. Do not copy or

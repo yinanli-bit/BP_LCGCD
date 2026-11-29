@@ -112,7 +112,7 @@ static DenseResult dense_reference(const Pauli *s, size_t m, size_t n,
             if (syndrome != measured[r]) out.matched = 0;
         }
         out.iterations = it+1;
-        if (out.matched || it+1 == cfg.max_iterations) return out;
+        if ((!cfg.fixed_iterations && out.matched) || it+1 == cfg.max_iterations) return out;
         for (size_t r = 0; r < m; ++r) {
             for (size_t c = 0; c < n; ++c) {
                 if (s[r*n+c] == PAULI_I) continue;
@@ -363,6 +363,51 @@ static void test_empty_singleton_and_ties(void)
     quantum_code_free(&code);
 }
 
+static void test_fixed_iterations(void)
+{
+    const Pauli s[] = {
+        PAULI_X,PAULI_Z,PAULI_Z,PAULI_X,PAULI_I,
+        PAULI_Z,PAULI_Z,PAULI_X,PAULI_I,PAULI_X,
+        PAULI_Z,PAULI_X,PAULI_I,PAULI_X,PAULI_Z,
+        PAULI_X,PAULI_I,PAULI_X,PAULI_Z,PAULI_Z
+    };
+    QuantumCode code=make_code(s,4,5);
+    QbpWorkspace w={0},normal={0};
+    CHECK(qbp_workspace_init(&w,&code)==QUANTUM_OK);
+    CHECK(qbp_workspace_init(&normal,&code)==QUANTUM_OK);
+    double values[3][MAX_N];
+    for (size_t p=0;p<3;++p)
+        for (size_t c=0;c<5;++c) values[p][c]=log(22.0);
+    QbpPrior prior={5,values[0],values[1],values[2]};
+    const size_t rounds[]={1,2,4,6,8,10};
+    unsigned continued=0,changed=0;
+    for (uint64_t frame=0;frame<32;++frame) {
+        Pauli error[5]; uint8_t data[4]; BitVector syn={4,data};
+        CHECK(quantum_depolarizing_sample(.12,2026,frame,5,error)==QUANTUM_OK);
+        CHECK(quantum_code_syndrome(&code,error,5,&syn)==QUANTUM_OK);
+        QbpConfig cfg={.max_iterations=10,.nms_scale=.625};
+        QbpResult early;
+        CHECK(qbp_decode(&normal,&cfg,&prior,&syn,&early)==QUANTUM_OK);
+        for (size_t t=0;t<sizeof(rounds)/sizeof(rounds[0]);++t) {
+            cfg.max_iterations=rounds[t];
+            cfg.fixed_iterations=true;
+            QbpResult result;
+            CHECK(qbp_decode(&w,&cfg,&prior,&syn,&result)==QUANTUM_OK);
+            CHECK(result.iterations_used==rounds[t]);
+            DenseResult expected=dense_reference(s,4,5,values,data,cfg);
+            compare_reference(&w,&result,&expected);
+            if (early.syndrome_matched && early.iterations_used<rounds[t]) {
+                ++continued;
+                for (size_t c=0;c<5;++c) changed+=!near(result.post_x[c],early.post_x[c]);
+            }
+        }
+    }
+    CHECK(continued>0 && changed>0);
+    qbp_workspace_free(&normal);
+    qbp_workspace_free(&w);
+    quantum_code_free(&code);
+}
+
 static void test_depolarizing_smoke_replay(void)
 {
     /* Generic five-qubit stabilizer example from 2025 Eq. (1), no code family API. */
@@ -454,6 +499,7 @@ int main(void)
     test_commutation_and_hand_iteration();
     test_dense_messages();
     test_empty_singleton_and_ties();
+    test_fixed_iterations();
     test_depolarizing_smoke_replay();
     printf("QNMS passed (%u checks; dense message oracle, hand iteration, replay)\n", checks);
     return EXIT_SUCCESS;

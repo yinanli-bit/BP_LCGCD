@@ -198,7 +198,7 @@ QuantumStatus qbp_decode(QbpWorkspace *w, const QbpConfig *config,
         if (status != QUANTUM_OK) 
             return status;
         int matched = memcmp(w->syndrome, measured->data, g->rows) == 0;
-        if (matched || iteration == config->max_iterations - 1) {
+        if ((!config->fixed_iterations && matched) || iteration == config->max_iterations - 1) {
             *result = (QbpResult){.length=g->cols, .iterations_used=iteration+1,
                 .syndrome_matched=matched, .hard_estimate=w->hard_estimate,
                 .post_x=w->post_x, .post_y=w->post_y, .post_z=w->post_z};
