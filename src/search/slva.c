@@ -178,11 +178,13 @@ SlvaStatus slva_workspace_reset(SlvaGenerator *g, const SyndromeTrellis *t)
     return status == TRELLIS_NO_PATH ? SLVA_OK : from_trellis(status);
 }
 
+#ifdef BPLCGCD_SEARCH_TRACE
 static void print_slva_heap(SlvaCandidate *heap, size_t size){
     for (size_t i = 0; i < size; ++i) {
         printf("  %zu: %.17g\n", i, heap[i].cost);
     }
 }
+#endif
 void print_slva_generator(const SlvaGenerator *g) {
     if (!g) {
         printf("SLVA Generator is NULL\n");
@@ -299,7 +301,9 @@ static SlvaStatus score_path(const SyndromeTrellis *t, const uint8_t *bits, doub
 static SlvaStatus expand_pending(SlvaGenerator *g)
 {
     //printf("Expanding pending candidate...\n");
+#ifdef BPLCGCD_SEARCH_TRACE
     print_slva_generator(g);
+#endif
     if (!g->pending.bits) return SLVA_OK;
     const SyndromeTrellis *t = g->trellis;
 
@@ -323,10 +327,12 @@ static SlvaStatus expand_pending(SlvaGenerator *g)
         printf("\n");*/
         size_t previous = state ^ (bit ? t->column_masks[j] : 0);
         size_t alternative = state ^ (bit ? 0 : t->column_masks[j]);
+#ifdef BPLCGCD_SEARCH_TRACE
         printf("column_masks[%zu]=%zu\n",j,t->column_masks[j]);
         printf("state=%zu,previous=%zu,alternative=%zu\n",state,previous,alternative);
         
         printf("**free_length of the pending =%zu**\n",g->pending.free_length);
+#endif
         
         if (j < g->pending.free_length && isfinite(g->cells[j*t->state_count+alternative].metric)) {
             uint8_t *bits = allocate(g, t->length, &status);
@@ -342,23 +348,29 @@ static SlvaStatus expand_pending(SlvaGenerator *g)
                 bits[layer-1] = cell->bit;
                 prefix_state = cell->previous_state;
             }
+#ifdef BPLCGCD_SEARCH_TRACE
             printf("Built new candidate with last differing position at %zu: ", j);
             printf("bits = ");
             for (size_t i = 0; i < t->length; ++i) printf("%d", bits[i]);
             printf("\n");
             printf("sequence = %" PRIu64 "\n", g->next_sequence+built-1);
             printf("free_length = %zu\n", j+1);
+#endif
             
 
             //bits 就是新子组的最轻代表路径，计算其代价并放入堆中
             SlvaCandidate *child = &g->heap[old_size+built++];
             *child = (SlvaCandidate){.bits=bits, .free_length=j, .sequence=g->next_sequence+built-1};//生成一个候选分组，按最大不同位置.free_length = j定义（包含最小路径）
             status = score_path(t, bits, &child->cost);
+#ifdef BPLCGCD_SEARCH_TRACE
             printf("cost = %f\n",child->cost);
             printf("----------------------------------\n");
+#endif
             if (status != SLVA_OK) goto fail;
         }
+#ifdef BPLCGCD_SEARCH_TRACE
         else {printf("No more candidates to build\n");}
+#endif
         state = previous;
     }
     //逐个插入新生成得代表
@@ -366,7 +378,9 @@ static SlvaStatus expand_pending(SlvaGenerator *g)
         SlvaCandidate child = g->heap[old_size+i]; //候选分组放入堆中
         push(g, child);
     }
+#ifdef BPLCGCD_SEARCH_TRACE
     print_slva_heap(g->heap, g->size);
+#endif
 
     if (built) ++g->nodes_expanded;
     g->next_sequence += built;

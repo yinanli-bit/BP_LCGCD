@@ -163,8 +163,10 @@ TepStatus tep_generator_next(TepGenerator *g, BitVector *pattern, double *cost)
     }
 
     
+#ifdef BPLCGCD_SEARCH_TRACE
     printf("当前二叉堆的内部状态：\n");
     print_heap(g);
+#endif
     
 
     parent = pop(g); //取出最优候选

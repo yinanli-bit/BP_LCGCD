@@ -69,8 +69,10 @@ Gf2Status binary_matrix_systematize(const BinaryMatrix *matrix,BinarySystematic 
         }
          //找到主元坐标(pivot_row,pivot_col)
         
+#ifdef BPLCGCD_SEARCH_TRACE
         printf("=====第%d次寻找=====\n",k);
         printf("(%d,%d)\n",pivot_row,pivot_col);
+#endif
         
         if (pivot_col == cols) break;
         swap_rows(&built.reduced, k, pivot_row);
@@ -86,11 +88,13 @@ Gf2Status binary_matrix_systematize(const BinaryMatrix *matrix,BinarySystematic 
         built.sys_to_orig[pivot_col] = original;
         //printf("%s\n",built.sys_to_orig);
         
+#ifdef BPLCGCD_SEARCH_TRACE
         printf("sys_to_orig:\n");
         for(int i=0;i<cols;++i){
             printf("%d ",built.sys_to_orig[i]);
         }
         printf("\n");
+#endif
         
 
         for (size_t i = 0; i < rows; ++i) {
@@ -99,6 +103,7 @@ Gf2Status binary_matrix_systematize(const BinaryMatrix *matrix,BinarySystematic 
             for (size_t j = 0; j < rows; ++j) u[i * rows + j] ^= u[k * rows + j];//记录行消元模式
         }//消元
         
+#ifdef BPLCGCD_SEARCH_TRACE
         printf("消元矩阵a:\n");
         for(int i=0;i<rows;++i){
             for(int j=0;j<cols;++j){
@@ -113,6 +118,7 @@ Gf2Status binary_matrix_systematize(const BinaryMatrix *matrix,BinarySystematic 
             }
             printf("\n");
         }
+#endif
         
         
     } 
@@ -121,11 +127,13 @@ Gf2Status binary_matrix_systematize(const BinaryMatrix *matrix,BinarySystematic 
     }//将系统顺序恢复成原始顺序，orig_to_sys[0]=2：原始第0列在系统化矩阵中的第2列，错误向量也要跟着变
     //printf("%s\n",built.orig_to_sys);
     
+#ifdef BPLCGCD_SEARCH_TRACE
     printf("orig_to_sys:\n");
     for(int i=0;i<cols;++i){    
         printf("%d ",built.orig_to_sys[i]);
     }
     printf("\n");
+#endif
     
     *form = built;
     return GF2_OK;
@@ -184,11 +192,13 @@ Gf2Status binary_systematic_transform_syndrome(const BinarySystematic *form,
         if (result->data[i]) return GF2_INCONSISTENT_SYNDROME;
     }
     
+#ifdef BPLCGCD_SEARCH_TRACE
     printf("s_sys:\n");
     for(int i=0;i<result->length;++i){
         printf("%d ",result->data[i]);
     }
     printf("\n");
+#endif
     
 
     return GF2_OK;

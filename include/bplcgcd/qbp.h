@@ -10,6 +10,7 @@ typedef struct {
 } QbpPrior;
 
 typedef struct {
+    //当fixed_iterations为0时，max_iterations为最大迭代次数，syndrome匹配迭代结束；否则为固定迭代次数。
     size_t max_iterations; /* Must be positive. */
     double nms_scale;      /* Direct multiplication, 0 < scale <= 1. */
     double message_clip;   /* Finite positive replacement for min(empty set) at

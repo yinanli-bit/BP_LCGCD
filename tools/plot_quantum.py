@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plot three curves per selected experiment from the quantum simulation CSV."""
+"""Plot quantum LER, BP work, and postprocessing work/time for selected experiments."""
 import argparse
 import csv
 from pathlib import Path
@@ -33,11 +33,23 @@ if unknown:
 output = args.output_dir or args.csv.parent / "plots"
 output.mkdir(parents=True, exist_ok=True)
 
-for field, ylabel, filename in (
+candidate_field = "avg_post_candidates" if "avg_post_candidates" in rows[0] else "avg_lc_searches"
+metrics = [
     ("ler", "Logical error rate", "ler.png"),
-    ("avg_lc_searches", "Average LC-GCD candidates per frame", "lc_searches.png"),
+    (candidate_field, "Average postprocessing candidates per frame",
+     "post_candidates.png" if candidate_field == "avg_post_candidates" else "lc_searches.png"),
     ("avg_bp_iterations", "Average BP iterations per frame", "bp_iterations.png"),
-):
+]
+if "post_invocations" in rows[0] and "avg_post_seconds" in rows[0]:
+    for row in rows:
+        row["post_rate"] = int(row["post_invocations"]) / int(row["frames"])
+        row["post_microseconds"] = 1e6 * float(row["avg_post_seconds"])
+    metrics += [
+        ("post_rate", "Postprocessing invocation probability", "post_invocations.png"),
+        ("post_microseconds", "Average postprocessing CPU time per invocation (us)", "post_time.png"),
+    ]
+
+for field, ylabel, filename in metrics:
     fig, ax = plt.subplots()
     for experiment in cases:
         points = sorted((row for row in rows if row["experiment"] == experiment), key=lambda row: float(row["p"]))

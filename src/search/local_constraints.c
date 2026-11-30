@@ -82,6 +82,8 @@ Gf2Status local_constraints_prepare(const BinarySystematic *form,
             s->data[i] = syndrome_scratch->data[basis];
         }
     }
+#ifdef BPLCGCD_SEARCH_TRACE
     print_local_constraints(result);
+#endif
     return GF2_OK;
 }

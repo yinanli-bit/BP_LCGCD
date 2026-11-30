@@ -1,5 +1,14 @@
 # 第三方来源与改写记录
 
+## BP-OSD-0：quantumgizmos/ldpc
+
+- Git Submodule：`third_party/ldpc`，上游 https://github.com/quantumgizmos/ldpc。
+- 固定 commit：`d3429964cd4ffe1abfc041c6ec8b8425cb174f40`，上游包版本 2.4.1。
+- 原始 [MIT License](../third_party/ldpc/LICENSE) 与 `Copyright (c) 2024 Joschka Roffe` 完整保留，未修改第三方源码。
+- 实际核对 `src_cpp/osd.hpp` 的 order=0 分支、`sort.hpp` 的 signed-LLR 升序 qsort、`gf2sparse_linalg.hpp` 的 `RowReduce::fast_solve` 与 `lu_solve`。
+- 本项目 `src/decoders/quantum_osd0.cpp` 只复用零阶分支的两个原始调用：`soft_decision_col_sort` 和 `fast_solve`。采用同一库通用 `GF2Sparse<>` entry；不包含 `bp.hpp`，不实例化上游 BP，也不接入高阶 OSD。原 `OsdDecoder` 与 BP 存储类型的耦合留在第三方源码中。
+- 上述两个调用构成 OSD-0 的排序/求解路径；Pauli posterior 的转换由已有 quantum_soft 完成，C ABI、Pauli 映射和统计由本项目实现。完整说明见 [BP-OSD-0 报告](quantum_bp_osd0.md)。
+
 ## TASK1：cpicic_decoder
 
 - 仓库：[yinanli-bit/cpicic_decoder](https://github.com/yinanli-bit/cpicic_decoder)。本轮实际读取并固定在 commit `439fd79012971bc46f8aa4cdf711f5e81f94b6cb`。

@@ -85,11 +85,13 @@ TrellisStatus viterbi_decode(const SyndromeTrellis *trellis, ViterbiCell *cells,
         state = cell->previous_state;
         //printf("回溯第%zu层的最优路径：bit=%u, previous_state=%zu\n", layer, cell->bit, cell->previous_state);
     }
+#ifdef BPLCGCD_SEARCH_TRACE
     printf("最优路径：\n");
     for (size_t i = 0; i < length; ++i) {
         printf("%u ", path->data[i]);
     }
     printf("\n");
+#endif
     *cost = optimum;
     return TRELLIS_OK;
 }

@@ -9,12 +9,12 @@ OUTPUT_DIR=${2:-results/quantum/manual/$CODE}
 P_START=0.02
 P_STOP=0.12
 P_STEP=0.03
-MAX_FRAMES=1000
-MAX_LOGICAL_FAILURES=100
+MAX_FRAMES=64
+MAX_LOGICAL_FAILURES=0
 SEED=2026
 case "$CODE" in
-    A2|B2) ;;
-    *) echo 'Usage: ./run_quantum_sim.sh [A2|B2] [output-directory]' >&2; exit 2 ;;
+    A2|A3|B2) ;;
+    *) echo 'Usage: ./run_quantum_sim.sh [A2|A3|B2] [output-directory]' >&2; exit 2 ;;
 esac
 HX=assets/quantum/$CODE/hx.txt
 HZ=assets/quantum/$CODE/hz.txt
@@ -35,7 +35,7 @@ printf 'start=%s\ncode=%s\nexecutable=%s\np=%s:%s:%s max_frames=%s failure_targe
     "$(date --iso-8601=seconds)" "$CODE" "$EXECUTABLE" "$P_START" "$P_STEP" "$P_STOP" \
     "$MAX_FRAMES" "$MAX_LOGICAL_FAILURES" "$SEED" > "$LOG"
 echo "Running $CODE: $OUTPUT (progress: $LOG)" >&2
-# Preserve all teaching stdout compressed with xz; stderr keeps short point summaries.
+# Teaching trace is OFF in normal builds; stderr keeps short point summaries.
 set +e
 "$EXECUTABLE" --quantum "$HX" "$HZ" "$P_START" "$P_STOP" "$P_STEP" \
     "$MAX_FRAMES" "$MAX_LOGICAL_FAILURES" "$SEED" "$OUTPUT" 2>> "$LOG" | xz -T2 -3 > "$STDOUT_LOG"

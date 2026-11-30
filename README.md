@@ -2,22 +2,28 @@
 
 后续开发以 [BP_LCGCD 后续开发指南](docs/BP_LCGCD_Next_Development_Guide.md) 为准；[旧逐节点规范](BP_LCGCD_Codex_Stepwise_Prompt_v2.md) 的 S0～S17 保留为经典译码开发记录，不再推进旧 S18 及之后的路线。参考源码审计见 [S00 报告](docs/source_audit.md)。在指南的 PAUSE 节点等待人工审查，下一 TASK 需要明确授权。所有项目改动保留在本地，由用户自行决定 Git 暂存、提交和推送。
 
-## 当前范围：TASK3 / PAUSE C
+## 当前范围：共享 QNMS 的三算法基线
 
-Quantum 对比仿真直接位于现有 `src/apps/main.c`，使用 `bp_lcgcd --quantum` 入口。实验配置集中在 main.c 顶部的 `experiments[]`：默认比较固定 BP 轮数为 1/2/4/8、始终进行 LC 后处理的四个实例，也可改为 QNMS、不同 delta 或 DAI 对照。全局参数集中在 [run_quantum_sim.sh](run_quantum_sim.sh) 开头；修改实验数组后重新编译，运行脚本即可。流程、人工操作、CSV 口径与验证见 [TASK3 报告](docs/quantum_task3.md)。
+Quantum 仿真直接位于 `src/apps/main.c`，使用原有 `bp_lcgcd --quantum` 入口。顶部 `experiments[]` 默认比较 QNMS、BP-OSD-0、BP-LCGCD：BP 最多 8 轮、允许 syndrome 早停、scale=0.625；两个后处理均仅在 BP 失败时调用，LC 使用 delta=8、候选上限 128、DAI 早停。三者共享每帧 physical Pauli error、syndrome，以及同一次 QNMS 输出。不同 BP 参数的实例各计算一次，相同参数自动复用。
+
+BP-OSD-0 使用 Git Submodule 固定的 [quantumgizmos/ldpc](https://github.com/quantumgizmos/ldpc)（MIT，commit `d3429964cd4ffe1abfc041c6ec8b8425cb174f40`，2.4.1）。适配层仅复用 OSD-0 的有符号 LLR 排序和 GF(2) 求解，不包含其 BP 或高阶 OSD。构建需要 C11、C++17 编译器；无新增 Python 译码依赖。接口、公式、流程、统计口径和验证见 [BP-OSD-0 实现报告](docs/quantum_bp_osd0.md)。
+
+全局参数集中在 [run_quantum_sim.sh](run_quantum_sim.sh) 开头，默认每个 p 跑 64 帧用于小规模验证；正式统计可自行增大。修改实验数组后重新编译。五量子比特码验证使用单元测试中的 delta=2；若手动在 main 中仿真五量子比特码，应将 LC 的 delta 设置为不超过其 rank=4。
 
 ```bash
+git submodule update --init --recursive
 cmake -S . -B build/quantum -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build/quantum -j 4
-./run_quantum_sim.sh
-python3 tools/plot_quantum.py results/A2_fixed_bp/run.csv
+./run_quantum_sim.sh A2 results/quantum/manual/A2
+python3 tools/plot_quantum.py results/quantum/manual/A2/result.csv
+ctest --test-dir build/quantum --output-on-failure
 ```
 
-作图需 matplotlib。当前 main.c 只保留 Quantum 仿真与帮助入口，已删除旧经典单帧、AWGN 单点/配对、SLVA demo 及其参数解析。旧 CLI 的两项测试注册已移除，保留 17 项库测试和一个 Quantum CLI 测试；另增加一个 QLDPC 生成器测试，共 19 项。TASK1 更新公式和 TASK2 后处理数学保持原样，本轮增加 BP 停止方式选择。
+作图需 matplotlib。main.c 保留 Quantum 仿真与帮助入口；经典算法库及回归测试继续保留。当前共有 20 项 CTest，含新 OSD-0 oracle 和实测共享 BP 调用次数的 CLI 回归。TASK1 QNMS 与 TASK2 搜索、评分和逻辑恢复数学保持原样。教学矩阵、路径和堆打印由 `BPLCGCD_SEARCH_TRACE` 编译期开关控制，默认 OFF，避免影响耗时和生成巨量日志；小码教学调试可通过 CMake 的 `-DBPLCGCD_SEARCH_TRACE=ON` 打开。
 
-普通 BP 默认仍可在 syndrome 匹配后早停；`QbpConfig.fixed_iterations=true` 时严格执行 `max_iterations=T` 轮，并输出第 T 轮 posterior。研究轮数时，实验数组使用 `BP_POST_ALWAYS`，把“BP 提前成功是否跳过 LC”的影响从比较中去掉。CSV 每个 `(p, experiment)` 一行，11 个字段；其中 `bp_iterations` 为累计实际轮数，`avg_bp_iterations` 为每帧平均轮数。fixed 实验的平均 BP 曲线应水平位于 T。
+普通 BP 仍可在 syndrome 匹配后早停；`fixed_iterations=true` 时严格执行 T 轮，研究轮数的 LC 实例仍可配置 `BP_POST_ALWAYS`。BP-OSD-0 按 Wang 2026 的流程固定只在 BP 失败时后处理。CSV 每个 `(p, experiment)` 一行，保留原 11 列，再追加 `post_invocations,post_seconds,avg_post_seconds,post_candidates,avg_post_candidates`：耗时为每次触发的平均 CPU 秒数，候选平均数按全部帧计算。`lc_searches` 仍只统计 LC-GCD，通用候选列同时适用于 OSD-0。
 
-绘图脚本顶部的 `plot_cases=[]` 表示画全部 experiment；也可设为 `["lc_T1", "lc_T2", "lc_T4", "lc_T8"]` 或自己定义的 delta 对照名称。只生成 `ler.png`、`lc_searches.png`、`bp_iterations.png` 三张多曲线 PNG。临时选择也可用 `--cases lc_T1 lc_T8`。CLI 现为 9 个全局位置值：
+绘图脚本顶部 `plot_cases=[]` 画全部 experiment，可设为 `["qnms", "bp_osd0", "bp_lcgcd"]` 或使用 `--cases` 临时选择。新 CSV 生成 LER、平均 BP 轮数、平均后处理候选数、后处理触发率和平均后处理 CPU 耗时五张多曲线 PNG；旧 11 列 CSV 继续生成三张图。CLI 保持 9 个全局位置值：
 
 ```text
 bp_lcgcd --quantum HX HZ P_START P_STOP P_STEP MAX_FRAMES MAX_FAILURES SEED OUTPUT.csv
@@ -71,9 +77,9 @@ python3 tools/plot_quantum.py results/fixed_bp_smoke/run.csv
 ctest --test-dir build/quantum --output-on-failure
 ```
 
-这组参数表示 `p=0.04、0.08` 两点、每点 16 帧、禁用失败帧目标、seed 为 2026。默认四个实例仅改变固定 BP 轮数，均采用 scale=0.625、delta=2、候选上限 128、`BP_POST_ALWAYS` 和 Trivial 早停。每帧只采样一次 physical Pauli error 和 syndrome，所有实例共享输入；逻辑成功仍按已有的 `E XOR R in rowspan(S)` 判据统计。重定向仅隐藏现有搜索教学输出，终端保留摘要。也可修改 `run_quantum_sim.sh` 顶部的 `HX`、`HZ` 和全局参数。
+这组参数表示 `p=0.04、0.08` 两点、每点 16 帧、禁用失败帧目标、seed 为 2026，采用 main.c 当前配置的三个基线实例。每帧只采样一次 physical Pauli error 和 syndrome；同一 BP 参数也只执行一次 QNMS。逻辑成功仍按 `E XOR R in rowspan(S)` 判断。全局仿真参数可修改运行脚本顶部，译码配置修改 main.c 的数组。
 
-上述 A3 命令已实际运行：四个实例每点均完成 16 帧，平均 BP 轮数严格为 1/2/4/8；三张图均显示四条曲线。`p=0.08` 的失败帧数依次为 7/7/6/4；小样本仅用于流程验证。Debug、Release、ASan/UBSan 的 CTest 均为 19/19 通过；fixed posterior 另经 dense QNMS oracle 和独立后处理路径核对。完整记录见 TASK3 报告。
+此前 A3 的 fixed T=1/2/4/8 验证和旧 19 项回归结果保留在 TASK3 报告；本轮三算法接口、A3/A2/B2 小规模运行及新 20 项回归见 BP-OSD-0 报告。
 
 以下的经典 CLI 命令与 S0～S17 内容是历史开发记录，不再属于当前 executable 的入口；经典算法库及 API 单元测试仍然保留。
 
