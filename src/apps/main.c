@@ -1,6 +1,6 @@
 #include "bplcgcd/quantum_channel.h"
 #include "bplcgcd/quantum_decoder.h"
-#include "bplcgcd/quantum_osd0.h"
+#include "bplcgcd/quantum_osd.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -10,7 +10,7 @@
 #include <time.h>
 
 enum { CLI_OK = 0, CLI_USAGE_ERROR = 2, CLI_FAILURE = 4 };
-typedef enum { QNMS, BP_OSD0, BP_LCGCD } QuantumAlgorithm;
+typedef enum { QNMS, BP_OSD, BP_LCGCD } QuantumAlgorithm;
 
 typedef struct {
     const char *name;
@@ -25,11 +25,12 @@ typedef struct {
 } QuantumExperiment;
 
 /* Edit this array, then rebuild. Each row is one curve; all rows share frames.
+ * delta/limit/post/stop are LC settings; OSD is always qOSD-10, 1024 candidates.
  * name      algorithm  T  fixed  scale  delta  limit  post policy     stop policy */
 static const QuantumExperiment experiments[] = {
-    {"qnms",     QNMS,     8, false, .625, 8, 128, BP_POST_ON_FAILURE, QUANTUM_STOP_DAI},
-    {"bp_osd0",  BP_OSD0,  8, false, .625, 8, 128, BP_POST_ON_FAILURE, QUANTUM_STOP_DAI},
-    {"bp_lcgcd", BP_LCGCD, 8, false, .625, 8, 128, BP_POST_ON_FAILURE, QUANTUM_STOP_DAI},
+    {"qnms",     QNMS,     32, false, .625, 8, 128, BP_POST_ON_FAILURE, QUANTUM_STOP_DAI},
+    {"bp_osd",   BP_OSD,   32, false, .625, 8, 128, BP_POST_ON_FAILURE, QUANTUM_STOP_DAI},
+    {"bp_lcgcd", BP_LCGCD, 32, false, .625, 8, 128, BP_POST_ON_FAILURE, QUANTUM_STOP_TRIVIAL},
 };
 enum { experimentNum = sizeof(experiments) / sizeof(experiments[0]) };
 
@@ -53,7 +54,7 @@ typedef struct {
 
 static const char *algorithm_name(QuantumAlgorithm algorithm)
 {
-    return algorithm==QNMS ? "QNMS" : algorithm==BP_OSD0 ? "BP-OSD-0" : "BP-LCGCD";
+    return algorithm==QNMS ? "QNMS" : algorithm==BP_OSD ? "BP-OSD" : "BP-LCGCD";
 }
 
 static void print_help(FILE *stream)
@@ -108,6 +109,38 @@ static int QuantumParaGet(char **argv, QuantumSimPara *para)
            strcmp(para->rsltFile,para->hxFile) && strcmp(para->rsltFile,para->hzFile);
 }
 
+static void QuantumConfigPrint(FILE *fp, const QuantumSimPara *para,
+                                const QuantumCode *code, size_t rank, size_t bpGroups)
+{
+    fputs("# BP_LCGCD quantum simulation configuration\n",fp);
+    fprintf(fp,"# hx=%s\n# hz=%s\n",para->hxFile,para->hzFile);
+    fprintf(fp,"# n=%zu k=%zu m=%zu syndrome_rank=%zu binary_variables=%zu\n",
+        code->graph.cols,code->graph.cols-rank,code->graph.rows,rank,code->hsyn.cols);
+    fprintf(fp,"# channel=depolarizing bp_schedule=flooding quantization=off bp_groups=%zu\n",bpGroups);
+    fprintf(fp,"# p_start=%.17g p_stop=%.17g p_step=%.17g\n",para->pStart,para->pStop,para->pStep);
+    fprintf(fp,"# max_frames=%" PRIu64 " max_logical_failures=%" PRIu64 " seed=%" PRIu64 "\n",
+        para->maxFrmNum,para->stopErrFrmNum,para->randSeed);
+    fprintf(fp,"# bp_message_clip=%.17g singleton_message=%.17g (degree-one checks only)\n",
+        quantumSingletonMessage,quantumSingletonMessage ? quantumSingletonMessage : 50);
+    for (size_t i=0; i<experimentNum; ++i) {
+        const QuantumExperiment *e=&experiments[i];
+        fprintf(fp,"# experiment=%s algorithm=%s bp_iterations=%zu bp_fixed_iterations=%s nms_scale=%.17g",
+            e->name,algorithm_name(e->algorithm),e->bp_iterations,
+            e->bp_fixed_iterations ? "true" : "false",e->nms_scale);
+        if (e->algorithm==BP_OSD)
+            fprintf(fp," osd_order=%d osd_l_max=%d post_policy=on_failure",
+                QUANTUM_OSD_ORDER,QUANTUM_OSD_CANDIDATES);
+        else if (e->algorithm==BP_LCGCD)
+            fprintf(fp," delta=%zu candidate_limit=%" PRIu64 " post_policy=%s stop_policy=%s",
+                e->delta,e->candidate_limit,e->post_policy==BP_POST_ALWAYS ? "always" : "on_failure",
+                e->stop_policy==QUANTUM_STOP_DAI ? "dai" :
+                e->stop_policy==QUANTUM_STOP_DISABLED ? "disabled" : "trivial");
+        fputc('\n',fp);
+    }
+    fprintf(fp,"# lc_defaults state_limit=%zu slva_max_candidates=%zu slva_max_bytes=%zu\n",
+        quantumLcDefaults.state_limit,quantumLcDefaults.slva_max_candidates,quantumLcDefaults.slva_max_bytes);
+}
+
 static void QuantumResultPrint(FILE *fp, double p, const QuantumExperiment *experiment,
                                uint64_t frmNum, const QuantumStatistic *stat)
 {
@@ -136,7 +169,7 @@ int main(int argc, char **argv)
     BinaryMatrix hx={0},hz={0};
     QuantumCode quantumCode={0};
     QbpWorkspace bpDataMem[experimentNum]={0};
-    QuantumOsd0Workspace *osdDataMem[experimentNum]={0};
+    QuantumOsdWorkspace *osdDataMem[experimentNum]={0};
     QuantumDecoderWorkspace lcDataMem[experimentNum]={0}, logicalOnlyDataMem={0};
     QuantumDecoderWorkspace *logicalDataMem=NULL;
     QbpConfig bpPara[experimentNum];
@@ -166,7 +199,7 @@ int main(int argc, char **argv)
         if (!experiment->name || !*experiment->name || strpbrk(experiment->name,",\r\n") ||
             !experiment->bp_iterations || !isfinite(experiment->nms_scale) ||
             experiment->nms_scale<=0 || experiment->nms_scale>1 ||
-            (experiment->algorithm!=QNMS && experiment->algorithm!=BP_OSD0 && experiment->algorithm!=BP_LCGCD)) {
+            (experiment->algorithm!=QNMS && experiment->algorithm!=BP_OSD && experiment->algorithm!=BP_LCGCD)) {
             fprintf(stderr,"INPUT_ERROR: invalid experiment %zu.\n",i);
             goto finish;
         }
@@ -190,8 +223,13 @@ int main(int argc, char **argv)
                 goto finish;
             ++bpGroupNum;
         }
-        if (experiment->algorithm==BP_OSD0) {
-            if (quantum_osd0_init(&osdDataMem[i],&quantumCode)!=DECODE_SUCCESS) goto finish;
+        if (experiment->algorithm==BP_OSD) {
+            DecodeStatus status=quantum_osd_init(&osdDataMem[i],&quantumCode);
+            if (status!=DECODE_SUCCESS) {
+                fprintf(stderr,"INPUT_ERROR: %s init %s (qOSD-10 requires 2*n-rank(Hsyn)>=10).\n",
+                    experiment->name,status_name(status));
+                goto finish;
+            }
         } else if (experiment->algorithm==BP_LCGCD) {
             QuantumLcgcdConfig lcPara=quantumLcDefaults;
             lcPara.delta=experiment->delta;
@@ -208,7 +246,8 @@ int main(int argc, char **argv)
         fprintf(stderr,"%s: %s BP=%zu (%s) scale=%.6g delta=%zu limit=%" PRIu64 " post=%s stop=%d\n",
             experiment->name,algorithm_name(experiment->algorithm),
             experiment->bp_iterations,experiment->bp_fixed_iterations ? "fixed" : "normal",
-            experiment->nms_scale,experiment->delta,experiment->candidate_limit,
+            experiment->nms_scale,experiment->delta,
+            experiment->algorithm==BP_OSD ? (uint64_t)QUANTUM_OSD_CANDIDATES : experiment->candidate_limit,
             experiment->post_policy==BP_POST_ALWAYS ? "always" : "on_failure",experiment->stop_policy);
     }
     /* A QNMS-only array still uses the existing TASK2 logical-check API. */
@@ -223,9 +262,11 @@ int main(int argc, char **argv)
         perror(simPara.rsltFile); 
         goto finish;
     }
+    QuantumConfigPrint(rsltFp,&simPara,&quantumCode,logicalDataMem->syndrome_form.rank,bpGroupNum);
     fputs("p,experiment,algorithm,frames,failures,ler,bp_iterations,avg_bp_iterations,"
           "lc_searches,avg_lc_searches,bp_mode,post_invocations,post_seconds,avg_post_seconds,"
           "post_candidates,avg_post_candidates\n",rsltFp);
+    if (ferror(rsltFp) || fflush(rsltFp)!=0) { fputs("IO_ERROR: CSV write failed.\n",stderr); goto finish; }
     
     QbpPrior prior={n,priorLlr,priorLlr+n,priorLlr+2*n};
     fprintf(stderr,"Quantum: n=%zu m=%zu k=%zu experiments=%d BP_groups=%zu seed=%" PRIu64 "\n",
@@ -262,14 +303,14 @@ int main(int argc, char **argv)
             for (size_t i=0; i<experimentNum; ++i) {
                 const Pauli *recovery=posterior[i].hard_estimate;
                 uint64_t searches=0;
-                bool postNeeded=experiments[i].algorithm==BP_OSD0 ? !posterior[i].syndrome_matched :
+                bool postNeeded=experiments[i].algorithm==BP_OSD ? !posterior[i].syndrome_matched :
                     experiments[i].algorithm==BP_LCGCD &&
                     (!posterior[i].syndrome_matched || experiments[i].post_policy==BP_POST_ALWAYS);
                 if (postNeeded) {
                     QuantumDecodeResult result;
                     clock_t started=clock();
-                    DecodeStatus status=experiments[i].algorithm==BP_OSD0 ?
-                        quantum_bp_osd0_decode(osdDataMem[i],&posterior[i],&syndrome,&result) :
+                    DecodeStatus status=experiments[i].algorithm==BP_OSD ?
+                        quantum_bp_osd_decode(osdDataMem[i],&posterior[i],&syndrome,&result) :
                         quantum_lcgcd_decode(&lcDataMem[i],&posterior[i],&syndrome,&result);
                     double seconds=(double)(clock()-started)/CLOCKS_PER_SEC;
                     if (status!=DECODE_SUCCESS && status!=DECODE_TRUNCATED) {
@@ -316,7 +357,7 @@ finish:
     if (rsltFp && fclose(rsltFp)!=0) exitCode=CLI_FAILURE;
     for (size_t i=0; i<experimentNum; ++i) {
         qbp_workspace_free(&bpDataMem[i]);
-        quantum_osd0_free(osdDataMem[i]);
+        quantum_osd_free(osdDataMem[i]);
         quantum_decoder_free(&lcDataMem[i]);
     }
     quantum_decoder_free(&logicalOnlyDataMem);

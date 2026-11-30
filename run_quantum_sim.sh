@@ -3,14 +3,15 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")"
 
 # Global parameters. Edit experiments[] in src/apps/main.c for decoder curves.
+# Default: shared QNMS (up to 32 rounds), qOSD-10 (fixed 1024), LC-GCD (limit 128).
 EXECUTABLE=${EXECUTABLE:-./build/quantum/bp_lcgcd}
 CODE=${1:-A2}
 OUTPUT_DIR=${2:-results/quantum/manual/$CODE}
 P_START=0.02
 P_STOP=0.12
-P_STEP=0.03
-MAX_FRAMES=64
-MAX_LOGICAL_FAILURES=0
+P_STEP=0.02
+MAX_FRAMES=1000
+MAX_LOGICAL_FAILURES=100
 SEED=2026
 case "$CODE" in
     A2|A3|B2) ;;
@@ -43,7 +44,7 @@ pipeline_status=("${PIPESTATUS[@]}")
 set -e
 exit_code=${pipeline_status[0]}
 if (( exit_code == 0 && pipeline_status[1] != 0 )); then exit_code=${pipeline_status[1]}; fi
-if (( exit_code == 0 )) && { [[ ! -s "$OUTPUT" ]] || (( $(wc -l < "$OUTPUT") < 2 )); }; then
+if (( exit_code == 0 )) && { [[ ! -s "$OUTPUT" ]] || ! awk '!/^#/ && NF {n++} END {exit n<2}' "$OUTPUT"; }; then
     echo 'CSV missing or contains no result rows.' >> "$LOG"
     exit_code=4
 fi

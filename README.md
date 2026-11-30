@@ -4,11 +4,11 @@
 
 ## 当前范围：共享 QNMS 的三算法基线
 
-Quantum 仿真直接位于 `src/apps/main.c`，使用原有 `bp_lcgcd --quantum` 入口。顶部 `experiments[]` 默认比较 QNMS、BP-OSD-0、BP-LCGCD：BP 最多 8 轮、允许 syndrome 早停、scale=0.625；两个后处理均仅在 BP 失败时调用，LC 使用 delta=8、候选上限 128、DAI 早停。三者共享每帧 physical Pauli error、syndrome，以及同一次 QNMS 输出。不同 BP 参数的实例各计算一次，相同参数自动复用。
+Quantum 仿真直接位于 `src/apps/main.c`，使用原有 `bp_lcgcd --quantum` 入口。顶部 `experiments[]` 默认比较 QNMS、BP-OSD、BP-LCGCD：BP 最多 32 轮、允许 syndrome 早停、scale=0.625；两个后处理均仅在 BP 失败时调用，LC 使用 delta=8、候选上限 128、DAI 早停。三者共享每帧 physical Pauli error、syndrome，以及同一次 QNMS 输出。不同 BP 参数的实例各计算一次，相同参数自动复用。
 
-BP-OSD-0 使用 Git Submodule 固定的 [quantumgizmos/ldpc](https://github.com/quantumgizmos/ldpc)（MIT，commit `d3429964cd4ffe1abfc041c6ec8b8425cb174f40`，2.4.1）。适配层仅复用 OSD-0 的有符号 LLR 排序和 GF(2) 求解，不包含其 BP 或高阶 OSD。构建需要 C11、C++17 编译器；无新增 Python 译码依赖。接口、公式、流程、统计口径和验证见 [BP-OSD-0 实现报告](docs/quantum_bp_osd0.md)。
+当前 BP-OSD 是 Panteleev–Kalachev 的 **qOSD-10**：按 qubit 的 posterior `pI` 升序排列，完整消元构造信息集，枚举其前 10 个二进制坐标的全部 1024 个赋值，以辛重量选最优候选。每个 BP 失败帧实际评价 1024 个候选，独立于 LC 的候选上限；BP 成功时为 0。只复用 Git Submodule 固定的 [quantumgizmos/ldpc](https://github.com/quantumgizmos/ldpc) 的通用 GF(2) 稀疏矩阵和 LU 求解（MIT，commit `d3429964cd4ffe1abfc041c6ec8b8425cb174f40`，2.4.1），不调用其 BP 或经典 `OsdDecoder`。构建需要 C11、C++17，无新增 Python 译码依赖。当前接口和验证见 [qOSD-10 报告](docs/quantum_bp_osd10_report.md)；[旧 OSD-0 报告](docs/quantum_bp_osd0.md) 仅保留为历史记录，其结果不代表新算法。
 
-全局参数集中在 [run_quantum_sim.sh](run_quantum_sim.sh) 开头，默认每个 p 跑 64 帧用于小规模验证；正式统计可自行增大。修改实验数组后重新编译。五量子比特码验证使用单元测试中的 delta=2；若手动在 main 中仿真五量子比特码，应将 LC 的 delta 设置为不超过其 rank=4。
+全局参数集中在 [run_quantum_sim.sh](run_quantum_sim.sh) 开头，默认每个 p 跑 64 帧用于小规模验证；正式统计可自行增大。修改实验数组后重新编译。qOSD-10 要求 `2*n-rank(Hsyn)>=10`，A3/A2/B2 分别为 54/154/930；原五量子比特码只有 6，不支持固定十阶且不会自动降阶。其 QNMS/LC 单元测试仍保留。
 
 ```bash
 git submodule update --init --recursive
@@ -19,11 +19,13 @@ python3 tools/plot_quantum.py results/quantum/manual/A2/result.csv
 ctest --test-dir build/quantum --output-on-failure
 ```
 
-作图需 matplotlib。main.c 保留 Quantum 仿真与帮助入口；经典算法库及回归测试继续保留。当前共有 20 项 CTest，含新 OSD-0 oracle 和实测共享 BP 调用次数的 CLI 回归。TASK1 QNMS 与 TASK2 搜索、评分和逻辑恢复数学保持原样。教学矩阵、路径和堆打印由 `BPLCGCD_SEARCH_TRACE` 编译期开关控制，默认 OFF，避免影响耗时和生成巨量日志；小码教学调试可通过 CMake 的 `-DBPLCGCD_SEARCH_TRACE=ON` 打开。
+作图需 matplotlib。main.c 保留 Quantum 仿真与帮助入口；经典算法库及回归测试继续保留。当前共有 20 项 CTest，含独立 dense GF(2) 的 qOSD-10 oracle 和实测共享 BP 调用次数的 CLI 回归。TASK1 QNMS 与 TASK2 搜索、评分和逻辑恢复数学保持原样。教学矩阵、路径和堆打印由 `BPLCGCD_SEARCH_TRACE` 编译期开关控制，默认 OFF，避免影响耗时和生成巨量日志；小码教学调试可通过 CMake 的 `-DBPLCGCD_SEARCH_TRACE=ON` 打开。
 
-普通 BP 仍可在 syndrome 匹配后早停；`fixed_iterations=true` 时严格执行 T 轮，研究轮数的 LC 实例仍可配置 `BP_POST_ALWAYS`。BP-OSD-0 按 Wang 2026 的流程固定只在 BP 失败时后处理。CSV 每个 `(p, experiment)` 一行，保留原 11 列，再追加 `post_invocations,post_seconds,avg_post_seconds,post_candidates,avg_post_candidates`：耗时为每次触发的平均 CPU 秒数，候选平均数按全部帧计算。`lc_searches` 仍只统计 LC-GCD，通用候选列同时适用于 OSD-0。
+普通 BP 仍可在 syndrome 匹配后早停；`fixed_iterations=true` 时严格执行 T 轮，研究轮数的 LC 实例仍可配置 `BP_POST_ALWAYS`。BP-OSD 固定只在 BP 失败时后处理。CSV 保持每个 `(p, experiment)` 一行、原有 16 列：耗时为每次触发的平均 CPU 秒数，候选平均数按全部帧计算。`lc_searches` 仍只统计 LC-GCD；BP-OSD 的 `post_candidates=1024*post_invocations`，触发时平均候选数可由这两列相除得到 1024。
 
-绘图脚本顶部 `plot_cases=[]` 画全部 experiment，可设为 `["qnms", "bp_osd0", "bp_lcgcd"]` 或使用 `--cases` 临时选择。新 CSV 生成 LER、平均 BP 轮数、平均后处理候选数、后处理触发率和平均后处理 CPU 耗时五张多曲线 PNG；旧 11 列 CSV 继续生成三张图。CLI 保持 9 个全局位置值：
+每次新生成的 CSV（无论命名为 `run.csv` 还是 `result.csv`）都会先写入 `#` 开头的配置注释：Hx/Hz 路径、n/k/m/秩、信道与 BP 调度、p 扫描范围、帧数/逻辑失败数上限、seed、各 experiment 的 BP 轮数/fixed 模式/NMS scale，以及对应的 OSD 阶数/列表长度或 LC delta/候选上限/后处理和早停策略、资源默认值。配置和列头在仿真开始前刷新到文件，数据区继续使用原来的列；既有结果不补写配置。现有绘图脚本兼容新旧 CSV。自行用 pandas 读取时使用 `pd.read_csv(path, comment="#")`；Python `csv.DictReader` 则先过滤 `#` 开头的行。
+
+绘图脚本顶部 `plot_cases=[]` 画全部 experiment，可设为 `["qnms", "bp_osd", "bp_lcgcd"]` 或使用 `--cases` 临时选择。当前 CSV 生成 LER、平均 BP 轮数、平均后处理候选数、后处理触发率和平均后处理 CPU 耗时五张多曲线 PNG；旧 11 列 CSV 继续生成三张图。CLI 保持 9 个全局位置值：
 
 ```text
 bp_lcgcd --quantum HX HZ P_START P_STOP P_STEP MAX_FRAMES MAX_FAILURES SEED OUTPUT.csv
@@ -79,7 +81,7 @@ ctest --test-dir build/quantum --output-on-failure
 
 这组参数表示 `p=0.04、0.08` 两点、每点 16 帧、禁用失败帧目标、seed 为 2026，采用 main.c 当前配置的三个基线实例。每帧只采样一次 physical Pauli error 和 syndrome；同一 BP 参数也只执行一次 QNMS。逻辑成功仍按 `E XOR R in rowspan(S)` 判断。全局仿真参数可修改运行脚本顶部，译码配置修改 main.c 的数组。
 
-此前 A3 的 fixed T=1/2/4/8 验证和旧 19 项回归结果保留在 TASK3 报告；本轮三算法接口、A3/A2/B2 小规模运行及新 20 项回归见 BP-OSD-0 报告。
+此前 fixed T=1/2/4/8 和旧 OSD-0 的验证结果保留在对应历史报告；当前三算法接口、A3/A2/B2 小规模运行及回归结果见 [qOSD-10 报告](docs/quantum_bp_osd10_report.md)。
 
 以下的经典 CLI 命令与 S0～S17 内容是历史开发记录，不再属于当前 executable 的入口；经典算法库及 API 单元测试仍然保留。
 

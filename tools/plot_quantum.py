@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 
 # Edit this array; [] draws all experiments in CSV order.
 plot_cases = []
+# Current baseline: plot_cases = ["qnms", "bp_osd", "bp_lcgcd"]
 # Same algorithm, different BP rounds:
 # plot_cases = [f"lc_T{t}" for t in [1, 2, 4, 8]]
 # Same algorithm, different delta (use matching names in main.c):
@@ -22,7 +23,7 @@ parser.add_argument("--cases", nargs="+", default=plot_cases,
                     help="optional override of plot_cases, in legend order")
 args = parser.parse_args()
 with args.csv.open(newline="") as stream:
-    rows = list(csv.DictReader(stream))
+    rows = list(csv.DictReader(line for line in stream if not line.startswith("#")))
 if not rows:
     parser.error("CSV has no simulation rows")
 available = list(dict.fromkeys(row["experiment"] for row in rows))

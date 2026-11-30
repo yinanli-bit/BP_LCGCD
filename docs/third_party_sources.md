@@ -1,6 +1,15 @@
 # 第三方来源与改写记录
 
-## BP-OSD-0：quantumgizmos/ldpc
+## 当前 BP-OSD：Panteleev–Kalachev qOSD-10
+
+- 仍使用 `third_party/ldpc`，固定 commit `d3429964cd4ffe1abfc041c6ec8b8425cb174f40`（2.4.1）。原始 MIT License / Copyright (c) 2024 Joschka Roffe 保留，第三方源码未修改。
+- 当前适配层为 `src/decoders/quantum_osd.cpp`：只包含 `gf2sparse_linalg.hpp`，复用 `GF2Sparse<>` 和 `RowReduce<>`；每个 BP 失败帧调用完整 `rref(false,true,column_ordering)`，1024 个候选复用该分解的 `lu_solve(rhs)`。
+- 实际检查了 `gf2sparse.hpp`、`gf2sparse_linalg.hpp`、`osd.hpp` 和 `sort.hpp`。后两者用于核对旧二元 OSD 路径，不再调用其中的 `OsdDecoder`、signed-LLR sort 或 `fast_solve`，也未引入上游 BP。
+- qubit `pI` 排序、X/Z 成对坐标映射、完整信息集赋值和辛重量评分按 PK2021 §3.1–3.3、Algorithms 1/3 实现，属于本项目代码；不将上游经典高阶 OSD 等同于 qOSD。具体数学和参数来源边界见 [当前报告](quantum_bp_osd10_report.md)。
+
+## 历史 BP-OSD-0：quantumgizmos/ldpc（已替换）
+
+以下记录原实现及其来源；旧文件/API 已由上述 qOSD-10 替换，历史实验不作为当前算法的结果。
 
 - Git Submodule：`third_party/ldpc`，上游 https://github.com/quantumgizmos/ldpc。
 - 固定 commit：`d3429964cd4ffe1abfc041c6ec8b8425cb174f40`，上游包版本 2.4.1。

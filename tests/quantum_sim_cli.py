@@ -41,11 +41,38 @@ def run(name, start, stop, step, frames=8, failures=0):
     # require hard-coding its experiment names or T values again in this test.
     configs = {name: (algorithm, int(t), mode, float(scale), int(limit), post)
                for name, algorithm, t, mode, scale, limit, post
-               in re.findall(r"^(.+): (QNMS|BP-OSD-0|BP-LCGCD) BP=(\d+) \((fixed|normal)\) scale=(\S+).*limit=(\d+) post=(always|on_failure)",
+               in re.findall(r"^(.+): (QNMS|BP-OSD|BP-LCGCD) BP=(\d+) \((fixed|normal)\) scale=(\S+).*limit=(\d+) post=(always|on_failure)",
                              result.stderr, re.MULTILINE)}
     assert configs
+    text = path.read_text()
+    assert text.startswith("# BP_LCGCD quantum simulation configuration\n")
+    metadata = [line for line in text.splitlines() if line.startswith("#")]
+    assert f"# hx={hx}" in metadata and f"# hz={hz}" in metadata
+    global_config = dict(re.findall(r"(\w+)=([^\s]+)", "\n".join(
+        line for line in metadata if not line.startswith("# experiment="))))
+    assert float(global_config["p_start"]) == float(start)
+    assert float(global_config["p_stop"]) == float(stop)
+    assert float(global_config["p_step"]) == float(step)
+    assert int(global_config["max_frames"]) == frames
+    assert int(global_config["max_logical_failures"]) == failures
+    assert int(global_config["seed"]) == 2026
+    assert (int(global_config["n"]), int(global_config["k"]), int(global_config["m"])) == (48, 6, 48)
+    experiment_metadata = [line for line in metadata if line.startswith("# experiment=")]
+    assert len(experiment_metadata) == len(configs)
+    for line, (name, (algorithm, t, mode, scale, limit, post)) in zip(experiment_metadata, configs.items()):
+        assert line.startswith(f"# experiment={name} algorithm={algorithm} ")
+        settings = dict(re.findall(r"(\w+)=([^\s]+)", line))
+        assert int(settings["bp_iterations"]) == t
+        assert settings["bp_fixed_iterations"] == ("true" if mode == "fixed" else "false")
+        assert math.isclose(float(settings["nms_scale"]), scale, rel_tol=1e-5)
+        if algorithm == "BP-OSD":
+            assert settings["osd_order"] == "10" and settings["osd_l_max"] == "1024"
+            assert settings["post_policy"] == "on_failure" and "candidate_limit" not in settings
+        elif algorithm == "BP-LCGCD":
+            assert int(settings["candidate_limit"]) == limit and settings["post_policy"] == post
+            assert settings["stop_policy"] in {"trivial", "dai", "disabled"}
     with path.open(newline="") as stream:
-        reader = csv.DictReader(stream)
+        reader = csv.DictReader(line for line in stream if not line.startswith("#"))
         assert reader.fieldnames == fields
         rows = list(reader)
     for row in rows:
@@ -67,8 +94,8 @@ def run(name, start, stop, step, frames=8, failures=0):
         if algorithm == "QNMS":
             assert int(row["lc_searches"]) == 0
             assert invocations == candidates == seconds == average == 0
-        elif algorithm == "BP-OSD-0":
-            assert int(row["lc_searches"]) == 0 and candidates == invocations
+        elif algorithm == "BP-OSD":
+            assert int(row["lc_searches"]) == 0 and candidates == 1024 * invocations
         else:
             assert int(row["lc_searches"]) == candidates
             if limit:
@@ -90,7 +117,7 @@ def run(name, start, stop, step, frames=8, failures=0):
                 a, b = configs[left["experiment"]], configs[right["experiment"]]
                 if a[1:4] == b[1:4]:
                     assert left["bp_iterations"] == right["bp_iterations"]
-                    if a[0] == "BP-OSD-0" and b[0] == "BP-LCGCD" and b[5] == "on_failure":
+                    if a[0] == "BP-OSD" and b[0] == "BP-LCGCD" and b[5] == "on_failure":
                         assert left["post_invocations"] == right["post_invocations"]
     assert [row["experiment"] for row in rows[:len(configs)]] == list(configs)
     return rows, path
