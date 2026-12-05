@@ -22,21 +22,28 @@ typedef struct {
     uint64_t candidate_limit;
     BpPostPolicy post_policy;
     QuantumStopPolicy stop_policy;
+    QuantumScoreMode score_mode;
+    const double *alphas;
+    size_t alpha_count, alpha_keep;
 } QuantumExperiment;
 
-/* Edit this array, then rebuild. Each row is one curve; all rows share frames.
- * delta/limit/post/stop are LC settings; OSD is always qOSD-10, 1024 candidates.
- * name      algorithm  T  fixed  scale  delta  limit  post policy     stop policy */
+static const double paperAlphas[] = {
+    .125,.25,.375,.5,.625,.75,.875,1,1.125,1.25,1.375,1.5,1.625,1.75,1.875,2
+};
+
+/* Edit this array, then rebuild. Each row is one curve; active rows share samples.
+ * Strict 2026 baseline. Single alpha reuses the one failed alpha0 output.
+ * Legacy SWT: score_mode=POSTERIOR_SWT, alpha_count=0, chosen stop_policy. */
 static const QuantumExperiment experiments[] = {
-    {"qnms",     QNMS,     32, false, .625, 8, 128, BP_POST_ON_FAILURE, QUANTUM_STOP_DAI},
-    {"bp_osd",   BP_OSD,   32, false, .625, 8, 128, BP_POST_ON_FAILURE, QUANTUM_STOP_DAI},
-    {"bp_lcgcd", BP_LCGCD, 32, false, .625, 8, 128, BP_POST_ON_FAILURE, QUANTUM_STOP_TRIVIAL},
+    {.name="qnms", .algorithm=QNMS, .bp_iterations=32, .nms_scale=.625},
+    {.name="bp_lcgcd", .algorithm=BP_LCGCD, .bp_iterations=32, .nms_scale=.625, .delta=8, .candidate_limit=1024, .stop_policy=QUANTUM_STOP_DISABLED, .score_mode=PRIOR_WEIGHT},
+    {.name="bp_lcgcd_alpha", .algorithm=BP_LCGCD, .bp_iterations=32, .nms_scale=.625, .delta=8, .candidate_limit=1024, .stop_policy=QUANTUM_STOP_DISABLED, .score_mode=PRIOR_WEIGHT, .alphas=paperAlphas, .alpha_count=16, .alpha_keep=8}
 };
 enum { experimentNum = sizeof(experiments) / sizeof(experiments[0]) };
 
 /* Infrequently changed numerical/resource defaults stay here. */
 static const QuantumLcgcdConfig quantumLcDefaults = {
-    .state_limit=4096, .slva_max_candidates=65536, .slva_max_bytes=128*1024*1024
+    .state_limit=4096, .slva_max_candidates=262144, .slva_max_bytes=128*1024*1024
 };
 static const double quantumSingletonMessage = 0;
 
@@ -47,9 +54,11 @@ typedef struct {
 } QuantumSimPara;
 
 typedef struct {
-    uint64_t errFrmNum, iterNum, searchNum;
-    uint64_t postNum, candidateNum;
+    uint64_t frmNum, errFrmNum, iterNum, postNum, candidateNum;
     double postSeconds;
+    uint64_t phase1Failed, phase2IterNum;
+    uint64_t budgetStops, exhaustedStops, resourceStops, trivialStops;
+    uint64_t noCandidate, syndromeMismatch;
 } QuantumStatistic;
 
 static const char *algorithm_name(QuantumAlgorithm algorithm)
@@ -62,9 +71,10 @@ static void print_help(FILE *stream)
     fputs("BP_LCGCD - Quantum experiment simulation\n"
           "Usage: bp_lcgcd --quantum HX HZ P_START P_STOP P_STEP MAX_FRAMES MAX_FAILURES SEED OUTPUT.csv\n"
           "Edit run_quantum_sim.sh for global parameters; edit experiments[] in src/apps/main.c for decoders.\n"
-          "Require 0<p_start<=p_stop<1, step>0, frames>0.\n"
-          "MAX_FAILURES=0 uses a fixed frame count. Otherwise all experiments must reach the target.\n"
-          "Every experiment uses the same physical error and syndrome in each frame.\n"
+          "Require 0<p_start<=p_stop<1, step>0, and at least one nonzero stopping limit.\n"
+          "Each experiment stops independently at MAX_FAILURES or MAX_FRAMES.\n"
+          "MAX_FAILURES=0 uses fixed frames; MAX_FRAMES=0 removes the frame cap.\n"
+          "Active experiments use the same physical error and syndrome for each frame ID.\n"
           "Identical BP parameters share one QNMS run and the same posterior.\n"
           "Exit codes: 0=completed/help, 2=usage error, 4=input/decode/I/O error.\n",stream);
 }
@@ -105,7 +115,8 @@ static int QuantumParaGet(char **argv, QuantumSimPara *para)
            parse_count(argv[8],&para->stopErrFrmNum) &&
            parse_count(argv[9],&para->randSeed) &&
            para->pStart>0 && para->pStop<1 && para->pStop>=para->pStart &&
-           para->pStep>0 && para->pStart+para->pStep>para->pStart && para->maxFrmNum>0 &&
+           para->pStep>0 && para->pStart+para->pStep>para->pStart &&
+           (para->maxFrmNum>0 || para->stopErrFrmNum>0) &&
            strcmp(para->rsltFile,para->hxFile) && strcmp(para->rsltFile,para->hzFile);
 }
 
@@ -114,8 +125,8 @@ static void QuantumConfigPrint(FILE *fp, const QuantumSimPara *para,
 {
     fputs("# BP_LCGCD quantum simulation configuration\n",fp);
     fprintf(fp,"# hx=%s\n# hz=%s\n",para->hxFile,para->hzFile);
-    fprintf(fp,"# n=%zu k=%zu m=%zu syndrome_rank=%zu binary_variables=%zu\n",
-        code->graph.cols,code->graph.cols-rank,code->graph.rows,rank,code->hsyn.cols);
+    fprintf(fp,"# n=%zu k=%zu m=%zu syndrome_rank=%zu binary_variables=%zu search_dimension=%zu\n",
+        code->graph.cols,code->graph.cols-rank,code->graph.rows,rank,code->hsyn.cols,code->hsyn.cols-rank);
     fprintf(fp,"# channel=depolarizing bp_schedule=flooding quantization=off bp_groups=%zu\n",bpGroups);
     fprintf(fp,"# p_start=%.17g p_stop=%.17g p_step=%.17g\n",para->pStart,para->pStop,para->pStep);
     fprintf(fp,"# max_frames=%" PRIu64 " max_logical_failures=%" PRIu64 " seed=%" PRIu64 "\n",
@@ -131,27 +142,56 @@ static void QuantumConfigPrint(FILE *fp, const QuantumSimPara *para,
             fprintf(fp," osd_order=%d osd_l_max=%d post_policy=on_failure",
                 QUANTUM_OSD_ORDER,QUANTUM_OSD_CANDIDATES);
         else if (e->algorithm==BP_LCGCD)
-            fprintf(fp," delta=%zu candidate_limit=%" PRIu64 " post_policy=%s stop_policy=%s",
+            fprintf(fp," delta=%zu candidate_limit=%" PRIu64 " post_policy=%s stop_policy=%s score_mode=%s",
                 e->delta,e->candidate_limit,e->post_policy==BP_POST_ALWAYS ? "always" : "on_failure",
                 e->stop_policy==QUANTUM_STOP_DAI ? "dai" :
-                e->stop_policy==QUANTUM_STOP_DISABLED ? "disabled" : "trivial");
+                e->stop_policy==QUANTUM_STOP_DISABLED ? "disabled" : "trivial",
+                e->score_mode==PRIOR_WEIGHT ? "PRIOR_WEIGHT" : "POSTERIOR_SWT");
+        if (e->alpha_count) {
+            fprintf(fp," alpha_count=%zu alpha_keep=%zu alphas=",e->alpha_count,e->alpha_keep);
+            for (size_t t=0;t<e->alpha_count;++t)
+                fprintf(fp,"%s%.17g",t ? ";" : "",e->alphas[t]);
+        }
         fputc('\n',fp);
     }
     fprintf(fp,"# lc_defaults state_limit=%zu slva_max_candidates=%zu slva_max_bytes=%zu\n",
         quantumLcDefaults.state_limit,quantumLcDefaults.slva_max_candidates,quantumLcDefaults.slva_max_bytes);
+    fputs("# stopping=per_experiment shared_samples=frame_id_prefix frames=experiment_actual_frames\n"
+          "# bp_calls/bp_iterations=per-algorithm actual work including Phase I once; phase2 columns include alpha0 reuse\n"
+          "# program_bp_calls/program_bp_iterations=shared program totals, repeated on each experiment row\n"
+          "# phase2_all_failed_frames/phase1_failed_frames estimates eta2 conditional on Phase-I failure\n"
+          "# post_invocations=frames with LC; lc_branch_calls=LC runs; post_seconds excludes Phase-II BP\n",fp);
 }
 
 static void QuantumResultPrint(FILE *fp, double p, const QuantumExperiment *experiment,
-                               uint64_t frmNum, const QuantumStatistic *stat)
+                               const QuantumStatistic *stat,
+                               uint64_t programCalls, uint64_t programIterations, const char *pointStop)
 {
+    uint64_t frmNum=stat->frmNum;
+    uint64_t searches=experiment->algorithm==BP_LCGCD ? stat->candidateNum : 0;
+    uint64_t phase2Branches=experiment->alpha_count*stat->phase1Failed, reusedBp=0;
+    for (size_t t=0; t<experiment->alpha_count; ++t)
+        if (experiment->alphas[t]==experiment->nms_scale) reusedBp+=stat->phase1Failed;
+    uint64_t lcCalls=experiment->algorithm==BP_LCGCD ?
+        stat->postNum*(experiment->alpha_count ? experiment->alpha_keep : 1) : 0;
+    uint64_t daiStops=lcCalls-stat->budgetStops-stat->exhaustedStops-stat->resourceStops-stat->trivialStops;
     fprintf(fp,"%.17g,%s,%s,%" PRIu64 ",%" PRIu64 ",%.17g,%" PRIu64 ",%.17g,%" PRIu64 ",%.17g,%s,"
-        "%" PRIu64 ",%.17g,%.17g,%" PRIu64 ",%.17g\n",
+        "%" PRIu64 ",%.17g,%.17g,%" PRIu64 ",%.17g",
         p,experiment->name,algorithm_name(experiment->algorithm),
         frmNum,stat->errFrmNum,(double)stat->errFrmNum/frmNum,
-        stat->iterNum,(double)stat->iterNum/frmNum,stat->searchNum,(double)stat->searchNum/frmNum,
+        stat->iterNum,(double)stat->iterNum/frmNum,searches,(double)searches/frmNum,
         experiment->bp_fixed_iterations ? "fixed" : "normal",
         stat->postNum,stat->postSeconds,stat->postNum ? stat->postSeconds/stat->postNum : 0,
         stat->candidateNum,(double)stat->candidateNum/frmNum);
+    fprintf(fp,",%s",experiment->algorithm==QNMS ? "NONE" :
+        experiment->score_mode==PRIOR_WEIGHT ? "PRIOR_WEIGHT" : "POSTERIOR_SWT");
+    const uint64_t counts[] = {
+        frmNum+phase2Branches-reusedBp,frmNum+phase2Branches,stat->iterNum+reusedBp*experiment->bp_iterations,
+        stat->phase1Failed,phase2Branches,stat->phase2IterNum,experiment->alpha_count ? stat->postNum : 0,
+        lcCalls,stat->budgetStops,stat->exhaustedStops,stat->resourceStops,
+        stat->trivialStops,daiStops,stat->noCandidate,stat->syndromeMismatch};
+    for (size_t i=0;i<sizeof(counts)/sizeof(*counts);++i) fprintf(fp,",%" PRIu64,counts[i]);
+    fprintf(fp,",%" PRIu64 ",%" PRIu64 ",%s\n",programCalls,programIterations,pointStop);
 }
 
 int main(int argc, char **argv)
@@ -198,7 +238,7 @@ int main(int argc, char **argv)
         const QuantumExperiment *experiment=&experiments[i];
         if (!experiment->name || !*experiment->name || strpbrk(experiment->name,",\r\n") ||
             !experiment->bp_iterations || !isfinite(experiment->nms_scale) ||
-            experiment->nms_scale<=0 || experiment->nms_scale>1 ||
+            experiment->nms_scale<=0 ||
             (experiment->algorithm!=QNMS && experiment->algorithm!=BP_OSD && experiment->algorithm!=BP_LCGCD)) {
             fprintf(stderr,"INPUT_ERROR: invalid experiment %zu.\n",i);
             goto finish;
@@ -236,6 +276,14 @@ int main(int argc, char **argv)
             lcPara.candidate_limit=experiment->candidate_limit;
             lcPara.post_policy=experiment->post_policy;
             lcPara.stop_policy=experiment->stop_policy;
+            lcPara.score_mode=experiment->score_mode;
+            lcPara.alphas=experiment->alphas;
+            lcPara.alpha_count=experiment->alpha_count;
+            lcPara.alpha_keep=experiment->alpha_keep;
+            if (experiment->score_mode==PRIOR_WEIGHT && simPara.pStop>=.75) {
+                fputs("INPUT_ERROR: PRIOR_WEIGHT requires depolarizing p<0.75.\n",stderr);
+                goto finish;
+            }
             DecodeStatus status=quantum_decoder_init(&lcDataMem[i],&quantumCode,&lcPara);
             if (status!=DECODE_SUCCESS) {
                 fprintf(stderr,"INPUT_ERROR: %s init %s.\n",experiment->name,status_name(status));
@@ -257,7 +305,7 @@ int main(int argc, char **argv)
             goto finish;
         logicalDataMem=&logicalOnlyDataMem;
     }
-    rsltFp=fopen(simPara.rsltFile,"w");
+    rsltFp=fopen(simPara.rsltFile,"wx");
     if (!rsltFp) { 
         perror(simPara.rsltFile); 
         goto finish;
@@ -265,7 +313,10 @@ int main(int argc, char **argv)
     QuantumConfigPrint(rsltFp,&simPara,&quantumCode,logicalDataMem->syndrome_form.rank,bpGroupNum);
     fputs("p,experiment,algorithm,frames,failures,ler,bp_iterations,avg_bp_iterations,"
           "lc_searches,avg_lc_searches,bp_mode,post_invocations,post_seconds,avg_post_seconds,"
-          "post_candidates,avg_post_candidates\n",rsltFp);
+          "post_candidates,avg_post_candidates,score_mode,bp_calls,bp_branches,bp_branch_iterations,"
+          "phase1_failed_frames,phase2_bp_branches,phase2_bp_iterations,phase2_all_failed_frames,"
+          "lc_branch_calls,budget_stops,exhausted_stops,resource_stops,trivial_stops,dai_stops,"
+          "no_candidate_frames,syndrome_mismatch_frames,program_bp_calls,program_bp_iterations,point_stop\n",rsltFp);
     if (ferror(rsltFp) || fflush(rsltFp)!=0) { fputs("IO_ERROR: CSV write failed.\n",stderr); goto finish; }
     
     QbpPrior prior={n,priorLlr,priorLlr+n,priorLlr+2*n};
@@ -274,8 +325,10 @@ int main(int argc, char **argv)
 
     for (size_t pointIdx=0; ; ++pointIdx) {
         double p=simPara.pStart+pointIdx*simPara.pStep;
-        if (p>simPara.pStop+simPara.pStep*1e-9) break;
+        if (p>simPara.pStop+simPara.pStep*1e-9)
+            break;
         p=fmin(p,simPara.pStop);
+
         PauliProbabilities chnnlPara;
         double priorXYZ[3];
         if (quantum_depolarizing_probabilities(p,&chnnlPara)!=QUANTUM_OK || quantum_prior_llr(&chnnlPara,priorXYZ)!=QUANTUM_OK) {
@@ -286,66 +339,91 @@ int main(int argc, char **argv)
             priorLlr[i]=priorXYZ[0]; priorLlr[n+i]=priorXYZ[1]; priorLlr[2*n+i]=priorXYZ[2];
         }
         QuantumStatistic stat[experimentNum]={0};
-        uint64_t frmNum=0;
-        while (frmNum<simPara.maxFrmNum) {
+        uint64_t frmNum=0, programCalls=0, programIterations=0;
+        while (!simPara.maxFrmNum || frmNum<simPara.maxFrmNum) {
+            //得到 depolarizing信道下的实际物理误差和对应的 measured_syndrome
             quantum_depolarizing_sample(p,simPara.randSeed,frmNum,n,physicalError);
             quantum_code_syndrome(&quantumCode,physicalError,n,&syndrome);
+
             QbpResult posterior[experimentNum];
+            bool bpReady[experimentNum]={0};
             for (size_t i=0; i<experimentNum; ++i) {
-                //代表实验真正进行BP
-                if (bpSource[i]==i) {
-                    if (qbp_decode(&bpDataMem[i],&bpPara[i],&prior,&syndrome,&posterior[i])!=QUANTUM_OK) {
+                if (simPara.stopErrFrmNum && stat[i].errFrmNum>=simPara.stopErrFrmNum)
+                    continue;
+                size_t source=bpSource[i];
+                /* The BP group remains usable after its first experiment stops. */
+                if (!bpReady[source]) {
+                    if (qbp_decode(&bpDataMem[source],&bpPara[source],&prior,&syndrome,&posterior[source])!=QUANTUM_OK) {
                         fprintf(stderr,"DECODE_ERROR: BP p=%.6g frame=%" PRIu64 "\n",p,frmNum);
                         goto finish;
                     }
-                } else posterior[i]=posterior[bpSource[i]];//不再执行QNMS，而是直接复用之前的 BP 输出
-            }
-            for (size_t i=0; i<experimentNum; ++i) {
-                const Pauli *recovery=posterior[i].hard_estimate;
-                uint64_t searches=0;
+                    bpReady[source]=true;
+                    ++programCalls;
+                    programIterations+=posterior[source].iterations_used;
+                }
+                posterior[i]=posterior[source];
+                const QuantumExperiment *e=&experiments[i];
+                bool multi=e->alpha_count!=0;
+                QuantumDecodeResult result={.recovery=posterior[i].hard_estimate,
+                    .candidate_valid=true, .syndrome_matched=posterior[i].syndrome_matched};
                 bool postNeeded=experiments[i].algorithm==BP_OSD ? !posterior[i].syndrome_matched :
                     experiments[i].algorithm==BP_LCGCD &&
                     (!posterior[i].syndrome_matched || experiments[i].post_policy==BP_POST_ALWAYS);
-                if (postNeeded) {
-                    QuantumDecodeResult result;
+                if (multi || postNeeded) {
                     clock_t started=clock();
-                    DecodeStatus status=experiments[i].algorithm==BP_OSD ?
+                    DecodeStatus status=multi ?
+                        quantum_multi_alpha_decode(&lcDataMem[i],&bpPara[i],&prior,&posterior[i],&syndrome,&result) :
+                        experiments[i].algorithm==BP_OSD ?
                         quantum_bp_osd_decode(osdDataMem[i],&posterior[i],&syndrome,&result) :
                         quantum_lcgcd_decode(&lcDataMem[i],&posterior[i],&syndrome,&result);
-                    double seconds=(double)(clock()-started)/CLOCKS_PER_SEC;
+                    double seconds=multi ? result.post_seconds : (double)(clock()-started)/CLOCKS_PER_SEC;
                     if (status!=DECODE_SUCCESS && status!=DECODE_TRUNCATED) {
                         fprintf(stderr,"DECODE_ERROR: %s %s\n",experiments[i].name,status_name(status));
                         goto finish;
                     }
-                    recovery=result.candidate_valid ? result.recovery : NULL;
                     stat[i].postNum+=result.postprocess_invoked;
                     stat[i].postSeconds+=seconds;
                     stat[i].candidateNum+=result.stats.candidates_evaluated;
-                    if (experiments[i].algorithm==BP_LCGCD) 
-                        searches=result.stats.candidates_evaluated;
+                }
+                if (multi) {
+                    programCalls+=result.work.bp_calls-1;
+                    programIterations+=result.work.bp_iterations-posterior[i].iterations_used;
                 }
                 QuantumRecoveryCheck check={0};
-                if (recovery) 
-                    quantum_recovery_check(logicalDataMem,physicalError,recovery,n,&check);
+                if (result.candidate_valid)
+                    quantum_recovery_check(logicalDataMem,physicalError,result.recovery,n,&check);
+                ++stat[i].frmNum;
                 stat[i].errFrmNum+=!check.logical_success;
-                stat[i].iterNum+=posterior[i].iterations_used;
-                stat[i].searchNum+=searches;
+                stat[i].iterNum+=multi ? result.work.bp_iterations : posterior[i].iterations_used;
+                stat[i].phase1Failed+=!posterior[i].syndrome_matched;
+                stat[i].phase2IterNum+=result.work.phase2_iterations;
+                stat[i].budgetStops+=result.work.budget_stops;
+                stat[i].exhaustedStops+=result.work.exhausted_stops;
+                stat[i].resourceStops+=result.work.resource_stops;
+                stat[i].trivialStops+=result.work.trivial_stops;
+                stat[i].noCandidate+=!result.candidate_valid;
+                stat[i].syndromeMismatch+=result.candidate_valid && !check.syndrome_matched;
+                if (simPara.stopErrFrmNum && stat[i].errFrmNum==simPara.stopErrFrmNum)
+                    fprintf(stderr,"p=%.6g %s finished frames=%" PRIu64 " failures=%" PRIu64 " stop=failure_target\n",
+                        p,e->name,stat[i].frmNum,stat[i].errFrmNum);
             }
             ++frmNum;
             bool allReached=simPara.stopErrFrmNum!=0;
             for (size_t i=0; i<experimentNum; ++i)
                 if (stat[i].errFrmNum<simPara.stopErrFrmNum) 
                     allReached=false;
-            if (allReached) 
+            if (allReached)
                 break;
         }
-        fprintf(stderr,"p=%.6g frames=%" PRIu64,p,frmNum);
+        fprintf(stderr,"p=%.6g sampled_frames=%" PRIu64,p,frmNum);
         for (size_t i=0; i<experimentNum; ++i) {
-            fprintf(stderr," | %s fail=%" PRIu64 " LER=%.5g BP=%.3f cand=%.3f post=%" PRIu64 " tpost=%.3fus",experiments[i].name,
-                stat[i].errFrmNum,(double)stat[i].errFrmNum/frmNum,
-                (double)stat[i].iterNum/frmNum,(double)stat[i].candidateNum/frmNum,
-                stat[i].postNum,stat[i].postNum ? 1e6*stat[i].postSeconds/stat[i].postNum : 0);
-            QuantumResultPrint(rsltFp,p,&experiments[i],frmNum,&stat[i]);
+            const char *pointStop=simPara.stopErrFrmNum && stat[i].errFrmNum==simPara.stopErrFrmNum ?
+                "failure_target" : "max_limit";
+            fprintf(stderr," | %s frames=%" PRIu64 " fail=%" PRIu64 " LER=%.5g BP=%.3f cand=%.3f post=%" PRIu64 " tpost=%.3fus stop=%s",experiments[i].name,
+                stat[i].frmNum,stat[i].errFrmNum,(double)stat[i].errFrmNum/stat[i].frmNum,
+                (double)stat[i].iterNum/stat[i].frmNum,(double)stat[i].candidateNum/stat[i].frmNum,
+                stat[i].postNum,stat[i].postNum ? 1e6*stat[i].postSeconds/stat[i].postNum : 0,pointStop);
+            QuantumResultPrint(rsltFp,p,&experiments[i],&stat[i],programCalls,programIterations,pointStop);
         }
         fputc('\n',stderr);
         if (ferror(rsltFp) || fflush(rsltFp)!=0) { fputs("IO_ERROR: CSV write failed.\n",stderr); goto finish; }

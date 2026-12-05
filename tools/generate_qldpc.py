@@ -100,6 +100,19 @@ def hp(a, b):
     return hx, hz
 
 
+def surface_code(distance):
+    """Unrotated planar [[d²+(d-1)²,1,d]], the open repetition-code product.
+
+    First d² qubits are (row,column) on a d by d grid; the remaining
+    (d-1)² qubits lie between them. Checks have weight 3 at the boundary, 4 inside.
+    """
+    repetition = Matrix([3 << j for j in range(distance - 1)], distance)
+    return hp(repetition, transpose(repetition))
+
+
+SURFACE_CODES = {f"surface_d{d}": d for d in (3, 5, 7, 9)}
+
+
 # Appendix B: only the original polynomial parameters, never binary matrices.
 GB_PARAMETERS = {
     "A1": (127, (0, 15, 20, 28, 66), (0, 58, 59, 100, 121)),
@@ -162,6 +175,8 @@ TABLE1 = {
 
 
 def build_code(name):
+    if name in SURFACE_CODES:
+        return surface_code(SURFACE_CODES[name])
     if name in GB_PARAMETERS:
         return gb(*GB_PARAMETERS[name])
     if name in GHP_PARAMETERS:
@@ -187,6 +202,17 @@ def gf2_rank(matrix):
 
 
 def verify(name, hx, hz):
+    if name in SURFACE_CODES:
+        d = SURFACE_CODES[name]
+        n = d*d + (d-1)**2
+        weights = Counter({3: 2*(d-1), 4: (d-1)*(d-2)})
+        if any(h.cols != n or len(h.rows) != d*(d-1) or
+               gf2_rank(h) != d*(d-1) or Counter(r.bit_count() for r in h.rows) != weights
+               for h in (hx, hz)):
+            raise ValueError(f"{name}: invalid planar dimensions/rank/boundary weights")
+        if any((x & z).bit_count() % 2 for x in hx.rows for z in hz.rows):
+            raise ValueError(f"{name}: H_X H_Z^T != 0")
+        return d*(d-1), d*(d-1)
     n, k, row_weight, column_weights = TABLE1[name]
     if hx.cols != n or hz.cols != n or len(hx.rows) != n // 2 or len(hz.rows) != n // 2:
         raise ValueError(f"{name}: CSS matrix dimensions disagree with Appendix B")
@@ -231,14 +257,19 @@ def save_stabilizers(directory, hx, hz):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--code", required=True, choices=[*TABLE1, "all"],
-                        help="Appendix B code, or all 11 codes (A1--C2)")
+    parser.add_argument("--code", required=True, choices=[*TABLE1, *SURFACE_CODES, "all", "surface"],
+                        help="Appendix B code, all 11 codes, or surface (all d=3/5/7/9)")
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / "assets" / "quantum"
-    for name in TABLE1 if args.code == "all" else [args.code]:
+    names = TABLE1 if args.code == "all" else SURFACE_CODES if args.code == "surface" else [args.code]
+    for name in names:
         hx, hz = build_code(name)
         rx, rz = verify(name, hx, hz)
         save_stabilizers(destination / name, hx, hz)
+        if name in SURFACE_CODES:
+            print(f"{name} (planar): [[{hx.cols},1,{SURFACE_CODES[name]}]] "
+                  f"rank_X/Z={rx}/{rz} CSS OK -> {destination / name}", flush=True)
+            continue
         n, k, wr, wc = TABLE1[name]
         family = "GB" if name in GB_PARAMETERS else "GHP" if name in GHP_PARAMETERS else "HP"
         print(f"{name} ({family}): N={n} K={k} rank_X/Z={rx}/{rz} "

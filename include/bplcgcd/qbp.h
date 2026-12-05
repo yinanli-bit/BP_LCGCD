@@ -12,7 +12,7 @@ typedef struct {
 typedef struct {
     //当fixed_iterations为0时，max_iterations为最大迭代次数，syndrome匹配迭代结束；否则为固定迭代次数。
     size_t max_iterations; /* Must be positive. */
-    double nms_scale;      /* Direct multiplication, 0 < scale <= 1. */
+    double nms_scale;      /* Direct multiplication, finite scale > 0. */
     double message_clip;   /* Finite positive replacement for min(empty set) at
                             * degree-one checks, before scale; zero selects 50.
                             * Ignored for degree >= 2; no ordinary check clipping. */
@@ -44,7 +44,9 @@ void qbp_workspace_free(QbpWorkspace *workspace);
 /* 2025 Eq. (6); msg_xyz must contain finite X/Y/Z messages, stabilizer must
  * be X/Y/Z. Invalid arguments return NAN. Stable log-sum-exp evaluation. */
 double qbp_commutation_llr(const double msg_xyz[3], Pauli stabilizer_pauli);
-/* Floating flooding QNMS, 2025 Eq. (3)-(10), (12). No allocation or topology
+/* Floating flooding QNMS, 2026 II-B; messages follow 2025 Eq. (3)-(10).
+ * nms_scale multiplies C2V (2026 notation), reciprocal to 2025 Eq. (12)'s alpha.
+ * No allocation or topology
  * mutation. Prior buffers must not overlap workspace storage. QUANTUM_OK
  * includes iteration exhaustion; inspect result.syndrome_matched separately.
  * Error clears result; workspace is reusable after errors. */

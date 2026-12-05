@@ -19,6 +19,8 @@ QuantumStatus quantum_swt_to_partial(const PauliSwt *swt, size_t n,
 
 typedef enum { BP_POST_ON_FAILURE = 0, BP_POST_ALWAYS } BpPostPolicy;
 
+typedef enum { POSTERIOR_SWT = 0, PRIOR_WEIGHT } QuantumScoreMode;
+
 typedef enum {
     QUANTUM_STOP_TRIVIAL = 0, /* Default: rigorous Pauli lower bound, Eq. (23). */
     QUANTUM_STOP_DISABLED,
@@ -35,6 +37,9 @@ typedef struct {
     size_t state_limit, slva_max_candidates, slva_max_bytes; /* 0: classical defaults. */
     BpPostPolicy post_policy; /* Default zero: BP_POST_ON_FAILURE. */
     QuantumStopPolicy stop_policy;
+    QuantumScoreMode score_mode; /* PRIOR_WEIGHT requires STOP_DISABLED. */
+    const double *alphas; /* Borrowed list; NULL/count=0 keeps single-alpha API. */
+    size_t alpha_count, alpha_keep; /* Multi-alpha supports PRIOR_WEIGHT/ON_FAILURE. */
 } QuantumLcgcdConfig;
 
 /* Initialize once with {0}. Owning workspace; members are read-only to callers.
@@ -56,25 +61,40 @@ typedef struct {
     SlvaGenerator list;
     long double stop_correction; /* Pauli coupling + conservative sum roundoff. */
     double dai_threshold;
+    double *alpha_llr, *alpha_reliability;
+    Pauli *alpha_hard, *alpha_best;
+    QbpResult *alpha_results;
+    size_t *alpha_order;
 } QuantumDecoderWorkspace;
+
+typedef struct {
+    uint64_t bp_calls, bp_iterations; /* Algorithm work; includes Phase I once. */
+    uint64_t phase2_branches, phase2_iterations; /* Logical list work, including reuse. */
+    uint64_t lc_calls, budget_stops, exhausted_stops, resource_stops;
+    uint64_t trivial_stops, dai_stops;
+    size_t path_pool_peak;
+    bool phase1_failed, phase2_all_failed;
+} QuantumDecodeWork;
 
 /* Recovery is borrowed until the next decode/free. Standalone posterior views
  * retain the caller's input buffers; BP-wrapper views belong to workspace.bp.
  * A valid result always matches measured syndrome; logical success is separate.
  * optimality_proven means a Pauli bound or exhaustion proves the minimum of
- * the supplied floating posterior score, never coset/physical ML. DAI-only
+ * the configured score (SWT or Pauli weight), never coset/physical ML. DAI-only
  * termination has proof=false and early_stop=QUANTUM_EARLY_DAI. */
 typedef struct {
     DecodeStatus status;
     size_t length;
     const Pauli *recovery;
-    double cost;
+    double cost; /* Complete candidate score, distinct from SLVA ordering cost. */
     bool candidate_valid, syndrome_matched, optimality_proven, postprocess_invoked;
     QbpResult posterior;
     DecoderStats stats;
+    QuantumDecodeWork work;
     DecodeStopReason stop_reason;
     QuantumEarlyStop early_stop; /* DAI uses stop_reason=NONE, not a proven bound. */
     double remaining_lower_bound, dai_threshold;
+    double post_seconds; /* Multi-alpha: sum of LC-GCD CPU seconds, excluding BP. */
 } QuantumDecodeResult;
 
 typedef struct { 
@@ -94,6 +114,14 @@ DecodeStatus quantum_lcgcd_decode(QuantumDecoderWorkspace *workspace,
 DecodeStatus quantum_bp_lcgcd_decode(QuantumDecoderWorkspace *workspace,
                                      const QbpConfig *bp_config, const QbpPrior *prior,
                                      const BitVector *measured, QuantumDecodeResult *result);
+/* Algorithm 1, starting from the shared Phase-I output for bp_config.
+ * BP config is copied for each alpha; fixed_iterations must be false.
+ * All list posteriors and the winner are saved in workspace-owned buffers.
+ * Phase-I views retain caller ownership, as in standalone postprocessing. */
+DecodeStatus quantum_multi_alpha_decode(QuantumDecoderWorkspace *workspace,
+                                        const QbpConfig *bp_config, const QbpPrior *prior,
+                                        const QbpResult *phase1, const BitVector *measured,
+                                        QuantumDecodeResult *result);
 /* E/R in original qubit order. Uses the offline S row space and reusable scratch;
  * no allocation/GE. Recovery need not match syndrome; both flags are reported. */
 QuantumStatus quantum_recovery_check(QuantumDecoderWorkspace *workspace,

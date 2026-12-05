@@ -25,7 +25,10 @@ static void *allocate(SlvaGenerator *g, size_t bytes, SlvaStatus *status)
     if (g->path_pool) {
         if (!g->free_count) { *status = SLVA_RESOURCE_LIMIT; return NULL; }
         *status = SLVA_OK;
-        return g->path_pool + g->free_slots[--g->free_count]*g->path_stride;
+        uint8_t *path = g->path_pool + g->free_slots[--g->free_count]*g->path_stride;
+        size_t live = g->capacity-g->free_count;
+        if (live > g->peak_paths) g->peak_paths = live;
+        return path;
     }
     if (bytes > g->limits.max_bytes-g->bytes_used) {
         *status = SLVA_RESOURCE_LIMIT;
@@ -165,6 +168,7 @@ SlvaStatus slva_workspace_reset(SlvaGenerator *g, const SyndromeTrellis *t)
     g->paths_returned = g->nodes_expanded = 0;
     g->next_sequence = 1;
     g->free_count = g->capacity;
+    g->peak_paths = 1;
 
     for (size_t i = 0; i < g->capacity; ++i) 
         g->free_slots[i] = g->capacity-1-i;

@@ -239,13 +239,20 @@ static void test_dense_messages(void)
         BitVector measured = {4,syn};
         QbpPrior prior = {5,values[0],values[1],values[2]};
         for (size_t iterations = 1; iterations <= 7; iterations += 3) {
-            QbpConfig cfg = {.max_iterations=iterations, .nms_scale=0.625};
-            QbpResult result;
-            CHECK(qbp_decode(&w, &cfg, &prior, &measured, &result) == QUANTUM_OK);
-            DenseResult expected = dense_reference(s, 4, 5, values, syn, cfg);
-            compare_reference(&w, &result, &expected);
-            multi_iteration += result.iterations_used > 1;
-            for (size_t k = 0; k < code.graph.edge_count; ++k) negative_lambda += w.commutation[k] < 0;
+            const double scales[]={.125,.625,1.125,1.6,2};
+            for (size_t a=0;a<sizeof(scales)/sizeof(*scales);++a) {
+                QbpConfig cfg = {.max_iterations=iterations, .nms_scale=scales[a]};
+                QbpResult result;
+                CHECK(qbp_decode(&w, &cfg, &prior, &measured, &result) == QUANTUM_OK);
+                DenseResult expected = dense_reference(s, 4, 5, values, syn, cfg);
+                compare_reference(&w, &result, &expected);
+                multi_iteration += result.iterations_used > 1;
+                for (size_t k = 0; k < code.graph.edge_count; ++k) negative_lambda += w.commutation[k] < 0;
+                cfg.max_iterations=32;
+                CHECK(qbp_decode(&w,&cfg,&prior,&measured,&result)==QUANTUM_OK);
+                for (size_t c=0;c<5;++c)
+                    CHECK(isfinite(result.post_x[c]) && isfinite(result.post_y[c]) && isfinite(result.post_z[c]));
+            }
         }
     }
     CHECK(multi_iteration > 0 && negative_lambda > 0);

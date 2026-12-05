@@ -48,6 +48,14 @@ endforeach()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(quantum_surface_test tests/quantum_surface_test.c)
+    target_link_libraries(quantum_surface_test PRIVATE bplcgcd_quantum)
+    set_target_properties(quantum_surface_test PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+    if(MSVC)
+        target_compile_options(quantum_surface_test PRIVATE /W4)
+    else()
+        target_compile_options(quantum_surface_test PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
     foreach(test IN ITEMS gf2 systematic decoder tep gcd lcgcd lcgcd_oracle channel simulation simulation_pair local_constraints trellis viterbi slva quantum qbp quantum_decoder quantum_osd)
         if(test STREQUAL "quantum_osd")
             # White-box oracle includes this adapter to inspect every candidate
@@ -100,6 +108,19 @@ if(BUILD_TESTING)
     set_tests_properties(lcgcd_oracle PROPERTIES TIMEOUT 30)
     set_tests_properties(quantum_decoder PROPERTIES TIMEOUT 30)
     set_tests_properties(quantum_osd PROPERTIES TIMEOUT 30)
+    if(UNIX AND NOT APPLE AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        add_executable(quantum_multi_alpha_test tests/quantum_multi_alpha_test.c)
+        set_target_properties(quantum_multi_alpha_test PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+        target_link_libraries(quantum_multi_alpha_test PRIVATE bplcgcd_quantum)
+        target_compile_options(quantum_multi_alpha_test PRIVATE -Wall -Wextra -Wpedantic)
+        target_link_options(quantum_multi_alpha_test PRIVATE -Wl,--wrap=qbp_decode
+            -Wl,--wrap=binary_matrix_systematize -Wl,--wrap=malloc -Wl,--wrap=calloc
+            -Wl,--wrap=realloc -Wl,--wrap=free)
+        add_test(NAME quantum_multi_alpha COMMAND quantum_multi_alpha_test
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/quantum/five_qubit_hx.txt"
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/quantum/five_qubit_hz.txt")
+        set_tests_properties(quantum_multi_alpha PROPERTIES TIMEOUT 30)
+    endif()
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
         set(quantum_cli_target bp_lcgcd)
@@ -113,6 +134,17 @@ if(BUILD_TESTING)
         add_test(NAME qldpc_generator COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/qldpc_generator_test.py")
         set_tests_properties(qldpc_generator PROPERTIES TIMEOUT 30)
+        add_test(NAME quantum_surface COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/quantum_surface_test.py" "$<TARGET_FILE:quantum_surface_test>"
+            "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/surface-fixtures")
+        set_tests_properties(quantum_surface PROPERTIES TIMEOUT 60)
+        execute_process(COMMAND "${Python3_EXECUTABLE}" -c "import matplotlib"
+            RESULT_VARIABLE matplotlib_status OUTPUT_QUIET ERROR_QUIET)
+        if(matplotlib_status EQUAL 0)
+            add_test(NAME quantum_plot COMMAND "${Python3_EXECUTABLE}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/plot_quantum_test.py")
+            set_tests_properties(quantum_plot PROPERTIES TIMEOUT 30)
+        endif()
         add_test(NAME quantum_sim_cli COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/quantum_sim_cli.py" "$<TARGET_FILE:${quantum_cli_target}>"
             "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/quantum-sim")

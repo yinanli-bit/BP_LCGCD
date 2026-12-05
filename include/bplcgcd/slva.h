@@ -44,6 +44,7 @@ typedef struct {
     uint8_t *path_pool;
     size_t *free_slots;
     size_t path_stride, free_count, cell_capacity;
+    size_t peak_paths; /* Reusable pool: maximum simultaneously allocated paths. */
 } SlvaGenerator;
 
 

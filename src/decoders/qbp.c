@@ -157,6 +157,7 @@ static QuantumStatus variable_update(QbpWorkspace *w)
     return QUANTUM_OK;
 }
 
+//当fixed_iterations为0时，max_iterations为最大迭代次数，syndrome匹配迭代结束或者达到最大迭代次数时结束；否则为固定迭代次数。
 QuantumStatus qbp_decode(QbpWorkspace *w, const QbpConfig *config,
                          const QbpPrior *prior, const BitVector *measured,
                          QbpResult *result)
@@ -164,7 +165,7 @@ QuantumStatus qbp_decode(QbpWorkspace *w, const QbpConfig *config,
     if (!result) 
         return QUANTUM_INVALID_ARGUMENT;
     *result = (QbpResult){0};
-    if (!w || !w->code || !config || !prior || !prior->prior_x ||!prior->prior_y || !prior->prior_z || !measured || !measured->data ||!config->max_iterations || !isfinite(config->nms_scale) || config->nms_scale <= 0 || config->nms_scale > 1 || !isfinite(config->message_clip) || config->message_clip < 0)
+    if (!w || !w->code || !config || !prior || !prior->prior_x ||!prior->prior_y || !prior->prior_z || !measured || !measured->data ||!config->max_iterations || !isfinite(config->nms_scale) || config->nms_scale <= 0 || !isfinite(config->message_clip) || config->message_clip < 0)
         return QUANTUM_INVALID_ARGUMENT;
     const QbpGraph *g = &w->code->graph;
     if (prior->length != g->cols || measured->length != g->rows)

@@ -57,6 +57,36 @@ class QldpcGeneratorTest(unittest.TestCase):
                 self.assertEqual(rows, expected)
                 self.assertEqual(qldpc.gf2_rank(qldpc.Matrix(rows, 48)), 21)
 
+    def test_planar_surface_geometry_and_distance(self):
+        for name, d in qldpc.SURFACE_CODES.items():
+            hx, hz = qldpc.build_code(name)
+            self.assertEqual(qldpc.verify(name, hx, hz), (d*(d-1),)*2)
+            self.assertEqual(hx.cols, 2*d*d-2*d+1)
+            logical_x = (1 << d)-1  # First grid row.
+            logical_z = sum(1 << (r*d) for r in range(d))  # First grid column.
+            self.assertEqual((logical_x & logical_z).bit_count(), 1)
+            for checks, opposite, logical in ((hx, hz, logical_x), (hz, hx, logical_z)):
+                self.assertTrue(all((row & logical).bit_count() % 2 == 0 for row in opposite.rows))
+                self.assertEqual(qldpc.gf2_rank(qldpc.Matrix(checks.rows+[logical], hx.cols)),
+                                 len(checks.rows)+1)
+                # Each disjoint grid column (X) or row (Z) has odd parity
+                # in the logical coset. Stabilizers preserve those d parities,
+                # proving weight >= d; the displayed representative attains d.
+                cuts = [sum(1 << (r*d+c) for r in range(d)) for c in range(d)] if checks is hx else [
+                    ((1 << d)-1) << (r*d) for r in range(d)]
+                self.assertTrue(all((logical & cut).bit_count() % 2 == 1 for cut in cuts))
+                self.assertTrue(all((row & cut).bit_count() % 2 == 0
+                                    for row in checks.rows for cut in cuts))
+                self.assertEqual(logical.bit_count(), d)
+                if d == 3:  # Independent full binary-space kernel and coset check.
+                    stabilizers = {0}
+                    for row in checks.rows:
+                        stabilizers |= {value ^ row for value in stabilizers}
+                    kernel = [value for value in range(1 << hx.cols)
+                              if all((value & row).bit_count() % 2 == 0 for row in opposite.rows)]
+                    nontrivial = [value for value in kernel if value not in stabilizers]
+                    self.assertEqual(min(value.bit_count() for value in nontrivial), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

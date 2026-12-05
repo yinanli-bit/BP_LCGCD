@@ -2,6 +2,8 @@
 #include "bplcgcd/quantum_channel.h"
 
 #include <math.h>
+#include <limits.h>
+#include <inttypes.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -40,7 +42,9 @@ static const unsigned anti[4][4] = {{0,0,0,0},{0,0,1,1},{0,1,0,1},{0,1,1,0}};
 typedef struct { size_t m,n; const char *rows; } Fixture;
 static const Fixture toys[] = {
     {1,1,"Z"}, {3,2,"XZ" "ZX" "YY"}, {2,3,"XYZ" "ZXI"},
-    {3,3,"ZZI" "IZZ" "ZIZ"}, {1,3,"III"}
+    {3,3,"ZZI" "IZZ" "ZIZ"}, {1,3,"III"},
+    {4,5,"XZZXI" "ZZXIX" "ZXIXZ" "XIXZZ"},
+    {4,5,"IXZZX" "XIXZZ" "ZXIXZ" "ZZXIX"} /* Reversed qubit order. */
 };
 static const Fixture five = {4,5,"XZZXI" "ZZXIX" "ZXIXZ" "XIXZZ"};
 
@@ -139,6 +143,9 @@ static DecodeStatus run_post(QuantumDecoderWorkspace *w,const QbpResult *post,
     track(1);
     DecodeStatus s=quantum_lcgcd_decode(w,post,syn,out);
     track(0);
+    if (s==DECODE_SUCCESS || s==DECODE_TRUNCATED)
+        CHECK(out->work.lc_calls==out->work.budget_stops+out->work.exhausted_stops+
+              out->work.resource_stops+out->work.trivial_stops+out->work.dai_stops);
     return s;
 }
 static DecodeStatus run_bp(QuantumDecoderWorkspace *w,const QbpConfig *bp,const QbpPrior *prior,
@@ -231,6 +238,47 @@ static void test_soft_information(void)
     CHECK(isfinite(reliability[0]) && isfinite(reliability[1]) && hard_data[0]==1 && hard_data[1]==0);
 }
 
+/* Map each legal Pauli word to its searched bits independently of re-encoding.
+ * Every local path must identify exactly one full syndrome-compatible word. */
+static void verify_complete_list(const Fixture *f, unsigned target, QuantumDecoderWorkspace *w)
+{
+    unsigned words[PATTERNS];
+    uint8_t seen[PATTERNS]={0}, bits[2*MAX_N];
+    for (size_t i=0;i<PATTERNS;++i) words[i]=UINT_MAX;
+    size_t expected=0;
+    for (unsigned word=0;word<(1u<<(2*f->n));++word) {
+        if (oracle_syndrome(f,word)!=target) continue;
+        unsigned key=0;
+        for (size_t j=0;j<w->trellis.length;++j) {
+            size_t col=w->trellis.original_columns[j];
+            unsigned p=(word>>(2*(col%f->n)))&3u;
+            unsigned bit=col<f->n ? p==PAULI_X || p==PAULI_Y : p==PAULI_Z || p==PAULI_Y;
+            key |= (bit^w->reference.data[col])<<j;
+        }
+        CHECK(words[key]==UINT_MAX);
+        words[key]=word;
+        ++expected;
+    }
+    CHECK(slva_workspace_reset(&w->list,&w->trellis)==SLVA_OK);
+    BitVector path={w->trellis.length,bits};
+    double cost,previous=-1;
+    size_t count=0;
+    SlvaStatus status;
+    while ((status=slva_next(&w->list,&path,&cost))==SLVA_OK) {
+        unsigned key=0;
+        double direct=0;
+        for (size_t j=0;j<path.length;++j) {
+            key |= (unsigned)bits[j]<<j;
+            direct += bits[j]*w->reliability[w->trellis.original_columns[j]];
+        }
+        CHECK(words[key]!=UINT_MAX && !seen[words[key]]++);
+        CHECK(near(cost,direct) && cost+2e-10>=previous);
+        previous=cost;
+        ++count;
+    }
+    CHECK(status==SLVA_DONE && count==expected);
+}
+
 static void test_exhaustive_postprocessing(void)
 {
     for (size_t fixture=0;fixture<sizeof(toys)/sizeof(*toys);++fixture) {
@@ -248,11 +296,14 @@ static void test_exhaustive_postprocessing(void)
             CHECK(quantum_decoder_init(&early,&code,&cfg)==DECODE_SUCCESS);
             CHECK(w.list.path_pool && w.syndrome_form.rank==rank && w.stabilizer_form.rank==rank);
             void *pool=w.list.path_pool, *cells=w.list.cells, *messages=w.bp.messages;
-            for (unsigned trial=0;trial<3;++trial) {
+            for (unsigned trial=0;trial<5;++trial) {
                 double values[3][MAX_N]={{0}};
                 for (size_t p=0;p<3;++p)
                     for (size_t i=0;i<f->n;++i)
                         values[p][i]=trial ? ((int)((trial*11+p*3+i*7)%17)-8)*0.25 : 0;
+                if (trial==3)
+                    for (size_t i=0;i<f->n;++i) values[1][i]=-20-(double)i; /* Y dominates both marginals. */
+                if (trial==4) values[0][0]=80; /* Unequal soft information. */
                 QbpResult post=posterior(values,f->n);
                 for (unsigned target=0;target<(1u<<f->m);++target) {
                     reset_log();
@@ -274,6 +325,7 @@ static void test_exhaustive_postprocessing(void)
                         CHECK(near(out.cost,best) && near(out.cost,oracle_score(pack(out.recovery,f->n),&post)));
                         CHECK(out.stats.candidates_popped==count && out.stats.candidates_evaluated==count);
                         CHECK(out.stats.partial_patterns_generated==count && out.stats.trellis_states_visited>0);
+                        verify_complete_list(f,target,&w);
                     }
                     CHECK(w.list.path_pool==pool && w.list.cells==cells && w.bp.messages==messages);
                     QuantumDecodeResult stopped;
@@ -416,6 +468,124 @@ static void test_y_metric_and_limits(void)
     CHECK(quantum_decoder_init(&w,&code,&cfg)==DECODE_TRUNCATED && !w.code);
     cfg=config(1); cfg.slva_max_bytes=1;
     CHECK(quantum_decoder_init(&w,&code,&cfg)==DECODE_TRUNCATED && !w.code);
+    /* At a disabled-stop budget boundary, no speculative peek/expansion may
+     * turn the actual budget exit into a path-pool resource failure. */
+    for (unsigned score=0;score<2;++score) {
+        cfg=config(0); cfg.candidate_limit=1; cfg.slva_max_candidates=1;
+        cfg.score_mode=(QuantumScoreMode)score;
+        CHECK(quantum_decoder_init(&w,&code,&cfg)==DECODE_SUCCESS);
+        QuantumDecodeResult out;
+        CHECK(run_post(&w,&post,&syn,&out)==DECODE_TRUNCATED);
+        CHECK(out.stop_reason==DECODE_STOP_BUDGET && out.stats.candidates_evaluated==1);
+        CHECK(out.stats.nodes_expanded==0 && out.work.path_pool_peak==1 && !out.optimality_proven);
+        quantum_decoder_free(&w);
+    }
+    quantum_code_free(&code);
+}
+
+static unsigned oracle_weight(unsigned word, size_t n)
+{
+    unsigned weight=0;
+    for (size_t i=0;i<n;++i) weight += ((word>>(2*i))&3u)!=0;
+    return weight;
+}
+
+static void test_scoring_modes(void)
+{
+    for (size_t fixture=0;fixture<sizeof(toys)/sizeof(*toys);++fixture) {
+        const Fixture *f=&toys[fixture];
+        QuantumCode code=make_code(f);
+        for (size_t delta=0;delta<=code.graph.rows && delta<=3;++delta) {
+            QuantumDecoderWorkspace w={0};
+            QuantumLcgcdConfig cfg=config(delta);
+            cfg.score_mode=PRIOR_WEIGHT;
+            DecodeStatus initialized=quantum_decoder_init(&w,&code,&cfg);
+            if (initialized==DECODE_DIMENSION_MISMATCH) break; /* Redundant rows. */
+            CHECK(initialized==DECODE_SUCCESS);
+            for (unsigned trial=0;trial<3;++trial) {
+                double values[3][MAX_N]={{0}};
+                for (size_t p=0;p<3;++p)
+                    for (size_t i=0;i<f->n;++i)
+                        values[p][i]=trial ? ((int)((trial*11+p*3+i*7)%17)-8)*0.25 : 0;
+                QbpResult post=posterior(values,f->n);
+                for (unsigned target=0;target<(1u<<f->m);++target) {
+                    uint8_t data[MAX_M];
+                    for (size_t r=0;r<f->m;++r) data[r]=(target>>r)&1u;
+                    BitVector syn={f->m,data};
+                    unsigned best=UINT_MAX;
+                    size_t count=0;
+                    for (unsigned word=0;word<(1u<<(2*f->n));++word)
+                        if (oracle_syndrome(f,word)==target) {
+                            unsigned weight=oracle_weight(word,f->n);
+                            if (weight<best) best=weight;
+                            ++count;
+                        }
+                    QuantumDecodeResult out;
+                    DecodeStatus status=run_post(&w,&post,&syn,&out);
+                    if (!count) { CHECK(status==DECODE_INCONSISTENT_SYNDROME); continue; }
+                    CHECK(status==DECODE_SUCCESS && out.cost==best && out.optimality_proven);
+                    CHECK(out.stats.candidates_evaluated==count && out.early_stop==QUANTUM_EARLY_NONE);
+                    CHECK(oracle_weight(pack(out.recovery,f->n),f->n)==best);
+                    verify_complete_list(f,target,&w);
+                }
+            }
+            quantum_decoder_free(&w);
+        }
+        quantum_code_free(&code);
+    }
+    /* Every prefix sees the same last candidate, ordering and search counts.
+     * Compute each incumbent independently, including the first-arrival tie. */
+    QuantumCode code=make_code(&five);
+    for (size_t delta=0;delta<=4;++delta) {
+        QuantumDecoderWorkspace w[2]={{0}};
+        QuantumLcgcdConfig cfg=config(delta);
+        CHECK(quantum_decoder_init(&w[0],&code,&cfg)==DECODE_SUCCESS);
+        cfg.score_mode=PRIOR_WEIGHT;
+        CHECK(quantum_decoder_init(&w[1],&code,&cfg)==DECODE_SUCCESS);
+        double values[3][MAX_N]={{10,10,0,1,2},{-10,10,0,2,1},{10,-10,0,3,0}};
+        QbpResult post=posterior(values,5);
+        uint8_t data[]={1,0,1,0}; BitVector syn={4,data};
+        double best[]={INFINITY,INFINITY}; unsigned winner[2]={0};
+        for (uint64_t limit=1;limit<=64;++limit) {
+            QuantumDecodeResult out[2];
+            for (size_t mode=0;mode<2;++mode) {
+                w[mode].config.candidate_limit=limit;
+                DecodeStatus status=run_post(&w[mode],&post,&syn,&out[mode]);
+                CHECK(status==(limit<64 ? DECODE_TRUNCATED : DECODE_SUCCESS));
+                unsigned word=pack(w[mode].candidate,5);
+                double cost=mode ? oracle_weight(word,5) : oracle_score(word,&post);
+                if (cost<best[mode]) { best[mode]=cost; winner[mode]=word; }
+                CHECK(near(out[mode].cost,best[mode]) && pack(out[mode].recovery,5)==winner[mode]);
+                CHECK(out[mode].stats.candidates_evaluated==limit);
+                CHECK(out[mode].optimality_proven==(limit==64));
+            }
+            CHECK(pack(w[0].candidate,5)==pack(w[1].candidate,5));
+            CHECK(w[0].list.next_sequence==w[1].list.next_sequence);
+            CHECK(w[0].list.nodes_expanded==w[1].list.nodes_expanded);
+        }
+        quantum_decoder_free(&w[0]); quantum_decoder_free(&w[1]);
+    }
+    quantum_code_free(&code);
+    /* SWT selects YZ (weight 2); the prior objective selects weight 1. */
+    const Fixture f={1,2,"ZZ"}; code=make_code(&f);
+    QuantumDecoderWorkspace w={0}; QuantumLcgcdConfig cfg=config(0);
+    double values[3][MAX_N]={{10,10},{-10,10},{10,-10}};
+    QbpResult post=posterior(values,2);
+    uint8_t bit=1; BitVector syn={1,&bit}; QuantumDecodeResult out;
+    CHECK(quantum_decoder_init(&w,&code,&cfg)==DECODE_SUCCESS);
+    CHECK(run_post(&w,&post,&syn,&out)==DECODE_SUCCESS && out.cost==0);
+    CHECK(out.recovery[0]==PAULI_Y && out.recovery[1]==PAULI_Z);
+    quantum_decoder_free(&w);
+    cfg.score_mode=PRIOR_WEIGHT;
+    CHECK(quantum_decoder_init(&w,&code,&cfg)==DECODE_SUCCESS);
+    CHECK(run_post(&w,&post,&syn,&out)==DECODE_SUCCESS && out.cost==1);
+    CHECK(out.stats.candidates_evaluated==8 && out.optimality_proven);
+    quantum_decoder_free(&w);
+    for (unsigned stop=0;stop<3;++stop) {
+        cfg.stop_policy=(QuantumStopPolicy)stop;
+        if (cfg.stop_policy==QUANTUM_STOP_DISABLED) continue;
+        CHECK(quantum_decoder_init(&w,&code,&cfg)==DECODE_INVALID_ARGUMENT && !w.code);
+    }
     quantum_code_free(&code);
 }
 
@@ -449,6 +619,51 @@ static void test_logical_equivalence(void)
     CHECK(degenerate>0 && logical_fail>0 && syndrome_fail>0);
     fprintf(stderr,"Logical oracle: cases=%u degenerate=%u syndrome-correct logical-fail=%u syndrome-fail=%u\n",
             logical_cases,degenerate,logical_fail,syndrome_fail);
+}
+
+static void test_score_control(void)
+{
+    QuantumCode code=make_code(&five);
+    QuantumDecoderWorkspace w[2]={{0}};
+    QuantumLcgcdConfig cfg=config(2);
+    cfg.candidate_limit=1024;
+    CHECK(quantum_decoder_init(&w[0],&code,&cfg)==DECODE_SUCCESS);
+    cfg.score_mode=PRIOR_WEIGHT;
+    CHECK(quantum_decoder_init(&w[1],&code,&cfg)==DECODE_SUCCESS);
+    double llr[5];
+    for (size_t i=0;i<5;++i) llr[i]=log(22.0);
+    QbpPrior prior={5,llr,llr,llr}; QbpConfig bp={.max_iterations=32,.nms_scale=.625};
+    unsigned failures[2]={0},different=0;
+    uint64_t candidates[2]={0};
+    for (uint64_t frame=0;frame<256;++frame) {
+        Pauli physical[5]; uint8_t data[4]; BitVector syn={4,data}; QbpResult post;
+        quantum_depolarizing_sample(.12,2026,frame,5,physical);
+        quantum_code_syndrome(&code,physical,5,&syn);
+        CHECK(qbp_decode(&w[0].bp,&bp,&prior,&syn,&post)==QUANTUM_OK);
+        QuantumDecodeResult out[2];
+        for (size_t mode=0;mode<2;++mode) {
+            CHECK(run_post(&w[mode],&post,&syn,&out[mode])==DECODE_SUCCESS);
+            CHECK(out[mode].stop_reason==DECODE_STOP_EXHAUSTED && out[mode].optimality_proven);
+            CHECK(out[mode].stats.candidates_evaluated==64 && out[mode].early_stop==QUANTUM_EARLY_NONE);
+            candidates[mode]+=out[mode].stats.candidates_evaluated;
+        }
+        CHECK(memcmp(w[0].candidate,w[1].candidate,5*sizeof(Pauli))==0);
+        CHECK(w[0].list.next_sequence==w[1].list.next_sequence && w[0].list.nodes_expanded==w[1].list.nodes_expanded);
+        different += memcmp(out[0].recovery,out[1].recovery,5*sizeof(Pauli))!=0;
+        for (size_t mode=0;mode<2;++mode) {
+            QuantumRecoveryCheck check;
+            CHECK(quantum_recovery_check(&w[mode],physical,out[mode].recovery,5,&check)==QUANTUM_OK);
+            CHECK(check.syndrome_matched);
+            failures[mode]+=!check.logical_success;
+        }
+    }
+    for (size_t mode=0;mode<2;++mode) {
+        fprintf(stderr,"Score control: mode=%s p=.12 seed=2026 frames=256 delta=2 limit=1024 stop=disabled "
+                "failures=%u candidates=%" PRIu64 " different_winners=%u\n",
+                mode ? "PRIOR_WEIGHT" : "POSTERIOR_SWT",failures[mode],candidates[mode],different);
+        quantum_decoder_free(&w[mode]);
+    }
+    quantum_code_free(&code);
 }
 
 static void test_end_to_end(void)
@@ -603,6 +818,8 @@ int main(int argc,char **argv)
     test_exhaustive_postprocessing();
     test_y_metric_and_limits();
     test_stopping_policies();
+    test_scoring_modes();
+    test_score_control();
     test_logical_equivalence();
     test_end_to_end();
     test_fixed_posterior_to_lcgcd();

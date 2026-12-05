@@ -1,35 +1,136 @@
 # BP_LCGCD
 
-后续开发以 [BP_LCGCD 后续开发指南](docs/BP_LCGCD_Next_Development_Guide.md) 为准；[旧逐节点规范](BP_LCGCD_Codex_Stepwise_Prompt_v2.md) 的 S0～S17 保留为经典译码开发记录，不再推进旧 S18 及之后的路线。参考源码审计见 [S00 报告](docs/source_audit.md)。在指南的 PAUSE 节点等待人工审查，下一 TASK 需要明确授权。所有项目改动保留在本地，由用户自行决定 Git 暂存、提交和推送。
+当前开发依据：[阶段二实施计划](docs/BP_LCGCD_Phase2_2026-12-03_v2.md)。阶段一记录位于 `docs/BP_LCGCD_Phase1/`；下文 S0～S17 属于历史经典译码记录。所有改动保留在本地，提交与推送由用户决定。
 
-## 当前范围：共享 QNMS 的三算法基线
+## 阶段二量子仿真基线
 
-Quantum 仿真直接位于 `src/apps/main.c`，使用原有 `bp_lcgcd --quantum` 入口。顶部 `experiments[]` 默认比较 QNMS、BP-OSD、BP-LCGCD：BP 最多 32 轮、允许 syndrome 早停、scale=0.625；两个后处理均仅在 BP 失败时调用，LC 使用 delta=8、候选上限 128、DAI 早停。三者共享每帧 physical Pauli error、syndrome，以及同一次 QNMS 输出。不同 BP 参数的实例各计算一次，相同参数自动复用。
+仿真仍由 `src/apps/main.c` 主导，译码配置直接编辑 `experiments[]`。默认启用 NMS、BP-LCGCD（单 α）和 BP-LCGCD+α；同一 frame ID 共享物理误差、syndrome 和参数相同的 Phase-I BP，各实验独立停止。OSD 代码及接口保留，当前实验不启用，OSD 专用测试排除。
 
-当前 BP-OSD 是 Panteleev–Kalachev 的 **qOSD-10**：按 qubit 的 posterior `pI` 升序排列，完整消元构造信息集，枚举其前 10 个二进制坐标的全部 1024 个赋值，以辛重量选最优候选。每个 BP 失败帧实际评价 1024 个候选，独立于 LC 的候选上限；BP 成功时为 0。只复用 Git Submodule 固定的 [quantumgizmos/ldpc](https://github.com/quantumgizmos/ldpc) 的通用 GF(2) 稀疏矩阵和 LU 求解（MIT，commit `d3429964cd4ffe1abfc041c6ec8b8425cb174f40`，2.4.1），不调用其 BP 或经典 `OsdDecoder`。构建需要 C11、C++17，无新增 Python 译码依赖。当前接口和验证见 [qOSD-10 报告](docs/quantum_bp_osd10_report.md)；[旧 OSD-0 报告](docs/quantum_bp_osd0.md) 仅保留为历史记录，其结果不代表新算法。
+严格论文配置：flooding NMS，`Tmax=32`，syndrome 匹配即停止，`α0=0.625`；Multi-α 列表为 `{1/8,2/8,…,2}` 共 16 个，Top-8；`δ=8`，每个 LC 分支独立评价至多 1024 个完整候选，`PRIOR_WEIGHT + QUANTUM_STOP_DISABLED + BP_POST_ON_FAILURE`。PRIOR_WEIGHT 仅用于独立均匀 depolarizing 的 `p<0.75`。
 
-全局参数集中在 [run_quantum_sim.sh](run_quantum_sim.sh) 开头，默认每个 p 跑 64 帧用于小规模验证；正式统计可自行增大。修改实验数组后重新编译。qOSD-10 要求 `2*n-rank(Hsyn)>=10`，A3/A2/B2 分别为 54/154/930；原五量子比特码只有 6，不支持固定十阶且不会自动降阶。其 QNMS/LC 单元测试仍保留。
+Phase I 合法即返回。失败后评估完整 α 列表，优先按 Pauli 重量选择合法 BP 结果；全失败才按实际搜索集合 `I_P∪A_t` 的 partial reliability 之和选 Top-8，再运行 LC-GCD。与 Phase I 参数完全相同的 α0 分支复用其输出。单 α 是一次 α0 BP 失败后直接 LC，不重复 BP。
+
+搜索采用 2024 论文的联合二进制空间 `Hsyn=[Hz|Hx]`、`e=(eX,eZ)`，自由维数 `K=2n-rank(Hsyn)`；Y 的完整 Pauli 重量计一次。固定基只在初始化消元。逻辑成功判定为 `E XOR recovery ∈ rowspan(S)`，syndrome 一致本身不能证明逻辑成功。这些组织细节、同分取首次候选及 λ 的联合映射是项目复现约定。
+
+兼容 SWT：单 α 实例设 `.score_mode=POSTERIOR_SWT`，再选择 `QUANTUM_STOP_DISABLED/TRIVIAL/DAI`。评分字段的零值仍为 SWT，旧 API 默认语义保留；PRIOR_WEIGHT 搭配 Trivial/DAI 会在初始化拒绝。Multi-α 本阶段仅支持 PRIOR_WEIGHT。SWT 的 Trivial 使用修正后的 Pauli 下界；DAI 近似停止不证明最优。API 的最优性标志只针对当前评分目标，不表示简并 coset ML。
+
+构建需要 C11、C++17、CMake ≥3.20 和已有 ldpc 子模块。生成矩阵只需 Python 标准库；绘图及 `quantum_plot` 测试需 matplotlib。以下终端命令均在项目根目录执行。
 
 ```bash
-git submodule update --init --recursive
-cmake -S . -B build/quantum -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/quantum -j 4
-./run_quantum_sim.sh A2 results/quantum/manual/A2
-python3 tools/plot_quantum.py results/quantum/manual/A2/result.csv
-ctest --test-dir build/quantum --output-on-failure
+python3 -m venv .venv
+.venv/bin/python -m pip install matplotlib
+cmake -S . -B build/phase2 -DCMAKE_BUILD_TYPE=Release \
+  -DBUILD_TESTING=ON -DBPLCGCD_SEARCH_TRACE=OFF \
+  -DPython3_EXECUTABLE="$PWD/.venv/bin/python"
+cmake --build build/phase2 -j 4
+python3 tools/generate_qldpc.py --code surface
+ctest --test-dir build/phase2 -E '^quantum_osd$' --output-on-failure
 ```
 
-作图需 matplotlib。main.c 保留 Quantum 仿真与帮助入口；经典算法库及回归测试继续保留。当前共有 20 项 CTest，含独立 dense GF(2) 的 qOSD-10 oracle 和实测共享 BP 调用次数的 CLI 回归。TASK1 QNMS 与 TASK2 搜索、评分和逻辑恢复数学保持原样。教学矩阵、路径和堆打印由 `BPLCGCD_SEARCH_TRACE` 编译期开关控制，默认 OFF，避免影响耗时和生成巨量日志；小码教学调试可通过 CMake 的 `-DBPLCGCD_SEARCH_TRACE=ON` 打开。
+Surface 采用非旋转 planar `[[2d²−2d+1,1,d]]`，d=3/5/7/9 对应 n=13/41/85/145，输出 `assets/quantum/surface_d*/hx.txt,hz.txt`。生成器复用 open repetition-code product，保留权重 3 的边界校验和权重 4 的内部校验。`--code surface_d5` 可单独生成一个码。
 
-普通 BP 仍可在 syndrome 匹配后早停；`fixed_iterations=true` 时严格执行 T 轮，研究轮数的 LC 实例仍可配置 `BP_POST_ALWAYS`。BP-OSD 固定只在 BP 失败时后处理。CSV 保持每个 `(p, experiment)` 一行、原有 16 列：耗时为每次触发的平均 CPU 秒数，候选平均数按全部帧计算。`lc_searches` 仍只统计 LC-GCD；BP-OSD 的 `post_candidates=1024*post_invocations`，触发时平均候选数可由这两列相除得到 1024。
-
-每次新生成的 CSV（无论命名为 `run.csv` 还是 `result.csv`）都会先写入 `#` 开头的配置注释：Hx/Hz 路径、n/k/m/秩、信道与 BP 调度、p 扫描范围、帧数/逻辑失败数上限、seed、各 experiment 的 BP 轮数/fixed 模式/NMS scale，以及对应的 OSD 阶数/列表长度或 LC delta/候选上限/后处理和早停策略、资源默认值。配置和列头在仿真开始前刷新到文件，数据区继续使用原来的列；既有结果不补写配置。现有绘图脚本兼容新旧 CSV。自行用 pandas 读取时使用 `pd.read_csv(path, comment="#")`；Python `csv.DictReader` 则先过滤 `#` 开头的行。
-
-绘图脚本顶部 `plot_cases=[]` 画全部 experiment，可设为 `["qnms", "bp_osd", "bp_lcgcd"]` 或使用 `--cases` 临时选择。当前 CSV 生成 LER、平均 BP 轮数、平均后处理候选数、后处理触发率和平均后处理 CPU 耗时五张多曲线 PNG；旧 11 列 CSV 继续生成三张图。CLI 保持 9 个全局位置值：
+CLI 保持原来的位置参数：
 
 ```text
 bp_lcgcd --quantum HX HZ P_START P_STOP P_STEP MAX_FRAMES MAX_FAILURES SEED OUTPUT.csv
 ```
+
+每个 experiment 独立累计逻辑错误帧。达到 `MAX_FAILURES` 后，该实验立即停止译码和统计，其余实验继续；CSV 的 `frames` 是该实验实际处理的总帧数，`LER=failures/frames` 和平均工作量均使用自己的分母。所有实验都结束后再进入下一个 p。
+
+默认每个 p、每个 experiment 累计 100 个逻辑错误后停止，最多处理 100000000 帧。达标时日志 `stop=failure_target`、CSV `point_stop=failure_target`；达到帧数上限仍未达标时记录 `max_limit`。若在最后一帧恰好达标，优先记录 `failure_target`。已结束实验的帧数和错误数保持不变；仍运行的实验继续使用相同随机样本序列的后续帧。共享 BP 的首个实验停止后，未完成实验仍可复用这组 BP 工作区。
+
+`MAX_FRAMES=0` 可取消帧数上限；`MAX_FAILURES=0` 固定帧数。两者不能同时为 0。
+
+### 终端运行与全局配置
+
+[run_quantum_sim.sh](run_quantum_sim.sh) 顶部集中配置 8 个非等步长点：
+
+```bash
+P_POINTS=(0.001 0.01 0.03 0.06 0.1 0.16 0.24 0.31622776601683794)
+```
+
+修改这个数组即可调整采样点，运行不再依赖 results 中的历史 Python 脚本。全局默认是 `MAX_FRAMES=100000000`、`MAX_LOGICAL_FAILURES=100`、`SEED=2026`；这三个参数和 EXECUTABLE 可通过同名环境变量覆盖。脚本中的 `MAX_LOGICAL_FAILURES` 对应 C 程序的 MAX_FAILURES。
+
+先用有界小样本验证整个 8 点流程：
+
+```bash
+MAX_FRAMES=8 MAX_LOGICAL_FAILURES=3 \
+  ./run_quantum_sim.sh surface_d3 results/quantum/2026-12-04_smoke
+```
+
+重新编译后正式运行 d=9，每个 p 的每个算法以 100 个逻辑错误为目标，帧数上限为 100000000：
+
+```bash
+cmake --build build/phase2 -j 4
+MAX_FRAMES=100000000 MAX_LOGICAL_FAILURES=100 SEED=2026 \
+  ./run_quantum_sim.sh surface_d9 results/quantum/2026-12-04_limited/d9
+```
+
+低 p 即使到达帧数上限也可能不足 100 个错误，此时保留实际 `failures`、`frames`，记录 `point_stop=max_limit`。已启动的仿真继续使用启动时的参数，新上限只用于新启动的运行。输出已存在时拒绝覆盖，重跑请换新目录。
+
+在另一个终端查看进度：
+
+```bash
+tail -f results/quantum/2026-12-04_limited/d9/run.log
+```
+
+单个实验达标时日志立即记录其 `frames` 和 `failures`；该 p 的所有实验结束后才写出 CSV 行。`result.csv` 合并已完成的 p 点，每个 `p*/result.csv` 保留单点完整配置，`run.log` 保存全部点的进度。完成后绘图：
+
+```bash
+.venv/bin/python tools/plot_quantum.py \
+  results/quantum/2026-12-04_limited/d9/result.csv --labels d=9
+```
+
+图保存到该目录的 `plots/`。如需 d=5/7/9 对照，可依次运行三个码距，再合并绘图输入：
+
+```bash
+for d in 5 7 9; do
+  MAX_FRAMES=100000000 MAX_LOGICAL_FAILURES=100 SEED=2026 \
+    ./run_quantum_sim.sh "surface_d$d" "results/quantum/2026-12-04_limited/d$d"
+done
+.venv/bin/python tools/plot_quantum.py \
+  results/quantum/2026-12-04_limited/d5/result.csv \
+  results/quantum/2026-12-04_limited/d7/result.csv \
+  results/quantum/2026-12-04_limited/d9/result.csv \
+  --labels d=5 d=7 d=9 --cases qnms bp_lcgcd_alpha \
+  --output-dir results/quantum/2026-12-04_limited/plots
+```
+
+CSV 保留原 16 列并追加审计字段，`#` 注释记录完整配置：
+
+- `score_mode` 标明完整候选目标；SLVA 仍按 partial SWT 排序。
+- `bp_calls/bp_iterations` 记录单算法实际 BP 工作，Phase I 计一次；`bp_branches/bp_branch_iterations` 和 `phase2_bp_*` 包含 α0 复用对应的逻辑分支。
+- `program_bp_calls/program_bp_iterations` 是共享后的程序总量，同一 p 的各行重复该值，不能再按行求和。
+- `frames` 是每个实验自己的实际帧数，各行可不同；`phase1_failed_frames/frames` 是 η1，Multi 的 `phase2_all_failed_frames/phase1_failed_frames` 是条件 η2。
+- `post_invocations` 按触发 LC 的帧计；`lc_branch_calls` 按实际 LC 分支计；`post_seconds` 只累计 LC CPU 时间，Multi 不包含 Phase-II BP。
+- `post_candidates/lc_searches` 记录完整评分次数；`budget_stops/exhausted_stops/resource_stops` 和 `trivial_stops/dai_stops` 按 LC 分支计。可推导的调用数及停止次数在输出时计算；路径峰值、节点展开及生成数仅保留在译码器结果和资源测试中，主仿真 CSV 不再输出这三个诊断列，历史 CSV 保留原样。
+- `no_candidate_frames/syndrome_mismatch_frames` 不丢弃失败帧。QNMS 的 syndrome 错配表示 BP 未收敛；合法后处理结果该项应为 0。`point_stop=failure_target/max_limit` 按 experiment 区分达到错误目标与帧数上限，`# stopping=per_experiment` 标明当前停止口径。
+
+仿真路径池容量为 262144、SLVA 预算 128 MiB；这是存储约束，与每分支 1024 个完整候选不同。d=9 的 154 阶段搜索在此候选预算下的保守同时存活路径上界为 156521。小码自然穷尽会证明当前评分最优，预算/资源截断保留有效赢家并明确计数。Release 的 `BPLCGCD_SEARCH_TRACE=OFF` 关闭逐路径打印；正常 stdout 为空，脚本仅保存简短日志。
+
+### 图中的 p 取值、置信区间和倒三角
+
+绘图读取输入 CSV 的 `p` 列并排序，采样点由 CSV 决定。横纵轴均为对数坐标；横轴显示范围按论文设置，不等于本次实际采样范围。修改运行脚本的默认参数不会改变已有 CSV 和图片。
+
+现有 [Fig. 3 对应图](results/quantum/phase2_2026-12-03/fig3/ler.png) 和 [Fig. 4 对应图](results/quantum/phase2_2026-12-03/fig4/ler.png) 使用的 **8 个非等步长采样点** 已放入全局脚本，每个码距均为：
+
+```text
+0.001, 0.01, 0.03, 0.06, 0.10, 0.16, 0.24, 0.316227766… (= 10**(-0.5))
+```
+
+当前脚本逐点设置 `P_START=P_STOP=p`，CLI 的正步长占位值为 1，随后合并 CSV；合并文件的 `# p_points` 记录采样列表，没有统一步长。直接使用 C 程序仍支持等步长扫描，例如起始 .05、终止 .12、步长 .02 会产生 .05/.07/.09/.11 四点，终止上界不会自动补入。
+
+2026-12-03 的既有图和 [manifest.jsonl](results/quantum/phase2_2026-12-03/curves/manifest.jsonl) 保留当时的共同帧数停止口径；新运行按 experiment 独立停止，不能把旧图当作本次重新仿真的结果。
+
+**圆点和竖向误差条：** 对某个 p、某个算法，实际仿真 N 帧、发生 F 次逻辑失败，圆点是 `LER=F/N`。误差条给出按这组 F、N 计算的 **95% Clopper–Pearson 二项置信区间**，反映有限采样造成的估计不确定性。在固定 N、独立帧的假设下，重复实验并按此方法构造区间，至少 95% 的区间会覆盖真实 LER。区间先在概率尺度计算，再用对数轴显示，因此上下长度通常不同。例如 d=9、p=0.1 的 Multi-α 为 `49/1500≈0.0327`，区间约为 `[0.0243,0.0430]`。
+
+**空心倒三角：** 表示该点 **F=0，未观察到逻辑失败**。CSV 中的 LER 仍为 0；由于对数轴无法显示 0，倒三角画在单侧 95% 统计上界 `U=1−0.05**(1/N)` 处，表示上限，不是该点的 LER 估计值。例如 N=10000、零失败时，`U≈2.9953×10⁻⁴`；这批样本只能给出这一上界，不能证明真实 LER 等于 0。
+
+当前每个 experiment 根据自身失败数自适应停止，图中区间分别使用各行的实际 N，是名义 95% 二项区间，不保证任意停止规则下的覆盖率。需要固定样本量口径时，使用正的 `MAX_FRAMES` 和 `MAX_LOGICAL_FAILURES=0`。
+
+绘图支持多个 CSV、`--labels d=5 d=7 d=9` 和 `--cases qnms bp_lcgcd_alpha`，可生成 Fig. 4 对应多码距图。
+
+阶段二结果和唯一验收报告见 [Phase2_Final_Report_2026-12-03.md](docs/phase2_2026-12-03/Phase2_Final_Report_2026-12-03.md)。
 
 ## 生成论文中的 QLDPC 校验矩阵
 
@@ -76,12 +177,12 @@ mkdir -p results/fixed_bp_smoke
   assets/quantum/A3/hx.txt assets/quantum/A3/hz.txt \
   0.04 0.08 0.04 16 0 2026 results/fixed_bp_smoke/run.csv > /dev/null
 python3 tools/plot_quantum.py results/fixed_bp_smoke/run.csv
-ctest --test-dir build/quantum --output-on-failure
+ctest --test-dir build/quantum -E '^quantum_osd$' --output-on-failure
 ```
 
 这组参数表示 `p=0.04、0.08` 两点、每点 16 帧、禁用失败帧目标、seed 为 2026，采用 main.c 当前配置的三个基线实例。每帧只采样一次 physical Pauli error 和 syndrome；同一 BP 参数也只执行一次 QNMS。逻辑成功仍按 `E XOR R in rowspan(S)` 判断。全局仿真参数可修改运行脚本顶部，译码配置修改 main.c 的数组。
 
-此前 fixed T=1/2/4/8 和旧 OSD-0 的验证结果保留在对应历史报告；当前三算法接口、A3/A2/B2 小规模运行及回归结果见 [qOSD-10 报告](docs/quantum_bp_osd10_report.md)。
+上述小实验仅检查入口。阶段二没有运行 OSD；本轮实验与验收以阶段二最终报告为准。
 
 以下的经典 CLI 命令与 S0～S17 内容是历史开发记录，不再属于当前 executable 的入口；经典算法库及 API 单元测试仍然保留。
 
@@ -131,7 +232,7 @@ CLI 从 `argv` 借用参数字符串，负责输入解析和工作缓冲区的�
 ```bash
 cmake -S . -B build/wsl-debug -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=/usr/bin/gcc -DBUILD_TESTING=ON
 cmake --build build/wsl-debug --verbose
-ctest --test-dir build/wsl-debug --output-on-failure -V
+ctest --test-dir build/wsl-debug -E '^quantum_osd$' --output-on-failure -V
 ```
 
 本轮在 WSL2 Ubuntu 24.04.4 LTS、GCC 13.3.0、CMake/CTest 3.28.3 下验证。若现有缓存的编译器路径不同，CMake 可能重置配置；应再运行配置命令并核对 `CMAKE_BUILD_TYPE=Debug`。其他编译器使用独立构建目录。
