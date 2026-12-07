@@ -48,4 +48,42 @@ with tempfile.TemporaryDirectory() as directory:
     assert math.isclose(float(limits[0, 1]), 1-.05**(1/20), abs_tol=1e-15)
     assert source.read_bytes() == original
     assert (source.parent/"plots"/"ler.png").stat().st_size > 0
-print("Plot passed: exact binomial CI, both axes log, zero upper limit, unchanged CSV")
+
+    # Every requested distance must retain its BP-OSD curve and algorithm color.
+    inputs = []
+    for d in (5, 7, 9):
+        path = Path(directory)/f"d{d}.csv"
+        with path.open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader()
+            for experiment in ("qnms", "bp_osd", "bp_lcgcd", "bp_lcgcd_alpha"):
+                for p, failures in ((.001, 0), (.01, 1), (.1, 7)):
+                    writer.writerow(dict(p=p, experiment=experiment, frames=20, failures=failures,
+                                         ler=failures/20, avg_lc_searches=3, avg_bp_iterations=2))
+        inputs.append(path)
+    originals = [path.read_bytes() for path in inputs]
+    figures.clear()
+    sys.argv = ["plot_quantum.py", *map(str, inputs), "--labels", "d=5", "d=7", "d=9",
+                "--cases", "qnms", "bp_lcgcd_alpha", "bp_osd",
+                "--output-dir", str(Path(directory)/"distances")]
+    plot.main()
+    ler = next(fig.axes[0] for fig in figures if fig.axes[0].get_ylabel() == "Logical error rate")
+    curves = {curve.get_label(): curve.lines[0] for curve in ler.containers}
+    assert len(curves) == 9
+    osd = [curves[f"BP-OSD, d={d}"] for d in (5, 7, 9)]
+    assert len({line.get_color() for line in osd}) == 1
+    assert [line.get_linestyle() for line in osd] == [":", "--", "-"]
+    assert all(list(line.get_xdata()) == [.01, .1] for line in osd)
+    osd_color = osd[0].get_color()
+    assert osd_color != next(line.get_color() for label, line in curves.items() if "BP-LCGCD" in label)
+    figures.clear()
+    sys.argv = ["plot_quantum.py", str(inputs[-1]), "--labels", "d=9",
+                "--output-dir", str(Path(directory)/"four-algorithms")]
+    plot.main()
+    ler = next(fig.axes[0] for fig in figures if fig.axes[0].get_ylabel() == "Logical error rate")
+    curves = {curve.get_label(): curve.lines[0] for curve in ler.containers}
+    assert len(curves) == 4
+    assert curves["BP-OSD, d=9"].get_color() == osd_color
+    assert len({line.get_color() for line in curves.values()}) == 4
+    assert [path.read_bytes() for path in inputs] == originals
+print("Plot passed: binomial CI, log axes, zero limits, all distances, stable distinct colors, unchanged CSV")

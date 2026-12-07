@@ -37,10 +37,11 @@ void quantum_decoder_free(QuantumDecoderWorkspace *w)
     qbp_workspace_free(&w->bp);
     binary_systematic_free(&w->syndrome_form);
     binary_systematic_free(&w->stabilizer_form);
+    binary_matrix_free(&w->ordered_h);
     BitVector *vectors[] = {&w->reference,&w->residual,&w->transformed,&w->system,
                             &w->partial,&w->binary,&w->syndrome,&w->local_rhs};
     for (size_t i = 0; i < sizeof(vectors)/sizeof(*vectors); ++i) bit_vector_free(vectors[i]);
-    void *arrays[] = {w->swt,w->partial_swt,w->reliability,w->candidate,w->recovery,
+    void *arrays[] = {w->swt,w->partial_swt,w->reliability,w->candidate,w->recovery,w->column_order,
                      w->local_p,w->local.basis_order,w->trellis.column_masks,w->trellis.original_columns,
                      w->alpha_llr,w->alpha_reliability,w->alpha_hard,w->alpha_best,
                      w->alpha_results,w->alpha_order};
@@ -94,6 +95,12 @@ DecodeStatus quantum_decoder_init(QuantumDecoderWorkspace *w,
         goto fail;
     }
     size_t stages = k+delta;
+    if (config->dynamic_basis) {
+        status=from_gf2(binary_matrix_init(&built.ordered_h,m,N));
+        if (status!=DECODE_SUCCESS) goto fail;
+        built.column_order=malloc(N*sizeof(size_t));
+        if (!built.column_order) { status=DECODE_ALLOCATION_FAILED; goto fail; }
+    }
     built.swt = malloc(n*sizeof(PauliSwt));
     built.partial_swt = malloc(n*sizeof(PartialSwt));
     built.reliability = malloc(N*sizeof(double));
@@ -170,22 +177,6 @@ static DecodeStatus prepare_posterior(QuantumDecoderWorkspace *w, const QbpResul
     if (post->length != out->length) return DECODE_DIMENSION_MISMATCH;
     out->posterior = *post;
     return from_quantum(qbp_posterior_to_swt(post, w->swt));
-}
-
-static double pauli_cost(const QuantumDecoderWorkspace *w, const Pauli *candidate)
-{
-    double score = 0;
-    if (w->config.score_mode == PRIOR_WEIGHT)
-        for (size_t i = 0; i < w->code->graph.cols; ++i) 
-        {
-            score += candidate[i] != PAULI_I;
-        }
-    else
-        for (size_t i = 0; i < w->code->graph.cols; ++i) 
-        {
-            score += w->swt[i].w[candidate[i]];
-        }
-    return score;
 }
 
 /*add_up()、sum_error()、nextafterl()：为了确保浮点误差不会导致错误提前停止。*/
@@ -270,14 +261,49 @@ static bool stop_search(QuantumDecoderWorkspace *w, double bound, QuantumDecodeR
     return false;
 }
 
-/* Shared by Top-L' ranking and LC-GCD: exactly the same partial reliabilities,
- * fixed-basis selection A and searched columns I_P union A. */
+/* Reuse GE and combine its column map with reliability ordering, leaving all
+ * downstream constraints/reconstruction in ORIGINAL (EX|EZ) coordinates. */
+static DecodeStatus dynamic_basis(QuantumDecoderWorkspace *w)
+{
+    size_t N=w->code->hsyn.cols, m=w->code->hsyn.rows;
+    for (size_t j=0; j<N; ++j) {
+        size_t pos=j;
+        while (pos) {
+            size_t previous=w->column_order[pos-1];
+            if (w->reliability[previous]<w->reliability[j] ||
+                (w->reliability[previous]==w->reliability[j] && previous<j)) break;
+            w->column_order[pos]=previous;
+            --pos;
+        }
+        w->column_order[pos]=j;
+    }
+    for (size_t r=0; r<m; ++r)
+        for (size_t j=0; j<N; ++j)
+            w->ordered_h.data[r*N+j]=w->code->hsyn.data[r*N+w->column_order[j]];
+    BinarySystematic form={0};
+    DecodeStatus status=from_gf2(binary_matrix_systematize(&w->ordered_h,&form));
+    if (status!=DECODE_SUCCESS) return status;
+    for (size_t j=0; j<N; ++j) {
+        size_t original=w->column_order[form.sys_to_orig[j]];
+        form.sys_to_orig[j]=original;
+        form.orig_to_sys[original]=j;
+    }
+    binary_systematic_free(&w->syndrome_form);
+    w->syndrome_form=form;
+    return DECODE_SUCCESS;
+}
+
+/* Shared partial SWT, local constraints and trellis for fixed/dynamic bases. */
 static DecodeStatus prepare_search(QuantumDecoderWorkspace *w, const BitVector *measured)
 {
     DecodeStatus status = from_quantum(quantum_swt_to_partial(w->swt, w->code->graph.cols, w->partial_swt, &w->reference, w->reliability));
 
     if (status != DECODE_SUCCESS) 
         return status;
+    if (w->config.dynamic_basis) {
+        status=dynamic_basis(w);
+        if (status!=DECODE_SUCCESS) return status;
+    }
     status = from_gf2(binary_matrix_multiply_vector(&w->code->hsyn, &w->reference, &w->residual));
     if (status != DECODE_SUCCESS) 
         return status;
@@ -300,7 +326,7 @@ static DecodeStatus postprocess(QuantumDecoderWorkspace *w, const BitVector *mea
                                 QuantumDecodeResult *out)
 {
     out->postprocess_invoked = true;
-    out->work.lc_calls = 1;
+    out->work.lc_calls = !w->config.dynamic_basis;
 
     DecodeStatus status = prepare_search(w, measured);
     if (status != DECODE_SUCCESS) 
@@ -322,6 +348,13 @@ static DecodeStatus postprocess(QuantumDecoderWorkspace *w, const BitVector *mea
          * without expanding SLVA or consuming another candidate/resource slot. */
         if (stopping && out->candidate_valid && out->cost == 0 && stop_search(w,0,out)) {
             status = DECODE_SUCCESS;
+            break;
+        }
+        /* Exhaustion wins when all 2^Kb candidates coincide with the budget. */
+        if (!stopping && k<64 && out->stats.candidates_evaluated==(UINT64_C(1)<<k)) {
+            status=DECODE_SUCCESS;
+            out->stop_reason=DECODE_STOP_EXHAUSTED;
+            out->optimality_proven=true;
             break;
         }
         /* With stopping disabled, peeking past the full-candidate budget
@@ -359,7 +392,7 @@ static DecodeStatus postprocess(QuantumDecoderWorkspace *w, const BitVector *mea
         next = slva_next(&w->list, &w->partial, &ordering_cost);
         if (next != SLVA_OK) { status=from_slva(next); break; }
         ++out->stats.candidates_popped;
-        /* LC-GCD Eq. (9)/(10), same fixed-basis reconstruction as classical. */
+        /* Same LC reconstruction for the offline basis or dynamic MREIS. */
         memcpy(w->system.data+rank, w->partial.data+delta, k);
         for (size_t i = 0; i < delta; ++i)
             w->system.data[form->orig_to_sys[w->local.basis_order[i]]] = w->partial.data[i];
@@ -373,8 +406,13 @@ static DecodeStatus postprocess(QuantumDecoderWorkspace *w, const BitVector *mea
             w->binary.data[form->sys_to_orig[j]] = w->system.data[j] ^ w->reference.data[form->sys_to_orig[j]]; //N位，[E_x,E_z]
         for (size_t i = 0; i < out->length; ++i)
             w->candidate[i] = labels[2*w->binary.data[i]+w->binary.data[out->length+i]]; //对应转化成n位puali错误模式
+        quantum_code_syndrome(w->code,w->candidate,out->length,&w->syndrome);
+        if (memcmp(w->syndrome.data,measured->data,measured->length)) {
+            status=DECODE_INVALID_CANDIDATE;
+            break;
+        }
         /* Raw ordering cost never replaces complete Pauli scoring. */
-        double cost = pauli_cost(w, w->candidate); //完整的Pauli评分
+        double cost = quantum_candidate_cost(w->candidate,w->swt,w->code->graph.cols,w->config.score_mode);
         if (!isfinite(cost)) { status=DECODE_NUMERIC_ERROR; break; }
         ++out->stats.candidates_evaluated;
         if (!out->candidate_valid || cost < out->cost) {
@@ -395,11 +433,7 @@ static DecodeStatus postprocess(QuantumDecoderWorkspace *w, const BitVector *mea
     for (size_t layer = 0; layer < w->trellis.length; ++layer)
         for (size_t state = 0; state < w->trellis.state_count; ++state)
             out->stats.trellis_states_visited += isfinite(w->list.cells[layer*w->trellis.state_count+state].metric);
-    if (out->candidate_valid) {
-        quantum_code_syndrome(w->code, w->recovery, out->length, &w->syndrome);
-        out->syndrome_matched = memcmp(w->syndrome.data, measured->data, measured->length) == 0;
-        if (!out->syndrome_matched) status = DECODE_INVALID_CANDIDATE;
-    }
+    out->syndrome_matched=out->candidate_valid;
     if (status != DECODE_SUCCESS && status != DECODE_TRUNCATED)
         out->candidate_valid = out->syndrome_matched = out->optimality_proven = false;
     return out->status=status;
@@ -436,7 +470,7 @@ DecodeStatus quantum_bp_lcgcd_decode(QuantumDecoderWorkspace *w,
     if (status != DECODE_SUCCESS) return out->status=status;
     if (posterior.syndrome_matched && w->config.post_policy == BP_POST_ON_FAILURE) {
         memcpy(w->recovery, posterior.hard_estimate, out->length*sizeof(Pauli));
-        out->cost = pauli_cost(w, w->recovery);
+        out->cost = quantum_candidate_cost(w->recovery,w->swt,w->code->graph.cols,w->config.score_mode);
         if (!isfinite(out->cost)) return out->status=DECODE_NUMERIC_ERROR;
         out->candidate_valid = out->syndrome_matched = true;
         return out->status=DECODE_SUCCESS;
@@ -484,7 +518,7 @@ DecodeStatus quantum_multi_alpha_decode(QuantumDecoderWorkspace *w,
 
     if (phase1->syndrome_matched) {
         memcpy(w->recovery,phase1->hard_estimate,n*sizeof(Pauli));
-        out->cost = pauli_cost(w,w->recovery);
+        out->cost = quantum_candidate_cost(w->recovery,w->swt,w->code->graph.cols,w->config.score_mode);
         out->candidate_valid = out->syndrome_matched = true;
         return out->status=DECODE_SUCCESS;
     }
@@ -510,7 +544,7 @@ DecodeStatus quantum_multi_alpha_decode(QuantumDecoderWorkspace *w,
         ++out->work.phase2_branches;
         out->work.phase2_iterations += post->iterations_used;
         if (post->syndrome_matched) {
-            double cost = pauli_cost(w,post->hard_estimate);
+            double cost = quantum_candidate_cost(post->hard_estimate,w->swt,w->code->graph.cols,w->config.score_mode);
             if (cost < out->cost) {
                 memcpy(w->alpha_best,post->hard_estimate,n*sizeof(Pauli));
                 out->cost = cost;

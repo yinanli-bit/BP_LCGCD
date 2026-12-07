@@ -2,6 +2,15 @@
 
 #include <math.h>
 
+double quantum_candidate_cost(const Pauli *candidate, const PauliSwt *swt,
+                              size_t length, QuantumScoreMode mode)
+{
+    double cost = 0;
+    for (size_t i = 0; i < length; ++i)
+        cost += mode == PRIOR_WEIGHT ? candidate[i] != PAULI_I : swt[i].w[candidate[i]];
+    return cost;
+}
+
 QuantumStatus qbp_posterior_to_swt(const QbpResult *post, PauliSwt *swt)
 {
     if (!post || !post->length || !post->post_x || !post->post_y || !post->post_z || !swt)

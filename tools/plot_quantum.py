@@ -86,9 +86,10 @@ def main():
             row["post_microseconds"] = 1e6 * float(row["avg_post_seconds"])
         metrics += [("post_rate", "Postprocessing invocation probability", "post_invocations.png"),
                     ("post_microseconds", "Average postprocessing CPU time per invocation (us)", "post_time.png")]
-    names = {"qnms": "NMS (5/8)", "bp_lcgcd": r"BP-LCGCD ($L=1$)",
+    names = {"qnms": "NMS (5/8)", "bp_osd": "BP-OSD", "bp_lcgcd": r"BP-LCGCD ($L=1$)",
              "bp_lcgcd_alpha": r"BP-LCGCD+$\alpha$ ($L=16$)"}
-    colors = {"qnms": "olive", "bp_lcgcd": "forestgreen", "bp_lcgcd_alpha": "royalblue"}
+    colors = {"qnms": "olive", "bp_osd": "#d55e00",
+              "bp_lcgcd": "forestgreen", "bp_lcgcd_alpha": "royalblue"}
     styles = {"d=5": ":", "d=7": "--", "d=9": "-"}
     for field, ylabel, filename in metrics:
         fig, ax = plt.subplots(figsize=(7, 5))

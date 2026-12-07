@@ -21,6 +21,10 @@ typedef enum { BP_POST_ON_FAILURE = 0, BP_POST_ALWAYS } BpPostPolicy;
 
 typedef enum { POSTERIOR_SWT = 0, PRIOR_WEIGHT } QuantumScoreMode;
 
+/* Full Pauli score; partial SWT is only a candidate-ordering metric. */
+double quantum_candidate_cost(const Pauli *candidate, const PauliSwt *swt,
+                              size_t length, QuantumScoreMode mode);
+
 typedef enum {
     QUANTUM_STOP_TRIVIAL = 0, /* Default: rigorous Pauli lower bound, Eq. (23). */
     QUANTUM_STOP_DISABLED,
@@ -38,17 +42,20 @@ typedef struct {
     BpPostPolicy post_policy; /* Default zero: BP_POST_ON_FAILURE. */
     QuantumStopPolicy stop_policy;
     QuantumScoreMode score_mode; /* PRIOR_WEIGHT requires STOP_DISABLED. */
+    bool dynamic_basis; /* LCOSD: online reliability GE; false keeps LC-GCD fixed. */
     const double *alphas; /* Borrowed list; NULL/count=0 keeps single-alpha API. */
     size_t alpha_count, alpha_keep; /* Multi-alpha supports PRIOR_WEIGHT/ON_FAILURE. */
 } QuantumLcgcdConfig;
 
 /* Initialize once with {0}. Owning workspace; members are read-only to callers.
  * code is borrowed and must outlive this object; config is copied.
- * Hsyn and S are systematized only here, never in frame/search routines. */
+ * S is systematized only here. Hsyn stays fixed unless dynamic_basis is set. */
 typedef struct {
     const QuantumCode *code;
     QuantumLcgcdConfig config;
     BinarySystematic syndrome_form, stabilizer_form;
+    BinaryMatrix ordered_h; /* Dynamic basis only; rows retain original order. */
+    size_t *column_order;
     QbpWorkspace bp;
     PauliSwt *swt;
     PartialSwt *partial_swt;
