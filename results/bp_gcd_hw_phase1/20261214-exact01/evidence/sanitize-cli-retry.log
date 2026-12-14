@@ -1,0 +1,8 @@
++ python3 tests/quantum_sim_cli.py /home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize/quantum_sim_shared_bp /home/liyinan/BP_LCGCD_CProject /home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize/cli-retry
+Quantum CLI passed: independent stops, shared BP after group owner stops, prefix replay and 8-point script
+
+real	0m26.448s
+user	0m25.788s
+sys	0m0.807s
++ echo status=0
+status=0

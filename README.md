@@ -2,6 +2,112 @@
 
 阶段二背景见 [实施计划](docs/BP_LCGCD_Phase2_2026-12-03_v2.md)，当前联合 BP-LCOSD 定义与验收见 [实现报告](docs/BP_OSD_Implementation_2026-12-05.md)。阶段一记录位于 `docs/BP_LCGCD_Phase1/`；下文 S0～S17 属于历史经典译码记录。所有改动保留在本地，提交与推送由用户决定。
 
+## Stage 3：单 α BP-LCGCD 整链路量化
+
+以 [v3 计划](docs/BP_LCGCD_Stage3_2026-12-07_v3.md) 为准，实际实现与验收见 [2026-12-07 报告](docs/stage3_2026-12-07/Stage3_Final_Report_2026-12-07.md)。普通 CMake 构建默认 `QUANTIZATION_MODE=OFF`，保留原浮点实验。ON 构建的 main.c 只运行单 α BP-LCGCD，固定 `Tmax=32, α=5/8, δ=8, ℓmax=1024, PRIOR_WEIGHT, ON_FAILURE, STOP_DISABLED`。
+
+配置入口为 [run_quantum_quantization.sh](run_quantum_quantization.sh) 顶部，可用同名环境变量覆盖：`QUANTIZATION_MODE`、`W_BITS="CH APP V2C lambda C2V REL"`、`DELTAS`、`P_POINTS`、`MAX_FRAMES`、`MAX_LOGICAL_FAILURES`、`SEED`、`INCLUDE_FLOAT`、`QUANTIZATION_DIAGNOSTICS`。脚本将参数传给 CMake，自动生成集中配置头，按配置隔离编译目录；不需要修改译码源码。一次选择一个六元组及显式 Δ 列表，默认每点仅 4 帧，默认 Δ 为 `0.6 0.7 0.8 0.9 1.0`。
+
+### 编译与测试
+
+以下命令在项目根目录执行，需要 C11/C++17 编译器、CMake ≥3.20 和已有 ldpc 子模块。Python 测试与绘图使用 `.venv/bin/python`；尚未安装时先执行：
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install matplotlib
+```
+
+编译 OFF 浮点版本，默认保留原有四个实验：
+
+```bash
+cmake -S . -B build/stage3-off -DCMAKE_BUILD_TYPE=Release \
+  -DQUANTIZATION_MODE=OFF -DBPLCGCD_SINGLE_LCGCD=OFF \
+  -DBUILD_TESTING=ON -DBPLCGCD_SEARCH_TRACE=OFF \
+  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+  -DPython3_EXECUTABLE="$PWD/.venv/bin/python"
+cmake --build build/stage3-off -j 4
+ctest --test-dir build/stage3-off --output-on-failure
+```
+
+编译 ON 整链路量化版本，仅运行单 α BP-LCGCD；六元组在 CMake 中使用分号分隔：
+
+```bash
+cmake -S . -B build/stage3-on -DCMAKE_BUILD_TYPE=Release \
+  -DQUANTIZATION_MODE=ON -DQUANTIZATION_BITS="5;5;5;4;3;5" -DRESOLUTION=0.8 \
+  -DQUANTIZATION_DIAGNOSTICS=ON \
+  -DBUILD_TESTING=ON -DBPLCGCD_SEARCH_TRACE=OFF \
+  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+  -DPython3_EXECUTABLE="$PWD/.venv/bin/python"
+cmake --build build/stage3-on -j 4
+ctest --test-dir build/stage3-on --output-on-failure
+```
+
+可执行文件分别为 `build/stage3-off/bp_lcgcd` 和 `build/stage3-on/bp_lcgcd`。只需重新编译时执行相应的 `cmake --build`；更改模式、位宽或 Δ 后先重新执行该目录的 `cmake -S . -B ...` 配置命令。若需要单 α 浮点基线，在独立 OFF 构建中设置 `-DBPLCGCD_SINGLE_LCGCD=ON`。
+
+`include/bplcgcd/quantization_config.h.in` 是 CMake 模板，含 `@...@` 占位符和 `#cmakedefine01`，不直接作为 C 头文件编译。实际头文件由配置命令生成在 `build/对应目录/generated/bplcgcd/quantization_config.h`；参数通过 CMake 或运行脚本设置，不手改生成文件。
+
+仓库已配置 VS Code：`.h.in` 按 CMake 模板识别；在命令面板执行 **C/C++: Select a Configuration**，选择 **Stage3 OFF** 或 **Stage3 ON**，即可使用相应 `compile_commands.json` 中的真实编译参数和生成头目录。首次使用前需执行上面的 CMake 配置命令。
+
+### 运行与绘图
+
+`run_quantum_quantization.sh` 会自动配置和编译所选浮点／量化版本，直接用脚本运行时不需要提前手动编译。其可执行文件位于 `build/quantization/曲线名_diagON或OFF/bp_lcgcd`，与上面的手动构建目录分开。
+
+首次检查整条链路：
+
+```bash
+DELTAS="0.7 0.8" P_POINTS="0.06 0.10" MAX_FRAMES=4 MAX_LOGICAL_FAILURES=0 \
+  ./run_quantum_quantization.sh surface_d5 results/quantum/stage3/my_smoke
+.venv/bin/python tools/plot_quantization.py results/quantum/stage3/my_smoke \
+  --output-dir results/quantum/stage3/my_smoke/plots --pdf
+```
+
+准备正式运行时，由用户设置样本量、位宽和 Δ；以下命令不会由开发验收自动执行：
+
+```bash
+W_BITS="5 5 5 4 3 5" DELTAS="0.6 0.7 0.8 0.9 1.0" \
+P_POINTS="0.03 0.06 0.10 0.16" MAX_FRAMES=10000 MAX_LOGICAL_FAILURES=0 SEED=2026 \
+  ./run_quantum_quantization.sh surface_d5 results/quantum/stage3/report_like
+
+# 后续位宽组复用同一浮点基线，避免重复运行浮点。
+W_BITS="6 7 6 5 4 6" DELTAS="0.7 0.8 0.9" INCLUDE_FLOAT=OFF \
+P_POINTS="0.03 0.06 0.10 0.16" MAX_FRAMES=10000 MAX_LOGICAL_FAILURES=0 SEED=2026 \
+  ./run_quantum_quantization.sh surface_d5 results/quantum/stage3/mid
+
+.venv/bin/python tools/plot_quantization.py \
+  results/quantum/stage3/report_like results/quantum/stage3/mid \
+  --fixed-baseline q_5_5_5_4_3_5_d0.8 --output-dir results/quantum/stage3/width_plots --pdf
+```
+
+不指定 `--fixed-baseline` 时生成分辨率比较图；指定后，每个位宽组叠加同一浮点与指定定点基线。`--float-baseline` 默认 `float`，基线均按明确名称选择，不自动选优。可输入运行目录、`manifest.csv` 或单个结果 CSV；同名曲线重复时需明确保留哪次运行。`--widths 5,5,5,4,3,5` 可筛选分组，`--xlim/--ylim` 可统一轴范围。每组独立输出 PNG，可同时输出 PDF，两轴均为 log10。零失败保留 LER=0，以空心倒三角表示单侧 95% 上界；小样本图只验收流程，不证明量化性能等效。
+
+仅跑浮点单 α：`QUANTIZATION_MODE=OFF ./run_quantum_quantization.sh surface_d5 新目录`。输出目录必须不存在；每组保存 `result.csv`、各点原始 CSV、编译与运行日志，根目录保存 `manifest.csv`。样本仍为相同 seed 下的 frame ID 前缀；错误目标停止后各曲线分母可不同。固定帧数配对比较使用 `MAX_LOGICAL_FAILURES=0`。查看进度可执行 `tail -f 输出目录/曲线名/run.log`。
+
+六类消息共用 Δ，采用 `clip(floor(x/Δ+0.5), ±(2^(W-1)-1))`，负半格点向正无穷取整。ON 以 double 缓冲承载精确整数编码；非线性从实际值 `Δ*q` 执行稳定 log-sum-exp（Q-ref）。这属于整数语义仿真，未实现物理定点存储或 LUT。APP 宽累加后一次限幅；SWT 差值不截回 APP 位宽；SLVA 路径代价采用推导出的宽度，GF(2) 和完整 Pauli 重量保持精确。
+
+ON CSV 保留原列并追加六类 `quant_* / saturated_* / zero_*` 与 `path_pool_peak`；真正越界才计饱和，饱和率为 `saturated_*/quant_*`。关闭诊断后计数列为零，注释 `diagnostics=0`。配置注释记录模式、六元组、Δ、舍入、数值模型、路径位宽、消息存储代理与版本。存储代理不含全部矩阵、拓扑和搜索结构，CPU 时间不表示硬件延迟。
+
+### 10 组位宽批量仿真
+
+[run_quantum_width_batch.sh](run_quantum_width_batch.sh) 的 `CASES` 列表集中列出 10 个完整六元组，包含低位宽、报告式 `(5,5,5,4,3,5)`、扩展 APP/V2C `(5,6,6,4,3,5)` 和中等位宽 `(6,7,6,5,4,6)`。它调用现有量化脚本，默认沿用这次实测的 d=5、Δ=0.5～1.2（步长 0.1）、p=0.01/0.03/0.06/0.10/0.16、最大 100000 帧、50 个逻辑错误目标、seed=2026。仅并发独立配置，不改变译码预算；`PARALLEL` 控制同时运行的组数，`BUILD_JOBS` 控制每次编译并发数。
+
+默认 `FLOAT_CSV` 指向已经完成的 `results/quantum/stage3/343434/float/result.csv`，各位宽组统一叠加浮点基线，不把某个定点组合选为最优基准。需要复用另一次相同参数的浮点结果时，可用 `FLOAT_CSV` 覆盖路径。输出目录必须为新目录。
+
+```bash
+PARALLEL=8 BUILD_JOBS=2 ./run_quantum_width_batch.sh \
+  surface_d5 results/quantum/stage3/my_wbits10
+
+# 全部运行完成后，校验真实样本数、停止原因、候选预算和配置，再汇总。
+.venv/bin/python tools/summarize_quantum_width_batch.py results/quantum/stage3/my_wbits10
+.venv/bin/python tools/plot_quantization.py results/quantum/stage3/my_wbits10/manifest.csv \
+  --output-dir results/quantum/stage3/my_wbits10/plots_float --pdf
+```
+
+每组保留原始单点 CSV、合并 CSV、编译／运行日志；根 `manifest.csv` 只索引已完成的真实结果，`summary.csv` 为逐 p 汇总，`summary_delta_0.8.csv` 仅作统一 Δ 的横向查看，不表示 Δ=0.8 最优。绘图仍按每个位宽组单独输出全部 Δ 的 LER-p 曲线。
+
+已汇总目录可以用 `tools/summarize_quantum_width_batch.py 输出目录 --check-only` 只读复验，不覆盖现有文件。
+
+2026-12-08 完成的 10 组真实仿真、全部曲线和 `343434` 的 Δ 重合分析见 [实验报告](docs/stage3_2026-12-08/Width_Batch_Report_2026-12-08.md)。
+
 ## 量子仿真基线与 BP-OSD
 
 仿真仍由 `src/apps/main.c` 主导，译码配置直接编辑 `experiments[]`。默认启用 NMS、新 BP-OSD、BP-LCGCD（单 α）和 BP-LCGCD+α；同一 frame ID 共享物理误差、syndrome 和参数相同的 Phase-I BP，各实验独立停止。旧 qOSD-10 的实现及公开接口保留，通过 `QOSD_10` 独立选择，默认不启用。

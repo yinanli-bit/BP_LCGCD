@@ -25,6 +25,10 @@ QuantumStatus qbp_posterior_to_swt(const QbpResult *post, PauliSwt *swt)
         /* 2025 Eq. (21): log(max q)-log(qP). Constants cancel in full scoring. */
         for (size_t p = 0; p < 4; ++p) {
             swt[i].w[p] = relative[p]-minimum;
+#if QUANTIZATION_MODE == ON
+            /* Difference may be 2*M_app; never clip it back to W_app. */
+            if (post->quantization) swt[i].w[p] *= post->quantization->resolution;
+#endif
             if (!isfinite(swt[i].w[p])) return QUANTUM_NUMERIC_ERROR;
         }
     }

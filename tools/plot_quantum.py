@@ -50,6 +50,22 @@ def binomial_interval(failures, frames):
     return lower, upper
 
 
+def plot_ler(ax, points, **style):
+    """Shared LER/CI rendering; zero measurements remain upper-limit markers."""
+    positive = [row for row in points if int(row["failures"]) > 0]
+    intervals = [binomial_interval(int(row["failures"]), int(row["frames"])) for row in positive]
+    x = [float(row["p"]) for row in positive]
+    y = [float(row["ler"]) for row in positive]
+    curve = ax.errorbar(x, y, yerr=[[v - lo for v, (lo, _) in zip(y, intervals)],
+                                  [hi - v for v, (_, hi) in zip(y, intervals)]], capsize=2, **style)
+    zero = [row for row in points if int(row["failures"]) == 0]
+    upper = [binomial_interval(0, int(row["frames"]))[1] for row in zero]
+    if zero:
+        ax.scatter([float(row["p"]) for row in zero], upper, marker="v", s=28,
+                   facecolors="none", edgecolors=curve.lines[0].get_color())
+    return bool(zero), [lo for lo, _ in intervals] + upper
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", type=Path, nargs="+")
@@ -105,20 +121,9 @@ def main():
                 style = dict(label=title, color=colors.get(experiment), linestyle=styles.get(label, "-"),
                              marker="o", markersize=4, linewidth=1)
                 if field == "ler":
-                    positive = [row for row in points if int(row["failures"]) > 0]
-                    intervals = [binomial_interval(int(row["failures"]), int(row["frames"])) for row in positive]
-                    lower_bounds.extend(lo for lo, _ in intervals)
-                    x = [float(row["p"]) for row in positive]
-                    y = [float(row["ler"]) for row in positive]
-                    curve = ax.errorbar(x, y, yerr=[[v - lo for v, (lo, _) in zip(y, intervals)],
-                                                  [hi - v for v, (_, hi) in zip(y, intervals)]], capsize=2, **style)
-                    zero = [row for row in points if int(row["failures"]) == 0]
-                    if zero:
-                        zero_seen = True
-                        upper = [binomial_interval(0, int(row["frames"]))[1] for row in zero]
-                        lower_bounds.extend(upper)
-                        ax.scatter([float(row["p"]) for row in zero], upper, marker="v", s=28,
-                                   facecolors="none", edgecolors=curve.lines[0].get_color())
+                    zero, bounds = plot_ler(ax, points, **style)
+                    zero_seen |= zero
+                    lower_bounds.extend(bounds)
                 else:
                     ax.plot([float(row["p"]) for row in points], [float(row[field]) for row in points], **style)
         ax.set(xlabel="Physical error rate p", ylabel=ylabel)

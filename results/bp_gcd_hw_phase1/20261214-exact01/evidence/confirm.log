@@ -1,0 +1,18 @@
+start 20261214-exact01/surface_d7/p05_T08
+start 20261214-exact01/A2/p07_T32
+start 20261214-exact01/surface_d7/p10_T08
+start 20261214-exact01/A2/p05_T32
+start 20261214-exact01/surface_d7/p03_T08
+start 20261214-exact01/A2/p03_T32
+start 20261214-exact01/surface_d7/p07_T08
+start 20261214-exact01/A2/p10_T32
+done 20261214-exact01/surface_d7/p03_T08 6.574
+done 20261214-exact01/A2/p03_T32 6.768
+done 20261214-exact01/surface_d7/p05_T08 13.725
+done 20261214-exact01/A2/p05_T32 16.939
+done 20261214-exact01/surface_d7/p07_T08 21.351
+done 20261214-exact01/surface_d7/p10_T08 30.983
+done 20261214-exact01/A2/p07_T32 45.448
+done 20261214-exact01/A2/p10_T32 122.918
+PASS 72 summaries 208 paired tables
+status=0

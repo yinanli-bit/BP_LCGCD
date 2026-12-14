@@ -10,7 +10,8 @@
 !/assets/quantum/five_qubit_hz.txt
 
 # Simulation results
-/results/
+/results/*
+!/results/bp_gcd_hw_phase1/
 
 
 # Build files

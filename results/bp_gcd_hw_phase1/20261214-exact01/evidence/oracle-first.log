@@ -1,0 +1,84 @@
+-- Configuring done (1.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/liyinan/BP_LCGCD_CProject/build/hwp1
+[  3%] Built target bplcgcd_gf2
+[ 15%] Built target gf2_test
+[ 15%] Built target bplcgcd_channel
+[ 15%] Built target systematic_test
+[ 19%] Built target bplcgcd_search
+[ 24%] Built target tep_test
+[ 24%] Built target bplcgcd_decoder
+[ 26%] Built target viterbi_test
+[ 38%] Built target slva_test
+[ 41%] Built target bplcgcd_quantum
+[ 53%] Built target gcd_test
+[ 53%] Built target lcgcd_test
+[ 53%] Built target bplcgcd_simulation
+[ 53%] Linking C executable decoder_test
+[ 53%] Linking C executable channel_test
+[ 53%] Built target trellis_test
+[ 56%] Linking C executable lcgcd_oracle_test
+[ 57%] Built target local_constraints_test
+[ 61%] Linking C executable quantum_test
+[ 61%] Linking C executable qbp_test
+[ 61%] Linking C executable quantum_decoder_test
+[ 64%] Linking CXX executable quantum_lcosd_test
+[ 64%] Linking CXX executable quantum_osd_test
+[ 66%] Built target decoder_test
+[ 66%] Built target lcgcd_oracle_test
+[ 70%] Built target channel_test
+[ 70%] Built target qbp_test
+[ 70%] Built target quantum_test
+[ 71%] Built target quantum_decoder_test
+[ 73%] Building CXX object CMakeFiles/quantum_exact_test.dir/tests/quantum_exact_test.cpp.o
+[ 74%] Linking C executable quantum_multi_alpha_test
+[ 76%] Built target quantization_test
+[ 79%] Built target quantum_surface_test
+[ 83%] Built target bplcgcd_osd
+[ 84%] Linking C executable simulation_test
+[ 85%] Linking C executable simulation_pair_test
+[ 88%] Linking CXX executable bp_lcgcd
+[ 88%] Linking CXX executable quantum_sim_shared_bp
+[ 89%] Built target quantum_lcosd_test
+[ 91%] Built target quantum_osd_test
+[ 94%] Built target simulation_test
+[ 94%] Built target quantum_multi_alpha_test
+[ 94%] Built target simulation_pair_test
+[ 97%] Built target quantum_sim_shared_bp
+[ 98%] Built target bp_lcgcd
+[100%] Linking CXX executable quantum_exact_test
+[100%] Built target quantum_exact_test
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/hwp1
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/hwp1/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/hwp1/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/hwp1/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/hwp1/DartConfiguration.tcl
+Test project /home/liyinan/BP_LCGCD_CProject/build/hwp1
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 27
+    Start 27: quantum_exact
+
+27: Test command: /home/liyinan/BP_LCGCD_CProject/build/hwp1/quantum_exact_test "/home/liyinan/BP_LCGCD_CProject/assets/quantum/five_qubit_hx.txt" "/home/liyinan/BP_LCGCD_CProject/assets/quantum/five_qubit_hz.txt"
+27: Working Directory: /home/liyinan/BP_LCGCD_CProject/build/hwp1
+27: Test timeout computed to be: 60
+27: Raw lower bound invalid: sample=1 syndrome=1 next_index=33 partial=4.3013424914490805 remaining_min=4
+27: DAI misses better SWT: sample=2 syndrome=1 L=63 stop=32 cost=3 off_index=33 off=2
+27: rows=4 online GE calls=0 (link wrap)
+27: First BP failure (5-qubit plus redundant row, prior LLR=3): frame=0
+27: BP frames=128 direct=107 failed=21 search invocations=21
+27: rows=5 online GE calls=0 (link wrap)
+27: PASS checks=336989 prefix cases=24576 suffix bounds=49152 strict=4517 dai=3392 dai misses=197 unsafe raw=8527
+1/1 Test #27: quantum_exact ....................   Passed    0.11 sec
+
+The following tests passed:
+	quantum_exact
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.12 sec
+status=0

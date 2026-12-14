@@ -1,0 +1,61 @@
+start larger/surface_d7/p07_T08
+start iteration_sweep/surface_d7/p10_T32
+start larger/surface_d7/p10_T08
+start iteration_sweep/surface_d7/p10_T16
+start larger/surface_d7/p05_T08
+start iteration_sweep/surface_d7/p03_T32
+start iteration_sweep/surface_d7/p07_T32
+start larger/surface_d7/p03_T08
+start iteration_sweep/surface_d7/p05_T16
+start iteration_sweep/surface_d7/p05_T32
+done iteration_sweep/surface_d7/p03_T32 8.151
+start iteration_sweep/surface_d7/p10_T04
+done iteration_sweep/surface_d7/p05_T16 19.318
+start iteration_sweep/surface_d7/p05_T04
+done larger/surface_d7/p03_T08 20.618
+start iteration_sweep/surface_d7/p10_T02
+done iteration_sweep/surface_d7/p05_T32 21.053
+start iteration_sweep/surface_d7/p05_T02
+done iteration_sweep/surface_d7/p07_T32 35.925
+start larger/A2/p10_T08
+done iteration_sweep/surface_d7/p05_T04 24.046
+start larger/A2/p07_T08
+done larger/surface_d7/p05_T08 50.14
+start larger/A2/p05_T08
+done iteration_sweep/surface_d7/p10_T16 54.787
+start larger/A2/p03_T08
+done iteration_sweep/surface_d7/p10_T32 57.947
+start iteration_sweep/A2/p10_T32
+done larger/A2/p03_T08 5.189
+start iteration_sweep/A2/p07_T32
+done iteration_sweep/surface_d7/p05_T02 39.218
+start iteration_sweep/A2/p05_T32
+done iteration_sweep/surface_d7/p10_T04 54.807
+start iteration_sweep/A2/p03_T32
+done iteration_sweep/A2/p03_T32 3.152
+start iteration_sweep/A2/p10_T16
+done iteration_sweep/A2/p05_T32 9.884
+start iteration_sweep/A2/p05_T16
+done iteration_sweep/A2/p05_T16 10.915
+start iteration_sweep/A2/p10_T04
+done iteration_sweep/surface_d7/p10_T02 60.567
+start iteration_sweep/A2/p05_T04
+done larger/surface_d7/p07_T08 85.409
+start iteration_sweep/A2/p10_T02
+done larger/A2/p05_T08 36.558
+start iteration_sweep/A2/p05_T02
+done iteration_sweep/A2/p07_T32 34.212
+done iteration_sweep/A2/p05_T04 50.922
+done larger/surface_d7/p10_T08 134.981
+done iteration_sweep/A2/p10_T32 117.119
+done larger/A2/p07_T08 135.673
+done iteration_sweep/A2/p10_T16 114.01
+done iteration_sweep/A2/p05_T02 96.285
+done iteration_sweep/A2/p10_T04 145.577
+done iteration_sweep/A2/p10_T02 149.678
+done larger/A2/p10_T08 277.486
+summary 594
+search_histograms 94598
+paired_comparison 3012
+common_failures 544
+status=0

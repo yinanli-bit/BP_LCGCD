@@ -1,0 +1,68 @@
++ export ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
++ ASAN_OPTIONS=detect_leaks=1:halt_on_error=1
++ UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
++ ctest --test-dir build/hwp1-test-sanitize -j1 --output-on-failure
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize
+Test project /home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize
+      Start  1: quantization
+ 1/28 Test  #1: quantization .....................   Passed    0.01 sec
+      Start  2: gf2
+ 2/28 Test  #2: gf2 ..............................   Passed    0.02 sec
+      Start  3: systematic
+ 3/28 Test  #3: systematic .......................   Passed    0.03 sec
+      Start  4: decoder
+ 4/28 Test  #4: decoder ..........................   Passed    0.01 sec
+      Start  5: tep
+ 5/28 Test  #5: tep ..............................   Passed    0.03 sec
+      Start  6: gcd
+ 6/28 Test  #6: gcd ..............................   Passed    0.02 sec
+      Start  7: lcgcd
+ 7/28 Test  #7: lcgcd ............................   Passed    0.02 sec
+      Start  8: lcgcd_oracle
+ 8/28 Test  #8: lcgcd_oracle .....................   Passed    1.68 sec
+      Start  9: channel
+ 9/28 Test  #9: channel ..........................   Passed    0.01 sec
+      Start 10: simulation
+10/28 Test #10: simulation .......................   Passed    0.03 sec
+      Start 11: simulation_pair
+11/28 Test #11: simulation_pair ..................   Passed    0.04 sec
+      Start 12: local_constraints
+12/28 Test #12: local_constraints ................   Passed    0.02 sec
+      Start 13: trellis
+13/28 Test #13: trellis ..........................   Passed    0.02 sec
+      Start 14: viterbi
+14/28 Test #14: viterbi ..........................   Passed    0.02 sec
+      Start 15: slva
+15/28 Test #15: slva .............................   Passed    0.06 sec
+      Start 16: quantum
+16/28 Test #16: quantum ..........................   Passed    0.02 sec
+      Start 17: qbp
+17/28 Test #17: qbp ..............................   Passed    0.05 sec
+      Start 18: quantum_decoder
+18/28 Test #18: quantum_decoder ..................   Passed    2.02 sec
+      Start 19: quantum_osd
+19/28 Test #19: quantum_osd ......................   Passed    1.55 sec
+      Start 20: quantum_lcosd
+20/28 Test #20: quantum_lcosd ....................   Passed    9.18 sec
+      Start 21: quantum_multi_alpha
+21/28 Test #21: quantum_multi_alpha ..............   Passed    0.04 sec
+      Start 22: qldpc_generator
+22/28 Test #22: qldpc_generator ..................   Passed    0.22 sec
+      Start 23: quantum_surface
+23/28 Test #23: quantum_surface ..................   Passed   12.71 sec
+      Start 24: quantum_plot
+24/28 Test #24: quantum_plot .....................   Passed    2.67 sec
+      Start 25: quantization_plot
+25/28 Test #25: quantization_plot ................   Passed    3.05 sec
+      Start 26: quantum_sim_cli
+26/28 Test #26: quantum_sim_cli ..................   Passed   19.37 sec
+      Start 27: quantum_exact
+27/28 Test #27: quantum_exact ....................   Passed    1.27 sec
+      Start 28: quantum_exact_sim_cli
+28/28 Test #28: quantum_exact_sim_cli ............   Passed    0.10 sec
+
+100% tests passed, 0 tests failed out of 28
+
+Total Test time (real) =  54.28 sec
++ echo status=0
+status=0

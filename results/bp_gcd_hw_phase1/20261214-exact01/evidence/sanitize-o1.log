@@ -1,0 +1,282 @@
++ cmake -S . -B build/hwp1-test-sanitize-o1 -DCMAKE_BUILD_TYPE=Release -DPython3_EXECUTABLE=/home/liyinan/BP_LCGCD_CProject/.venv/bin/python3 -DQUANTIZATION_MODE=OFF -DCMAKE_BUILD_TYPE=Debug '-DCMAKE_C_FLAGS=-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fno-pie' '-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fno-pie' -DCMAKE_EXE_LINKER_FLAGS=-no-pie '-DCMAKE_C_FLAGS_DEBUG=-g -O1' '-DCMAKE_CXX_FLAGS_DEBUG=-g -O1'
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (3.5s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1
++ cmake --build build/hwp1-test-sanitize-o1 --clean-first -j6
+[  2%] Building C object CMakeFiles/bplcgcd_gf2.dir/src/core/systematic.c.o
+[  2%] Building C object CMakeFiles/bplcgcd_gf2.dir/src/core/gf2.c.o
+[  3%] Linking C static library libbplcgcd_gf2.a
+[  3%] Built target bplcgcd_gf2
+[ 10%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/trellis.c.o
+[ 10%] Building C object CMakeFiles/gf2_test.dir/tests/gf2_test.c.o
+[ 10%] Building C object CMakeFiles/systematic_test.dir/tests/systematic_test.c.o
+[ 10%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/tep.c.o
+[ 10%] Building C object CMakeFiles/bplcgcd_channel.dir/src/channel/channel.c.o
+[ 11%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/local_constraints.c.o
+[ 13%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/viterbi.c.o
+[ 13%] Linking C static library libbplcgcd_channel.a
+[ 15%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/slva.c.o
+[ 15%] Built target bplcgcd_channel
+[ 17%] Linking C executable systematic_test
+[ 17%] Linking C executable gf2_test
+[ 18%] Linking C static library libbplcgcd_search.a
+[ 18%] Built target bplcgcd_search
+[ 22%] Building C object CMakeFiles/tep_test.dir/tests/tep_test.c.o
+[ 22%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/core/quantum.c.o
+[ 22%] Building C object CMakeFiles/bplcgcd_decoder.dir/src/decoders/decoder.c.o
+[ 23%] Building C object CMakeFiles/viterbi_test.dir/tests/viterbi_test.c.o
+[ 23%] Built target systematic_test
+[ 23%] Built target gf2_test
+[ 25%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/core/quantization.c.o
+[ 26%] Building C object CMakeFiles/slva_test.dir/tests/slva_test.c.o
+[ 27%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/channel/quantum_channel.c.o
+[ 28%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/qbp.c.o
+[ 30%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_soft.c.o
+[ 31%] Linking C executable tep_test
+[ 32%] Linking C executable viterbi_test
+[ 33%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_decoder.c.o
+[ 35%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_bounds.c.o
+[ 35%] Built target tep_test
+[ 36%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_exact_gcd.c.o
+[ 37%] Linking C static library libbplcgcd_decoder.a
+[ 37%] Built target viterbi_test
+[ 37%] Built target bplcgcd_decoder
+[ 41%] Building C object CMakeFiles/decoder_test.dir/tests/decoder_test.c.o
+[ 41%] Building C object CMakeFiles/bplcgcd_simulation.dir/src/simulation/simulation.c.o
+[ 41%] Building C object CMakeFiles/gcd_test.dir/tests/gcd_test.c.o
+[ 42%] Linking C executable slva_test
+gmake[2]: Warning: File 'libbplcgcd_decoder.a' has modification time 11 s in the future
+[ 43%] Building C object CMakeFiles/lcgcd_test.dir/tests/lcgcd_test.c.o
+[ 43%] Built target slva_test
+gmake[2]: Warning: File 'libbplcgcd_decoder.a' has modification time 11 s in the future
+[ 45%] Building C object CMakeFiles/lcgcd_oracle_test.dir/tests/lcgcd_oracle_test.c.o
+[ 46%] Linking C executable gcd_test
+[ 47%] Linking C static library libbplcgcd_quantum.a
+[ 50%] Linking C executable lcgcd_test
+[ 50%] Linking C static library libbplcgcd_simulation.a
+[ 50%] Built target gcd_test
+[ 50%] Built target bplcgcd_quantum
+gmake[2]: Warning: File 'libbplcgcd_decoder.a' has modification time 10 s in the future
+gmake[2]: Warning: File 'libbplcgcd_decoder.a' has modification time 10 s in the future
+[ 51%] Building C object CMakeFiles/local_constraints_test.dir/tests/local_constraints_test.c.o
+[ 52%] Building C object CMakeFiles/channel_test.dir/tests/channel_test.c.o
+[ 52%] Built target bplcgcd_simulation
+gmake[2]: Warning: File 'libbplcgcd_decoder.a' has modification time 10 s in the future
+[ 53%] Building C object CMakeFiles/trellis_test.dir/tests/trellis_test.c.o
+[ 55%] Linking C executable decoder_test
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 55%] Built target lcgcd_test
+[ 56%] Building C object CMakeFiles/quantum_test.dir/tests/quantum_test.c.o
+[ 57%] Linking C executable lcgcd_oracle_test
+[ 57%] Built target decoder_test
+[ 58%] Linking C executable channel_test
+[ 60%] Building C object CMakeFiles/qbp_test.dir/tests/qbp_test.c.o
+[ 61%] Linking C executable local_constraints_test
+[ 62%] Linking C executable trellis_test
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 62%] Built target channel_test
+[ 62%] Built target lcgcd_oracle_test
+[ 63%] Building C object CMakeFiles/quantum_decoder_test.dir/tests/quantum_decoder_test.c.o
+[ 65%] Building CXX object CMakeFiles/quantum_osd_test.dir/tests/quantum_osd_test.cpp.o
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 65%] Built target local_constraints_test
+[ 66%] Building CXX object CMakeFiles/quantum_lcosd_test.dir/tests/quantum_lcosd_test.cpp.o
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 66%] Built target trellis_test
+[ 67%] Building C object CMakeFiles/quantum_multi_alpha_test.dir/tests/quantum_multi_alpha_test.c.o
+[ 68%] Linking C executable quantum_test
+[ 68%] Built target quantum_test
+[ 70%] Building CXX object CMakeFiles/quantum_exact_test.dir/tests/quantum_exact_test.cpp.o
+[ 71%] Linking C executable quantum_multi_alpha_test
+[ 72%] Linking C executable qbp_test
+[ 72%] Built target quantum_multi_alpha_test
+[ 73%] Building CXX object CMakeFiles/bplcgcd_osd.dir/src/decoders/quantum_osd.cpp.o
+[ 73%] Built target qbp_test
+[ 75%] Building C object CMakeFiles/quantization_test.dir/tests/quantization_test.c.o
+[ 76%] Linking C executable quantization_test
+[ 76%] Built target quantization_test
+[ 77%] Building C object CMakeFiles/quantum_surface_test.dir/tests/quantum_surface_test.c.o
+[ 78%] Linking C executable quantum_decoder_test
+[ 80%] Linking C executable quantum_surface_test
+[ 80%] Built target quantum_decoder_test
+gmake[2]: Warning: File 'libbplcgcd_decoder.a' has modification time 7.7 s in the future
+[ 81%] Building C object CMakeFiles/simulation_test.dir/tests/simulation_test.c.o
+[ 81%] Built target quantum_surface_test
+gmake[2]: Warning: File 'libbplcgcd_decoder.a' has modification time 7.5 s in the future
+[ 82%] Building C object CMakeFiles/simulation_pair_test.dir/tests/simulation_pair_test.c.o
+[ 83%] Linking C executable simulation_test
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 83%] Built target simulation_test
+[ 85%] Building CXX object CMakeFiles/bplcgcd_osd.dir/src/decoders/quantum_lcosd.cpp.o
+[ 86%] Linking C executable simulation_pair_test
+[ 87%] Linking CXX executable quantum_lcosd_test
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 87%] Built target simulation_pair_test
+[ 88%] Linking CXX executable quantum_exact_test
+[ 88%] Built target quantum_lcosd_test
+[ 88%] Built target quantum_exact_test
+[ 90%] Linking CXX static library libbplcgcd_osd.a
+[ 91%] Linking CXX executable quantum_osd_test
+[ 91%] Built target bplcgcd_osd
+[ 96%] Building C object CMakeFiles/quantum_sim_shared_bp.dir/src/apps/main.c.o
+[ 96%] Building CXX object CMakeFiles/quantum_exact_sim.dir/src/apps/quantum_exact_sim.cpp.o
+[ 96%] Building C object CMakeFiles/bp_lcgcd.dir/src/apps/main.c.o
+[ 96%] Building C object CMakeFiles/quantum_sim_shared_bp.dir/tests/qbp_call_counter.c.o
+[ 96%] Built target quantum_osd_test
+[ 97%] Linking CXX executable bp_lcgcd
+[ 98%] Linking CXX executable quantum_sim_shared_bp
+[ 98%] Built target bp_lcgcd
+[ 98%] Built target quantum_sim_shared_bp
+[100%] Linking CXX executable quantum_exact_sim
+[100%] Built target quantum_exact_sim
++ ctest --test-dir build/hwp1-test-sanitize-o1 --output-on-failure -j4
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1
+Test project /home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1
+      Start  1: quantization
+      Start  2: gf2
+      Start  3: systematic
+      Start  4: decoder
+ 1/28 Test  #1: quantization .....................   Passed    0.01 sec
+      Start  5: tep
+ 2/28 Test  #2: gf2 ..............................   Passed    0.02 sec
+      Start  6: gcd
+ 3/28 Test  #4: decoder ..........................   Passed    0.02 sec
+      Start  7: lcgcd
+ 4/28 Test  #3: systematic .......................   Passed    0.02 sec
+      Start  8: lcgcd_oracle
+ 5/28 Test  #7: lcgcd ............................   Passed    0.02 sec
+      Start  9: channel
+ 6/28 Test  #5: tep ..............................   Passed    0.03 sec
+      Start 10: simulation
+ 7/28 Test  #6: gcd ..............................   Passed    0.03 sec
+      Start 11: simulation_pair
+ 8/28 Test  #9: channel ..........................   Passed    0.02 sec
+      Start 12: local_constraints
+ 9/28 Test #10: simulation .......................   Passed    0.02 sec
+      Start 13: trellis
+10/28 Test #12: local_constraints ................   Passed    0.02 sec
+      Start 14: viterbi
+11/28 Test #11: simulation_pair ..................   Passed    0.03 sec
+      Start 15: slva
+12/28 Test #13: trellis ..........................   Passed    0.02 sec
+      Start 16: quantum
+13/28 Test #14: viterbi ..........................   Passed    0.02 sec
+      Start 17: qbp
+14/28 Test #16: quantum ..........................   Passed    0.01 sec
+      Start 18: quantum_decoder
+15/28 Test #15: slva .............................   Passed    0.06 sec
+      Start 19: quantum_osd
+16/28 Test #17: qbp ..............................   Passed    0.05 sec
+      Start 20: quantum_lcosd
+17/28 Test #19: quantum_osd ......................   Passed    0.51 sec
+      Start 21: quantum_multi_alpha
+18/28 Test #21: quantum_multi_alpha ..............   Passed    0.04 sec
+      Start 22: qldpc_generator
+19/28 Test #22: qldpc_generator ..................   Passed    0.36 sec
+      Start 23: quantum_surface
+20/28 Test  #8: lcgcd_oracle .....................   Passed    1.46 sec
+      Start 24: quantum_plot
+21/28 Test #18: quantum_decoder ..................   Passed    1.75 sec
+      Start 25: quantization_plot
+22/28 Test #24: quantum_plot .....................   Passed    3.55 sec
+      Start 26: quantum_sim_cli
+23/28 Test #20: quantum_lcosd ....................   Passed    5.22 sec
+      Start 27: quantum_exact
+24/28 Test #25: quantization_plot ................   Passed    3.95 sec
+      Start 28: quantum_exact_sim_cli
+25/28 Test #28: quantum_exact_sim_cli ............   Passed    0.13 sec
+26/28 Test #27: quantum_exact ....................   Passed    0.82 sec
+27/28 Test #23: quantum_surface ..................   Passed    6.56 sec
+28/28 Test #26: quantum_sim_cli ..................   Passed   10.01 sec
+
+100% tests passed, 0 tests failed out of 28
+
+Total Test time (real) =  15.05 sec
++ ctest --test-dir build/hwp1-test-sanitize-o1 -R '^quantum_(decoder|exact|exact_sim_cli)$' -V
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1/DartConfiguration.tcl
+Test project /home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 18
+    Start 18: quantum_decoder
+
+18: Test command: /home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1/quantum_decoder_test "/home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1/quantum_decoder_debug.log"
+18: Working Directory: /home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1
+18: Test timeout computed to be: 30
+18: Pauli-bound oracle: early_stops=994 saved_full_candidates=42362; DAI/non-proof counterexample passed
+18: Score control: mode=POSTERIOR_SWT p=.12 seed=2026 frames=256 delta=2 limit=1024 stop=disabled failures=35 candidates=16384 different_winners=0
+18: Score control: mode=PRIOR_WEIGHT p=.12 seed=2026 frames=256 delta=2 limit=1024 stop=disabled failures=35 candidates=16384 different_winners=0
+18: Logical oracle: cases=2260 degenerate=40 syndrome-correct logical-fail=183 syndrome-fail=2030
+18: Single-frame seed=2026 frame=7: BP matched=0 post=1 candidates=6 recovery=00010 logical=1
+18: BP-LCGCD smoke: p=.12 seed=2026 frames=64 bp_direct=43 post=21 iterations=64 candidates=172 logical_errors=10 posterior_changed=64
+18: Frame/search/logical allocator calls=0 free=0 GE=0
+18: Quantum decoder passed: 1108704 checks, 1130 exhaustive configurations, 2260 logical residuals
+1/3 Test #18: quantum_decoder ..................   Passed    1.27 sec
+test 27
+    Start 27: quantum_exact
+
+27: Test command: /home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1/quantum_exact_test "/home/liyinan/BP_LCGCD_CProject/assets/quantum/five_qubit_hx.txt" "/home/liyinan/BP_LCGCD_CProject/assets/quantum/five_qubit_hz.txt"
+27: Working Directory: /home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1
+27: Test timeout computed to be: 60
+27: Raw lower bound invalid: sample=1 syndrome=1 next_index=33 partial=4.3013424914490805 remaining_min=4
+27: DAI misses better SWT: sample=2 syndrome=1 L=63 stop=32 cost=3 off_index=33 off=2
+27: rows=4 online GE calls=0 (link wrap)
+27: First BP failure (5-qubit plus redundant row, prior LLR=3): frame=0
+27: BP frames=128 direct=107 failed=21 search invocations=21
+27: rows=5 online GE calls=0 (link wrap)
+27: PASS checks=336989 prefix cases=24576 suffix bounds=49152 strict=4517 dai=3392 dai misses=197 unsafe raw=8527
+2/3 Test #27: quantum_exact ....................   Passed    0.75 sec
+test 28
+    Start 28: quantum_exact_sim_cli
+
+28: Test command: /home/liyinan/BP_LCGCD_CProject/.venv/bin/python3 "/home/liyinan/BP_LCGCD_CProject/tests/quantum_exact_sim_test.py" "/home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1/quantum_exact_sim" "/home/liyinan/BP_LCGCD_CProject/assets/quantum/five_qubit_hx.txt" "/home/liyinan/BP_LCGCD_CProject/assets/quantum/five_qubit_hz.txt"
+28: Working Directory: /home/liyinan/BP_LCGCD_CProject/build/hwp1-test-sanitize-o1
+28: Test timeout computed to be: 1500
+28: first_bp_failure=6
+28: n=5 rows=4 rank=4 Kb=6 bp_calls=256 failed=30 exact_calls=360 verified_candidates=3408 strict_pairs=90 strict_mismatches=0 prefix_mismatches=0 resource=0
+28: 
+3/3 Test #28: quantum_exact_sim_cli ............   Passed    0.11 sec
+
+The following tests passed:
+	quantum_decoder
+	quantum_exact
+	quantum_exact_sim_cli
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   2.13 sec
++ nm build/hwp1-test-sanitize-o1/quantum_exact_test
++ grep -E 'systematize|qbp_decode|tep_generator_init_exact'
+000000000040ef86 T __wrap_binary_matrix_systematize
+000000000040ef9c T __wrap_qbp_decode
+000000000040f089 T __wrap_tep_generator_init_exact
+0000000000435b32 T binary_matrix_systematize
+00000000004263b5 T qbp_decode
+000000000043094e T tep_generator_init_exact
++ nm build/hwp1-test-sanitize-o1/quantum_exact_test
++ grep -Ei 'slva|trellis|viterbi|local_constraint|quantum_multi_alpha|quantum_lcgcd'
++ echo 'Exact standalone test binary contains no forbidden path symbols.'
+Exact standalone test binary contains no forbidden path symbols.
+++ echo status=0
+status=0

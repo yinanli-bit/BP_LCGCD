@@ -1,0 +1,13 @@
+{
+    "configurations": [
+        {
+            "name": "Stage3 OFF",
+            "compileCommands": "${workspaceFolder}/build/stage3-off/compile_commands.json"
+        },
+        {
+            "name": "Stage3 ON",
+            "compileCommands": "${workspaceFolder}/build/stage3-on/compile_commands.json"
+        }
+    ],
+    "version": 4
+}

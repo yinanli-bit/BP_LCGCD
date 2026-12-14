@@ -2,6 +2,8 @@
 #include "bplcgcd/quantum_decoder.h"
 #include "bplcgcd/quantum_osd.h"
 #include "bplcgcd/quantum_lcosd.h"
+#include "bplcgcd/quantization.h"
+#include "bplcgcd/quantization_config.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -28,19 +30,29 @@ typedef struct {
     size_t alpha_count, alpha_keep;
 } QuantumExperiment;
 
+#if QUANTIZATION_MODE == OFF && !BPLCGCD_SINGLE_LCGCD
 static const double paperAlphas[] = {
     .125,.25,.375,.5,.625,.75,.875,1,1.125,1.25,1.375,1.5,1.625,1.75,1.875,2
 };
+#endif
 
 /* Edit this array, then rebuild. Each row is one curve; active rows share samples.
  * Paper parameters; BP-OSD's joint dynamic MREIS is a documented project choice.
  * Single alpha reuses the one failed alpha0 output.
  * Legacy SWT: score_mode=POSTERIOR_SWT, alpha_count=0, chosen stop_policy. */
 static const QuantumExperiment experiments[] = {
+#if QUANTIZATION_MODE == OFF && !BPLCGCD_SINGLE_LCGCD
     {.name="qnms", .algorithm=QNMS, .bp_iterations=32, .nms_scale=.625},
     {.name="bp_osd", .algorithm=BP_OSD, .bp_iterations=32, .nms_scale=.625, .delta=8, .candidate_limit=1024, .stop_policy=QUANTUM_STOP_DISABLED, .score_mode=PRIOR_WEIGHT},
+#endif
+#if QUANTIZATION_MODE == ON
+    {.name=QUANTIZATION_CURVE, .algorithm=BP_LCGCD, .bp_iterations=32, .nms_scale=.625, .delta=8, .candidate_limit=1024, .stop_policy=QUANTUM_STOP_DISABLED, .score_mode=PRIOR_WEIGHT},
+#elif BPLCGCD_SINGLE_LCGCD
+    {.name="float", .algorithm=BP_LCGCD, .bp_iterations=32, .nms_scale=.625, .delta=8, .candidate_limit=1024, .stop_policy=QUANTUM_STOP_DISABLED, .score_mode=PRIOR_WEIGHT},
+#else
     {.name="bp_lcgcd", .algorithm=BP_LCGCD, .bp_iterations=32, .nms_scale=.625, .delta=8, .candidate_limit=1024, .stop_policy=QUANTUM_STOP_DISABLED, .score_mode=PRIOR_WEIGHT},
     {.name="bp_lcgcd_alpha", .algorithm=BP_LCGCD, .bp_iterations=32, .nms_scale=.625, .delta=8, .candidate_limit=1024, .stop_policy=QUANTUM_STOP_DISABLED, .score_mode=PRIOR_WEIGHT, .alphas=paperAlphas, .alpha_count=16, .alpha_keep=8},
+#endif
     /* Legacy, independently selectable: {.name="qosd10", .algorithm=QOSD_10,
        .bp_iterations=32, .nms_scale=.625, .score_mode=PRIOR_WEIGHT}, */
 };
@@ -64,6 +76,10 @@ typedef struct {
     uint64_t phase1Failed, phase2IterNum;
     uint64_t budgetStops, exhaustedStops, resourceStops, trivialStops;
     uint64_t noCandidate, syndromeMismatch;
+#if QUANTIZATION_MODE == ON
+    QuantizationStats quant;
+    size_t poolPeak;
+#endif
 } QuantumStatistic;
 
 static const char *algorithm_name(QuantumAlgorithm algorithm)
@@ -133,7 +149,46 @@ static void QuantumConfigPrint(FILE *fp, const QuantumSimPara *para,
     fprintf(fp,"# hx=%s\n# hz=%s\n",para->hxFile,para->hzFile);
     fprintf(fp,"# n=%zu k=%zu m=%zu syndrome_rank=%zu binary_variables=%zu search_dimension=%zu\n",
         code->graph.cols,code->graph.cols-rank,code->graph.rows,rank,code->hsyn.cols,code->hsyn.cols-rank);
-    fprintf(fp,"# channel=depolarizing bp_schedule=flooding quantization=off bp_groups=%zu\n",bpGroups);
+    fprintf(fp,"# channel=depolarizing bp_schedule=flooding quantization=%s bp_groups=%zu\n",
+        QUANTIZATION_MODE == ON ? "on" : "off",bpGroups);
+    fprintf(fp,"# source_revision=%s source_dirty=%d sample_ids=0..frames-1\n",
+        BPLCGCD_SOURCE_REVISION,BPLCGCD_SOURCE_DIRTY);
+#if QUANTIZATION_MODE == ON
+    const QuantizationConfig *q=&quantization_config;
+    size_t n=code->graph.cols, E=code->graph.edge_count, length=2*n-rank+experiments[0].delta;
+    uint64_t maxPath=length*quantization_max(q->width[Q_REL]);
+    size_t maxDegree=0;
+    for (size_t c=0;c<n;++c) {
+        const QbpEdge *h=&code->graph.col_header[c];
+        size_t degree=0;
+        for (const QbpEdge *e=h->down;e!=h;e=e->down) ++degree;
+        if (degree>maxDegree) maxDegree=degree;
+    }
+    uint64_t appBound=quantization_max(W_CH)+maxDegree*quantization_max(W_C2V);
+    fprintf(fp,"# quantization_config curve=%s QUANTIZATION_MODE=ON widths=%u;%u;%u;%u;%u;%u resolution=%.17g model=Q-ref\n",
+        QUANTIZATION_CURVE,W_CH,W_APP,W_V2C,W_LAMBDA,W_C2V,W_REL,q->resolution);
+    fprintf(fp,"# rounding=floor(x/Delta+0.5) half_ties=positive_infinity saturation=symmetric_exclude_twos_complement_min diagnostics=%d\n",QUANTIZATION_DIAGNOSTICS);
+    fprintf(fp,"# numeric_storage=double_integer_codes exact_integer_limit=2^53 unreachable=INFINITY singleton=lambda_quantize_before_signed_scale\n");
+    fprintf(fp,"# bounds max_variable_degree=%zu app_sum_max=%" PRIu64 " app_sum_signed_bits=%u v2c_difference_max=%" PRIu64 " swt_difference_max=%" PRIu64 " alpha_product_max=%" PRIu64 "\n",
+        maxDegree,appBound,1+quantization_bits(appBound),quantization_max(W_APP)+quantization_max(W_C2V),
+        2*quantization_max(W_APP),5*quantization_max(W_LAMBDA));
+    unsigned pathBits=quantization_bits(maxPath);
+    uint64_t cells=(length+1)*((size_t)1<<experiments[0].delta);
+    fprintf(fp,"# path_metrics length=%zu max=%" PRIu64 " bits=%u prefix_cells=%" PRIu64 " prefix_metric_bits=%" PRIu64 " prior_weight_bits=%u\n",
+        length,maxPath,pathBits,cells,cells*pathBits,quantization_bits(n));
+    fprintf(fp,"# path_storage_upper pool_capacity=%zu heap_metric_bits=%zu path_bitstrings_bits=%zu\n",
+        quantumLcDefaults.slva_max_candidates,quantumLcDefaults.slva_max_candidates*pathBits,
+        quantumLcDefaults.slva_max_candidates*length);
+    fprintf(fp,"# storage_proxy message_bits=%zu reliability_bits=%zu heap_metric_bits=path_pool_peak*%u path_bitstrings_bits=path_pool_peak*%zu\n",
+        3*n*(W_CH+W_APP)+E*(3*W_V2C+W_LAMBDA+W_C2V),2*n*W_REL,pathBits,length);
+    fputs("# storage_excluded=GF2_matrices,topology,indices,heap_structure,predecessors,other_scratch; proxy_is_not_total_area; CPU_time_is_not_hardware_latency\n",fp);
+    fprintf(fp,"# separate_storage fixed_GF2_logical_bits=%zu local_GF2_bits=%zu topology_software_bytes=%zu heap_structure_software_bytes=%zu pool_index_software_bytes=%zu LUT_bits=0\n",
+        8*code->graph.rows*n+2*code->graph.rows*code->graph.rows,rank*(2*n-rank),
+        (E+n+code->graph.rows)*sizeof(QbpEdge),quantumLcDefaults.slva_max_candidates*sizeof(SlvaCandidate),
+        quantumLcDefaults.slva_max_candidates*sizeof(size_t));
+#else
+    fputs("# quantization_config QUANTIZATION_MODE=OFF model=float widths=none resolution=none rounding=none saturation=none\n",fp);
+#endif
     fprintf(fp,"# p_start=%.17g p_stop=%.17g p_step=%.17g\n",para->pStart,para->pStop,para->pStep);
     fprintf(fp,"# max_frames=%" PRIu64 " max_logical_failures=%" PRIu64 " seed=%" PRIu64 "\n",
         para->maxFrmNum,para->stopErrFrmNum,para->randSeed);
@@ -201,7 +256,14 @@ static void QuantumResultPrint(FILE *fp, double p, const QuantumExperiment *expe
         lcCalls,stat->budgetStops,stat->exhaustedStops,stat->resourceStops,
         stat->trivialStops,daiStops,stat->noCandidate,stat->syndromeMismatch};
     for (size_t i=0;i<sizeof(counts)/sizeof(*counts);++i) fprintf(fp,",%" PRIu64,counts[i]);
-    fprintf(fp,",%" PRIu64 ",%" PRIu64 ",%s\n",programCalls,programIterations,pointStop);
+    fprintf(fp,",%" PRIu64 ",%" PRIu64 ",%s",programCalls,programIterations,pointStop);
+#if QUANTIZATION_MODE == ON
+    for (size_t k=0;k<Q_COUNT;++k)
+        fprintf(fp,",%" PRIu64 ",%" PRIu64 ",%" PRIu64,
+            stat->quant.count[k],stat->quant.saturated[k],stat->quant.zero[k]);
+    fprintf(fp,",%zu",stat->poolPeak);
+#endif
+    fputc('\n',fp);
 }
 
 int main(int argc, char **argv)
@@ -263,10 +325,15 @@ int main(int argc, char **argv)
         bpPara[i]=(QbpConfig){.max_iterations=experiment->bp_iterations,
             .fixed_iterations=experiment->bp_fixed_iterations, .nms_scale=experiment->nms_scale,
             .message_clip=quantumSingletonMessage};
+#if QUANTIZATION_MODE == ON
+        if (experiment->algorithm==BP_LCGCD && !experiment->alpha_count)
+            bpPara[i].quantization=&quantization_config;
+#endif
         bpSource[i]=i;
         for (size_t j=0; j<i; ++j)
             //检查之前是否存在 BP 参数相同的实验，复用
-            if (bpPara[j].max_iterations==bpPara[i].max_iterations && bpPara[j].fixed_iterations==bpPara[i].fixed_iterations && bpPara[j].nms_scale==bpPara[i].nms_scale) {
+            if (bpPara[j].max_iterations==bpPara[i].max_iterations && bpPara[j].fixed_iterations==bpPara[i].fixed_iterations && bpPara[j].nms_scale==bpPara[i].nms_scale &&
+                quantization_bp_equal(bpPara[j].quantization,bpPara[i].quantization)) {
                 bpSource[i]=bpSource[j];
                 break;
             }
@@ -311,6 +378,7 @@ int main(int argc, char **argv)
                 lcPara.alphas=experiment->alphas;
                 lcPara.alpha_count=experiment->alpha_count;
                 lcPara.alpha_keep=experiment->alpha_keep;
+                lcPara.quantization=bpPara[i].quantization;
                 DecodeStatus status=quantum_decoder_init(&lcDataMem[i],&quantumCode,&lcPara);
                 if (status!=DECODE_SUCCESS) {
                     fprintf(stderr,"INPUT_ERROR: %s init %s.\n",experiment->name,status_name(status));
@@ -344,7 +412,14 @@ int main(int argc, char **argv)
           "post_candidates,avg_post_candidates,score_mode,bp_calls,bp_branches,bp_branch_iterations,"
           "phase1_failed_frames,phase2_bp_branches,phase2_bp_iterations,phase2_all_failed_frames,"
           "lc_branch_calls,budget_stops,exhausted_stops,resource_stops,trivial_stops,dai_stops,"
-          "no_candidate_frames,syndrome_mismatch_frames,program_bp_calls,program_bp_iterations,point_stop\n",rsltFp);
+          "no_candidate_frames,syndrome_mismatch_frames,program_bp_calls,program_bp_iterations,point_stop",rsltFp);
+#if QUANTIZATION_MODE == ON
+    for (size_t k=0;k<Q_COUNT;++k)
+        fprintf(rsltFp,",quant_%s,saturated_%s,zero_%s",quantization_kind_names[k],
+            quantization_kind_names[k],quantization_kind_names[k]);
+    fputs(",path_pool_peak",rsltFp);
+#endif
+    fputc('\n',rsltFp);
     if (ferror(rsltFp) || fflush(rsltFp)!=0) { fputs("IO_ERROR: CSV write failed.\n",stderr); goto finish; }
     
     QbpPrior prior={n,priorLlr,priorLlr+n,priorLlr+2*n};
@@ -433,6 +508,13 @@ int main(int argc, char **argv)
                 stat[i].trivialStops+=result.work.trivial_stops;
                 stat[i].noCandidate+=!result.candidate_valid;
                 stat[i].syndromeMismatch+=result.candidate_valid && !check.syndrome_matched;
+#if QUANTIZATION_MODE == ON
+                if (bpPara[i].quantization) {
+                    quantization_stats_add(&stat[i].quant,posterior[i].quant_stats);
+                    if (result.postprocess_invoked) quantization_stats_add(&stat[i].quant,&lcDataMem[i].quant_stats);
+                    if (result.work.path_pool_peak>stat[i].poolPeak) stat[i].poolPeak=result.work.path_pool_peak;
+                }
+#endif
                 if (simPara.stopErrFrmNum && stat[i].errFrmNum==simPara.stopErrFrmNum)
                     fprintf(stderr,"p=%.6g %s finished frames=%" PRIu64 " failures=%" PRIu64 " stop=failure_target\n",
                         p,e->name,stat[i].frmNum,stat[i].errFrmNum);

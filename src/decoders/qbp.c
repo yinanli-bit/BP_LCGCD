@@ -19,10 +19,12 @@ QuantumStatus qbp_workspace_init(QbpWorkspace *w, const QuantumCode *code)
         return QUANTUM_INVALID_ARGUMENT;
     size_t n = code->graph.cols, m = code->graph.rows, edges = code->graph.edge_count;
     size_t capacity = SIZE_MAX / sizeof(double);
-    if (n > capacity / 3 || edges > (capacity - 3*n) / 5 || n > SIZE_MAX / sizeof(Pauli)) 
+    size_t per_variable = QUANTIZATION_MODE == ON ? 6 : 3;
+    if (n > capacity / per_variable || edges > (capacity - per_variable*n) / 5 || n > SIZE_MAX / sizeof(Pauli))
         return QUANTUM_INVALID_ARGUMENT;
+    size_t channels = QUANTIZATION_MODE == ON ? 3*n : 0;
     QbpWorkspace built = {.code=code};
-    built.messages = calloc(5*edges + 3*n, sizeof(double));
+    built.messages = calloc(5*edges + 3*n + channels, sizeof(double));
     built.hard_estimate = malloc(n * sizeof(Pauli));
     built.syndrome = malloc(m);
     if (!built.messages || !built.hard_estimate || !built.syndrome) {
@@ -37,6 +39,15 @@ QuantumStatus qbp_workspace_init(QbpWorkspace *w, const QuantumCode *code)
     built.post_x = built.commutation + edges;
     built.post_y = built.post_x + n;
     built.post_z = built.post_y + n;
+#if QUANTIZATION_MODE == ON
+    built.channel = built.post_z + n;
+    for (size_t c = 0; c < n; ++c) {
+        const QbpEdge *h = &code->graph.col_header[c];
+        size_t degree = 0;
+        for (const QbpEdge *e = h->down; e != h; e = e->down) ++degree;
+        if (degree > built.max_degree) built.max_degree = degree;
+    }
+#endif
     *w = built;
     return QUANTUM_OK;
 }
@@ -82,10 +93,18 @@ static QuantumStatus check_update(QbpWorkspace *w, const BitVector *measured,
         unsigned parity = measured->data[row];
         for (const QbpEdge *e = h->right; e != h; e = e->right) {
             size_t k = e->edge_index;
-            const double xyz[] = {w->v2c_x[k], w->v2c_y[k], w->v2c_z[k]};
+            double xyz[] = {w->v2c_x[k], w->v2c_y[k], w->v2c_z[k]};
+#if QUANTIZATION_MODE == ON
+            if (w->quantization)
+                for (size_t p = 0; p < 3; ++p) xyz[p] *= w->quantization->resolution;
+#endif
             double lambda = commutation_llr(xyz, e->pauli);
             if (!isfinite(lambda)) 
                 return QUANTUM_NUMERIC_ERROR;
+#if QUANTIZATION_MODE == ON
+            if (w->quantization)
+                lambda = quantization_encode(lambda,Q_LAMBDA,w->quantization,&w->quant_stats);
+#endif
             w->commutation[k] = lambda;
             double magnitude = fabs(lambda);
             parity ^= lambda < 0;
@@ -101,10 +120,24 @@ static QuantumStatus check_update(QbpWorkspace *w, const BitVector *measured,
             size_t k = e->edge_index;
             double minimum = k == min_index ? min2 : min1;
             /* Only degree-one checks replace min(empty set)=+infinity. */
-            if (e->left == h && e->right == h) minimum = singleton_message;
-            double magnitude = nms_scale * minimum;
+            if (e->left == h && e->right == h) {
+                minimum = singleton_message;
+#if QUANTIZATION_MODE == ON
+                if (w->quantization)
+                    minimum = quantization_encode(minimum,Q_LAMBDA,w->quantization,&w->quant_stats);
+#endif
+            }
             unsigned negative = parity ^ (w->commutation[k] < 0);
-            w->c2v[k] = negative ? -magnitude : magnitude;
+#if QUANTIZATION_MODE == ON
+            if (w->quantization)
+                w->c2v[k] = quantization_scale_5_8(negative ? -minimum : minimum,
+                                                  w->quantization,&w->quant_stats);
+            else
+#endif
+            {
+                double magnitude = nms_scale * minimum;
+                w->c2v[k] = negative ? -magnitude : magnitude;
+            }
         }
     }
     return QUANTUM_OK;
@@ -122,6 +155,14 @@ static QuantumStatus posterior_update(QbpWorkspace *w, const QbpPrior *prior)
             if (e->pauli != PAULI_Y) y += msg;
             if (e->pauli != PAULI_Z) z += msg;
         }
+#if QUANTIZATION_MODE == ON
+        if (w->quantization) {
+            /* Exact wide integer sum first; only the final APP write saturates. */
+            x = quantization_saturate(x,Q_APP,w->quantization,&w->quant_stats);
+            y = quantization_saturate(y,Q_APP,w->quantization,&w->quant_stats);
+            z = quantization_saturate(z,Q_APP,w->quantization,&w->quant_stats);
+        }
+#endif
         if (!isfinite(x) || !isfinite(y) || !isfinite(z)) 
             return QUANTUM_NUMERIC_ERROR;
         w->post_x[c] = x;
@@ -150,6 +191,13 @@ static QuantumStatus variable_update(QbpWorkspace *w)
             w->v2c_x[k] = w->post_x[c] - (e->pauli != PAULI_X ? msg : 0);
             w->v2c_y[k] = w->post_y[c] - (e->pauli != PAULI_Y ? msg : 0);
             w->v2c_z[k] = w->post_z[c] - (e->pauli != PAULI_Z ? msg : 0);
+#if QUANTIZATION_MODE == ON
+            if (w->quantization) {
+                w->v2c_x[k] = quantization_saturate(w->v2c_x[k],Q_V2C,w->quantization,&w->quant_stats);
+                w->v2c_y[k] = quantization_saturate(w->v2c_y[k],Q_V2C,w->quantization,&w->quant_stats);
+                w->v2c_z[k] = quantization_saturate(w->v2c_z[k],Q_V2C,w->quantization,&w->quant_stats);
+            }
+#endif
             if (!isfinite(w->v2c_x[k]) || !isfinite(w->v2c_y[k]) || !isfinite(w->v2c_z[k]))
                 return QUANTUM_NUMERIC_ERROR;
         }
@@ -176,11 +224,34 @@ QuantumStatus qbp_decode(QbpWorkspace *w, const QbpConfig *config,
     for (size_t r = 0; r < g->rows; ++r)
         if (measured->data[r] > 1) 
             return QUANTUM_INVALID_ARGUMENT;
+#if QUANTIZATION_MODE == ON
+    w->quantization = config->quantization;
+    w->quant_stats = (QuantizationStats){0};
+    QbpPrior quantized = {.length=g->cols, .prior_x=w->channel,
+        .prior_y=w->channel+g->cols, .prior_z=w->channel+2*g->cols};
+    if (w->quantization) {
+        const QuantizationConfig *q = w->quantization;
+        if (config->nms_scale != .625 || !isfinite(q->resolution) || q->resolution <= 0 ||
+            !quantization_bp_fits(q,w->max_degree)) return QUANTUM_INVALID_ARGUMENT;
+        const double *source[] = {prior->prior_x,prior->prior_y,prior->prior_z};
+        for (size_t p = 0; p < 3; ++p)
+            for (size_t c = 0; c < g->cols; ++c)
+                w->channel[p*g->cols+c] = quantization_encode(source[p][c],Q_CH,q,&w->quant_stats);
+        prior = &quantized;
+    }
+#endif
     for (size_t k = 0; k < g->edge_count; ++k) {
         size_t c = g->edges[k].col;
         w->v2c_x[k] = prior->prior_x[c];
         w->v2c_y[k] = prior->prior_y[c];
         w->v2c_z[k] = prior->prior_z[c];
+#if QUANTIZATION_MODE == ON
+        if (w->quantization) {
+            w->v2c_x[k] = quantization_saturate(w->v2c_x[k],Q_V2C,w->quantization,&w->quant_stats);
+            w->v2c_y[k] = quantization_saturate(w->v2c_y[k],Q_V2C,w->quantization,&w->quant_stats);
+            w->v2c_z[k] = quantization_saturate(w->v2c_z[k],Q_V2C,w->quantization,&w->quant_stats);
+        }
+#endif
         w->c2v[k] = 0;
     }
     double singleton_message = config->message_clip ? config->message_clip : 50;
@@ -203,6 +274,10 @@ QuantumStatus qbp_decode(QbpWorkspace *w, const QbpConfig *config,
             *result = (QbpResult){.length=g->cols, .iterations_used=iteration+1,
                 .syndrome_matched=matched, .hard_estimate=w->hard_estimate,
                 .post_x=w->post_x, .post_y=w->post_y, .post_z=w->post_z};
+#if QUANTIZATION_MODE == ON
+            result->quantization = w->quantization;
+            result->quant_stats = &w->quant_stats;
+#endif
             return QUANTUM_OK;
         }
 

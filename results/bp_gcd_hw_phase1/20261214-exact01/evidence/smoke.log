@@ -1,0 +1,22 @@
+start smoke/surface_d5/p03_T08
+start smoke/surface_d3/p12_T08
+start smoke/surface_d5/p12_T08
+start smoke/surface_d3/p03_T08
+start smoke/surface_d5/p08_T08
+start smoke/surface_d3/p08_T08
+done smoke/surface_d3/p03_T08 0.038
+done smoke/surface_d5/p03_T08 0.138
+done smoke/surface_d3/p08_T08 0.181
+done smoke/surface_d3/p12_T08 0.301
+done smoke/surface_d5/p08_T08 0.632
+done smoke/surface_d5/p12_T08 1.029
+/home/liyinan/BP_LCGCD_CProject/.venv/bin/python: can't open file '/home/liyinan/BP_LCGCD_CProject/tools/summarize_hw_p1.py': [Errno 2] No such file or directory
+Traceback (most recent call last):
+  File "/home/liyinan/BP_LCGCD_CProject/tools/run_hw_p1.py", line 112, in <module>
+    main()
+  File "/home/liyinan/BP_LCGCD_CProject/tools/run_hw_p1.py", line 107, in main
+    subprocess.run([sys.executable, "tools/summarize_hw_p1.py", str(run), str(a.build/run.name),
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/liyinan/BP_LCGCD_CProject/.venv/bin/python', 'tools/summarize_hw_p1.py', 'results/bp_gcd_hw_phase1/20261214-exact01', 'build/hwp1/20261214-exact01', 'smoke']' returned non-zero exit status 2.
+status=1

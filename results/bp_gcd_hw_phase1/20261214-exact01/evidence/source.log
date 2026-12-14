@@ -1,0 +1,24 @@
++ sha256sum build/hwp1/quantum_exact_sim build/hwp1-test-release/quantum_exact_sim
+e0a6b7a9a35b42f66a6a932b9a0747435642818bdf0d39cc70f85d7568050625  build/hwp1/quantum_exact_sim
+e0a6b7a9a35b42f66a6a932b9a0747435642818bdf0d39cc70f85d7568050625  build/hwp1-test-release/quantum_exact_sim
++ cmp build/hwp1/quantum_exact_sim build/hwp1-test-release/quantum_exact_sim
++ echo identical
+identical
++ sha256sum CMakeLists.txt .gitignore tests/quantum_exact_sim_test.py tests/quantum_exact_test.cpp tools/check_hw_p1.py tools/confirm_hw_p1.py tools/plot_hw_p1.py tools/posterior_hw_p1.py tools/run_hw_p1.py tools/summarize_hw_p1.py tools/test_hw_p1.sh tools/verify_hw_p1.py
+abcd896cc12df835a1a018647e905db3d64d310bce427363f270e15eab0deb01  CMakeLists.txt
+6c699375a04cc00a04a5bf3f86ca47af3e4a217d3fc30437ff0fd3c1c5f6da9e  .gitignore
+606bacc78e4118e8fa51efd21f063f54230332868417a454ae93662a98a0d52a  tests/quantum_exact_sim_test.py
+baa0280174cca027032f1af5d640e71cc32c8e8d1a5fcf0e321a6b7824b7d7f3  tests/quantum_exact_test.cpp
+cafcf1bae4d15cc00dcf9012a009d226cf574dfb1b9baeabce04959cc41f624b  tools/check_hw_p1.py
+f2bc27f9ab711697ee5cf4268c9590fa2a69a044c88ae9bc3fcec83dca98e84e  tools/confirm_hw_p1.py
+1c26dc58bc7d65d79b421b15e0bfa4562bd7f57d932168087a3e3c667116e8e0  tools/plot_hw_p1.py
+22ad9e0c2a057526e4e2026655402079ceecd935048d4a168a1c316a91c2e260  tools/posterior_hw_p1.py
+6cfe89c83a934fe84397831613801991433c46addfd1a5f1927d42b94261926e  tools/run_hw_p1.py
+0b27c25e7e6c26f3f584a49e9e7ffb25c29f54074167815dd669da21e86519ba  tools/summarize_hw_p1.py
+a3863ce85b190a325207026142169b4f6f63027632e7e64df044534d6386ce87  tools/test_hw_p1.sh
+f630a3408dfdb0b62a67389950c120318beaf9294cdc9cc11fc2811ccf0f6b21  tools/verify_hw_p1.py
+PASS manifest sources + matrices (CMakeLists before final registration of quantum_exact_sim_cli)
+PASS deterministic replay: ['build/hwp1-test-release/quantum_exact_sim', 'build/hwp1/matrices/surface_d5/hx.txt', 'build/hwp1/matrices/surface_d5/hz.txt', '0.12', '2000', '8', '2026', '0', '1', '16', '64', '128'] 26752 rows ignoring only cpu_s
+first_bp_failure=0
+n=41 rows=40 rank=40 Kb=42 bp_calls=2000 failed=1547 exact_calls=24752 verified_candidates=1050743 strict_pairs=6188 strict_mismatches=0 prefix_mismatches=0 resource=0
+

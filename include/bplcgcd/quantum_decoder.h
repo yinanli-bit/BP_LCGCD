@@ -45,6 +45,7 @@ typedef struct {
     bool dynamic_basis; /* LCOSD: online reliability GE; false keeps LC-GCD fixed. */
     const double *alphas; /* Borrowed list; NULL/count=0 keeps single-alpha API. */
     size_t alpha_count, alpha_keep; /* Multi-alpha supports PRIOR_WEIGHT/ON_FAILURE. */
+    const QuantizationConfig *quantization; /* Bound only for compiled ON single-alpha. */
 } QuantumLcgcdConfig;
 
 /* Initialize once with {0}. Owning workspace; members are read-only to callers.
@@ -72,6 +73,7 @@ typedef struct {
     Pauli *alpha_hard, *alpha_best;
     QbpResult *alpha_results;
     size_t *alpha_order;
+    QuantizationStats quant_stats; /* This LC invocation's signed marginal quantization. */
 } QuantumDecoderWorkspace;
 
 typedef struct {

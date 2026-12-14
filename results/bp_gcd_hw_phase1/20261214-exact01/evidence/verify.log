@@ -1,0 +1,3 @@
+PASS points=34 summaries=594 paired_tables=3012
+{'bp_calls': 572000, 'failed': 255077, 'exact_calls': 4081232, 'verified_candidates': 407547892, 'strict_pairs': 1020308, 'strict_mismatches': 0, 'prefix_mismatches': 0, 'resource': 0, 'other_strict': 104, 'dai_only': 549509, 'strict_stops': 112}
+status=0

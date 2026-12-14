@@ -1,7 +1,7 @@
 #include "bplcgcd/quantum_decoder.h"
 
 #include <limits.h>
-#include <float.h>
+#include "quantum_bounds.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -60,6 +60,11 @@ DecodeStatus quantum_decoder_init(QuantumDecoderWorkspace *w,
         return DECODE_INVALID_ARGUMENT;
     
     size_t n = code->graph.cols, m = code->graph.rows, N = code->hsyn.cols;
+#if QUANTIZATION_MODE == ON
+    if (config->quantization && (config->dynamic_basis || config->alpha_count ||
+        config->score_mode != PRIOR_WEIGHT || config->stop_policy != QUANTUM_STOP_DISABLED ||
+        config->post_policy != BP_POST_ON_FAILURE)) return DECODE_INVALID_ARGUMENT;
+#endif
 
     size_t L = config->alpha_count;
     if (L && (!config->alphas || !config->alpha_keep || config->alpha_keep > L ||
@@ -95,6 +100,11 @@ DecodeStatus quantum_decoder_init(QuantumDecoderWorkspace *w,
         goto fail;
     }
     size_t stages = k+delta;
+#if QUANTIZATION_MODE == ON
+    if (config->quantization && !quantization_path_fits(config->quantization,stages)) {
+        status=DECODE_NUMERIC_ERROR; goto fail;
+    }
+#endif
     if (config->dynamic_basis) {
         status=from_gf2(binary_matrix_init(&built.ordered_h,m,N));
         if (status!=DECODE_SUCCESS) goto fail;
@@ -167,6 +177,9 @@ static DecodeStatus begin_frame(QuantumDecoderWorkspace *w, const BitVector *mea
     
     out->length = w->code->graph.cols;
     out->recovery = w->recovery;
+#if QUANTIZATION_MODE == ON
+    w->quant_stats = (QuantizationStats){0};
+#endif
     return DECODE_SUCCESS;
 }
 
@@ -175,73 +188,12 @@ static DecodeStatus prepare_posterior(QuantumDecoderWorkspace *w, const QbpResul
 {
     if (!post) return DECODE_INVALID_ARGUMENT;
     if (post->length != out->length) return DECODE_DIMENSION_MISMATCH;
+#if QUANTIZATION_MODE == ON
+    if (!quantization_bp_equal(post->quantization,w->config.quantization))
+        return DECODE_INVALID_ARGUMENT;
+#endif
     out->posterior = *post;
     return from_quantum(qbp_posterior_to_swt(post, w->swt));
-}
-
-/*add_up()、sum_error()、nextafterl()：为了确保浮点误差不会导致错误提前停止。*/
-static long double add_up(long double a, long double b)
-{
-    return nextafterl(a+b, INFINITY); 
-}
-
-/* Nonnegative double sums: |fl(sum)-sum| <= gamma_count*sum.
- * Upward evaluation also covers platforms where long double == double. */
-static long double sum_error(size_t count, long double total)
-{
-    long double nu = nextafterl((long double)count*(DBL_EPSILON/2), INFINITY);
-    if (nu >= 1) return INFINITY;
-    long double gamma = nextafterl(nu/nextafterl(1-nu, -INFINITY), INFINITY);
-    return nextafterl(gamma*total, INFINITY); //把求和结果朝 \(+\infty\) 推一点
-}
-
-/* 2025 Eq. (23) needs a Pauli lower bound, not raw marginal cost.
- * For each qubit C_i=max_P(B_i(P)-w_i(P)), so W(Q)>=B_M(Q)-sum C_i.
- * tests/quantum_decoder_test.c independently checks the bound and DAI mapping. */
-static void prepare_stopping(QuantumDecoderWorkspace *w)
-{
-    size_t n = w->code->graph.cols, N = 2*n;
-    memset(w->binary.data, 0, N);
-    long double binary_total = 0, pauli_total = 0, correction = 0;
-    for (size_t j = 0; j < w->trellis.length; ++j) {
-        size_t col = w->trellis.original_columns[j];
-        w->binary.data[col] = 1;
-        binary_total = add_up(binary_total, w->reliability[col]);
-    }
-    static const uint8_t x[] = {0,1,1,0}, z[] = {0,0,1,1};
-    w->dai_threshold = 0;
-    for (size_t i = 0; i < n; ++i) {
-        long double worst = 0;
-        double largest = 0, min1 = INFINITY, min2 = INFINITY;
-        for (size_t p = 0; p < 4; ++p) {
-            long double bx = w->binary.data[i] && (x[p] != w->reference.data[i]) ? w->reliability[i] : 0;
-            long double bz = w->binary.data[n+i] && (z[p] != w->reference.data[n+i]) ? w->reliability[n+i] : 0;
-            long double gap = nextafterl(add_up(bx,bz)-w->swt[i].w[p], INFINITY);
-            worst = fmaxl(worst, gap);
-            double weight = w->swt[i].w[p];
-            largest = fmax(largest, weight);
-            if (weight < min1) { min2=min1; min1=weight; }
-            else if (weight < min2) min2=weight;
-        }
-        correction = add_up(correction, worst);
-        pauli_total = add_up(pauli_total, largest);
-        /* LRB is the unique qubit projection of Ac; count a mixed/Y qubit once. */
-        if (w->config.stop_policy == QUANTUM_STOP_DAI &&
-            (!w->binary.data[i] || !w->binary.data[n+i])) {
-            double r = sqrt(min2), e = exp(-r); /* Eq. (26): second-smallest sqrt(weight). */
-            w->dai_threshold += r*e/(1+e);       /* Eq. (25), overflow-safe. */
-        }
-    }
-    w->stop_correction = add_up(correction, add_up(sum_error(w->trellis.length,binary_total),
-                                                  sum_error(n,pauli_total)));
-}
-
-static double remaining_bound(const QuantumDecoderWorkspace *w, double binary_next)
-{
-    long double lower = nextafterl((long double)binary_next-w->stop_correction, -INFINITY);
-    if (lower <= 0) return 0;
-    double bound = (double)lower;
-    return (long double)bound > lower ? nextafter(bound,-INFINITY) : bound;
 }
 
 static bool stop_search(QuantumDecoderWorkspace *w, double bound, QuantumDecodeResult *out)
@@ -300,6 +252,21 @@ static DecodeStatus prepare_search(QuantumDecoderWorkspace *w, const BitVector *
 
     if (status != DECODE_SUCCESS) 
         return status;
+#if QUANTIZATION_MODE == ON
+    if (w->config.quantization) {
+        size_t n = w->code->graph.cols;
+        for (size_t i = 0; i < n; ++i) {
+            double lx = quantization_encode(w->partial_swt[i].x[1]-w->partial_swt[i].x[0],
+                                            Q_REL,w->config.quantization,&w->quant_stats);
+            double lz = quantization_encode(w->partial_swt[i].z[1]-w->partial_swt[i].z[0],
+                                            Q_REL,w->config.quantization,&w->quant_stats);
+            w->reference.data[i] = lx < 0;
+            w->reference.data[n+i] = lz < 0;
+            w->reliability[i] = fabs(lx);
+            w->reliability[n+i] = fabs(lz);
+        }
+    }
+#endif
     if (w->config.dynamic_basis) {
         status=dynamic_basis(w);
         if (status!=DECODE_SUCCESS) return status;
@@ -337,7 +304,9 @@ static DecodeStatus postprocess(QuantumDecoderWorkspace *w, const BitVector *mea
     bool stopping = w->config.stop_policy != QUANTUM_STOP_DISABLED;
 
     if (stopping) {
-        prepare_stopping(w);
+        w->stop_correction = quantum_stop_correction(w->code->graph.cols, w->swt,
+            w->reference.data, w->reliability, w->trellis.original_columns, w->trellis.length,
+            w->binary.data, w->config.stop_policy, &w->dai_threshold, NULL);
         out->dai_threshold = w->dai_threshold;
     }
     status = from_slva(slva_workspace_reset(&w->list, &w->trellis));
@@ -380,7 +349,7 @@ static DecodeStatus postprocess(QuantumDecoderWorkspace *w, const BitVector *mea
             if (status == DECODE_TRUNCATED) out->stop_reason = DECODE_STOP_RESOURCE;
             break;
         }
-        if (stopping && out->candidate_valid && stop_search(w,remaining_bound(w,ordering_cost),out)) {
+        if (stopping && out->candidate_valid && stop_search(w,quantum_remaining_bound(w->stop_correction,ordering_cost),out)) {
             status = DECODE_SUCCESS;
             break;
         }

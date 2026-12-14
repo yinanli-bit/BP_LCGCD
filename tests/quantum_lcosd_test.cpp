@@ -62,7 +62,7 @@ struct Posterior {
             double values[]={0,x[i],y[i],z[i]};
             hard[i]=static_cast<Pauli>(std::min_element(values,values+4)-values);
         }
-        view={n,32,0,hard.data(),x.data(),y.data(),z.data()};
+        view={n,32,0,hard.data(),x.data(),y.data(),z.data(),nullptr,nullptr};
     }
 };
 
