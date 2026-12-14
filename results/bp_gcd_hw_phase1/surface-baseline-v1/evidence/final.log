@@ -1,0 +1,155 @@
++ ctest --test-dir build/hwp1r --output-on-failure -j4
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/hwp1r
+Test project /home/liyinan/BP_LCGCD_CProject/build/hwp1r
+      Start 26: quantum_sim_cli
+      Start 25: quantization_plot
+      Start 24: quantum_plot
+      Start 23: quantum_surface
+ 1/28 Test #23: quantum_surface ..................   Passed    2.33 sec
+      Start 20: quantum_lcosd
+ 2/28 Test #20: quantum_lcosd ....................   Passed    0.73 sec
+      Start  8: lcgcd_oracle
+ 3/28 Test  #8: lcgcd_oracle .....................   Passed    0.72 sec
+      Start 18: quantum_decoder
+ 4/28 Test #24: quantum_plot .....................   Passed    4.00 sec
+      Start 22: qldpc_generator
+ 5/28 Test #18: quantum_decoder ..................   Passed    0.43 sec
+      Start 27: quantum_exact
+ 6/28 Test #22: qldpc_generator ..................   Passed    0.26 sec
+      Start 19: quantum_osd
+ 7/28 Test #19: quantum_osd ......................   Passed    0.06 sec
+      Start 28: quantum_exact_sim_cli
+ 8/28 Test #27: quantum_exact ....................   Passed    0.15 sec
+      Start  5: tep
+ 9/28 Test  #5: tep ..............................   Passed    0.01 sec
+      Start 11: simulation_pair
+10/28 Test #28: quantum_exact_sim_cli ............   Passed    0.05 sec
+      Start 15: slva
+11/28 Test #11: simulation_pair ..................   Passed    0.01 sec
+      Start  4: decoder
+12/28 Test #15: slva .............................   Passed    0.01 sec
+      Start  7: lcgcd
+13/28 Test  #4: decoder ..........................   Passed    0.01 sec
+      Start  3: systematic
+14/28 Test  #7: lcgcd ............................   Passed    0.01 sec
+      Start 17: qbp
+15/28 Test  #3: systematic .......................   Passed    0.01 sec
+      Start  2: gf2
+16/28 Test  #2: gf2 ..............................   Passed    0.02 sec
+      Start  6: gcd
+17/28 Test #17: qbp ..............................   Passed    0.03 sec
+      Start 14: viterbi
+18/28 Test  #6: gcd ..............................   Passed    0.01 sec
+      Start  1: quantization
+19/28 Test #14: viterbi ..........................   Passed    0.01 sec
+      Start 10: simulation
+20/28 Test  #1: quantization .....................   Passed    0.01 sec
+      Start  9: channel
+21/28 Test #10: simulation .......................   Passed    0.01 sec
+      Start 13: trellis
+22/28 Test  #9: channel ..........................   Passed    0.01 sec
+      Start 16: quantum
+23/28 Test #13: trellis ..........................   Passed    0.01 sec
+      Start 12: local_constraints
+24/28 Test #16: quantum ..........................   Passed    0.01 sec
+      Start 21: quantum_multi_alpha
+25/28 Test #12: local_constraints ................   Passed    0.01 sec
+26/28 Test #26: quantum_sim_cli ..................   Passed    4.46 sec
+27/28 Test #21: quantum_multi_alpha ..............   Passed    0.01 sec
+28/28 Test #25: quantization_plot ................   Passed    4.50 sec
+
+100% tests passed, 0 tests failed out of 28
+
+Total Test time (real) =   4.51 sec
++ nm build/hwp1r/quantum_exact_test
++ grep -Ei 'slva|trellis|viterbi|local_constraint|quantum_multi_alpha|quantum_lcgcd'
++ echo 'PASS exact test has no forbidden symbols'
+PASS exact test has no forbidden symbols
++ .venv/bin/python tests/hw_p1_surface_stats_test.py build/hwp1r/quantum_exact_sim build/hwp1r/matrices/surface_d5
+test_no_bp_failures_and_zero_errors (__main__.Statistics.test_no_bp_failures_and_zero_errors) ... n=41 rows=40 rank=40 Kb=42 bp_calls=24 failed=0 exact_calls=0 verified_candidates=0 strict_pairs=0 strict_mismatches=0 prefix_mismatches=0 resource=0
+ok
+test_oracle_and_paired_counts (__main__.Statistics.test_oracle_and_paired_counts) ... first_bp_failure=0
+n=41 rows=40 rank=40 Kb=42 bp_calls=2000 failed=1547 exact_calls=18564 verified_candidates=728068 strict_pairs=4641 strict_mismatches=0 prefix_mismatches=0 resource=0
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.208s
+
+OK
++ .venv/bin/python tools/verify_hw_p1.py results/bp_gcd_hw_phase1/surface-baseline-v1
+PASS validation points=6 summaries=102 paired_tables=384
+{'bp_calls': 12000, 'failed': 4271, 'exact_calls': 68336, 'verified_candidates': 2909364, 'strict_pairs': 17084, 'strict_mismatches': 0, 'prefix_mismatches': 0, 'resource': 0, 'reuse_frames': 12000, 'other_strict': 0, 'dai_only': 9900, 'strict_stops': 0}
+PASS main points=42 summaries=738 paired_tables=3942
+{'bp_calls': 840000, 'failed': 442918, 'exact_calls': 7086688, 'verified_candidates': 663996363, 'strict_pairs': 1771672, 'strict_mismatches': 0, 'prefix_mismatches': 0, 'resource': 0, 'simulation_frames': 560000, 'other_strict': 280, 'dai_only': 1400716, 'strict_stops': 300, 'reuse_frames': 280000}
+PASS confirmation points=12 summaries=60 paired_tables=120
+{'bp_calls': 600000, 'failed': 263820, 'exact_calls': 1055280, 'verified_candidates': 107866389, 'strict_pairs': 263820, 'strict_mismatches': 0, 'prefix_mismatches': 0, 'resource': 0, 'simulation_frames': 400000, 'other_strict': 0, 'dai_only': 227758, 'strict_stops': 0, 'reuse_frames': 200000}
+PASS budget_check points=4 summaries=36 paired_tables=96
+{'bp_calls': 120000, 'failed': 65825, 'exact_calls': 526600, 'verified_candidates': 66216700, 'strict_pairs': 131650, 'strict_mismatches': 0, 'prefix_mismatches': 0, 'resource': 0, 'simulation_frames': 120000, 'other_strict': 0, 'dai_only': 108778, 'strict_stops': 0}
+Performance only (excluding validation) {'bp_calls': 1560000, 'failed': 772563, 'exact_calls': 8668568, 'verified_candidates': 838079452, 'strict_pairs': 2167142, 'simulation_frames': 1080000, 'other_strict': 280, 'dai_only': 1737252, 'strict_stops': 300, 'reuse_frames': 480000}
++ .venv/bin/python tools/confirm_hw_p1.py results/bp_gcd_hw_phase1/surface-baseline-v1
+validation source: 244120999f4144c8f947760bd99c8e80480cb5aa results/bp_gcd_hw_phase1/20261214-exact01
+PASS smoke/surface_d3/p03_T08 -> smoke/surface_d3/p03_T08 n 2000
+PASS smoke/surface_d3/p08_T08 -> smoke/surface_d3/p08_T08 n 2000
+PASS smoke/surface_d3/p12_T08 -> smoke/surface_d3/p12_T08 n 2000
+PASS smoke/surface_d5/p03_T08 -> smoke/surface_d5/p03_T08 n 2000
+PASS smoke/surface_d5/p08_T08 -> smoke/surface_d5/p08_T08 n 2000
+PASS smoke/surface_d5/p12_T08 -> smoke/surface_d5/p12_T08 n 2000
+PASS summary 102
+PASS paired_comparison 384
+PASS search_histograms 4655
+PASS common_failures 96
+main source: 244120999f4144c8f947760bd99c8e80480cb5aa results/bp_gcd_hw_phase1/20261214-exact01
+PASS larger/surface_d7/p10_T08 -> larger/surface_d7/p10_T08 n 20000
+PASS larger/surface_d7/p07_T08 -> larger/surface_d7/p07_T08 n 20000
+PASS larger/surface_d7/p05_T08 -> larger/surface_d7/p05_T08 n 20000
+PASS larger/surface_d7/p03_T08 -> larger/surface_d7/p03_T08 n 20000
+PASS iteration_sweep/surface_d7/p10_T32 -> iteration_sweep/surface_d7/p10_T32 n 20000
+PASS iteration_sweep/surface_d7/p07_T32 -> iteration_sweep/surface_d7/p07_T32 n 20000
+PASS iteration_sweep/surface_d7/p05_T32 -> iteration_sweep/surface_d7/p05_T32 n 20000
+PASS iteration_sweep/surface_d7/p03_T32 -> iteration_sweep/surface_d7/p03_T32 n 20000
+PASS iteration_sweep/surface_d7/p10_T16 -> iteration_sweep/surface_d7/p10_T16 n 20000
+PASS iteration_sweep/surface_d7/p05_T16 -> iteration_sweep/surface_d7/p05_T16 n 20000
+PASS iteration_sweep/surface_d7/p10_T04 -> iteration_sweep/surface_d7/p10_T04 n 20000
+PASS iteration_sweep/surface_d7/p05_T04 -> iteration_sweep/surface_d7/p05_T04 n 20000
+PASS iteration_sweep/surface_d7/p10_T02 -> iteration_sweep/surface_d7/p10_T02 n 20000
+PASS iteration_sweep/surface_d7/p05_T02 -> iteration_sweep/surface_d7/p05_T02 n 20000
+PASS summary 246
+PASS paired_comparison 1314
+PASS search_histograms 45980
+PASS common_failures 224
+PASS posterior_tail 14
+confirmation source: 244120999f4144c8f947760bd99c8e80480cb5aa results/bp_gcd_hw_phase1/20261214-exact01/confirmation
+PASS 20261214-exact01/surface_d7/p10_T08 -> points/surface_d7/p10_T08 n 50000
+PASS 20261214-exact01/surface_d7/p07_T08 -> points/surface_d7/p07_T08 n 50000
+PASS 20261214-exact01/surface_d7/p05_T08 -> points/surface_d7/p05_T08 n 50000
+PASS 20261214-exact01/surface_d7/p03_T08 -> points/surface_d7/p03_T08 n 50000
+PASS summary 20
+PASS paired_comparison 40
+PASS search_histograms 4028
++ .venv/bin/python tools/summarize_hw_p1.py results/bp_gcd_hw_phase1/surface-baseline-v1
+validation summary 102
+validation search_histograms 4655
+validation paired_comparison 384
+validation common_failures 96
+validation posterior_tail 6
+validation PASS byte-identical CSV replay
+main summary 738
+main search_histograms 134796
+main paired_comparison 3942
+main common_failures 672
+main posterior_tail 42
+main PASS byte-identical CSV replay
+confirmation summary 60
+confirmation search_histograms 11784
+confirmation paired_comparison 120
+confirmation common_failures 48
+confirmation posterior_tail 12
+confirmation PASS byte-identical CSV replay
+budget_check summary 36
+budget_check search_histograms 9327
+budget_check paired_comparison 96
+budget_check common_failures 32
+budget_check posterior_tail 4
+budget_check PASS byte-identical CSV replay
++ echo 'PASS final software verification'
+PASS final software verification

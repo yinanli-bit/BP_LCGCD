@@ -1,0 +1,10 @@
+test_no_bp_failures_and_zero_errors (__main__.Statistics.test_no_bp_failures_and_zero_errors) ... n=41 rows=40 rank=40 Kb=42 bp_calls=24 failed=0 exact_calls=0 verified_candidates=0 strict_pairs=0 strict_mismatches=0 prefix_mismatches=0 resource=0
+ok
+test_oracle_and_paired_counts (__main__.Statistics.test_oracle_and_paired_counts) ... first_bp_failure=0
+n=41 rows=40 rank=40 Kb=42 bp_calls=2000 failed=1547 exact_calls=18564 verified_candidates=728068 strict_pairs=4641 strict_mismatches=0 prefix_mismatches=0 resource=0
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.404s
+
+OK

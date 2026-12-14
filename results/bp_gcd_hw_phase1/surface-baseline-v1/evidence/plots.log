@@ -1,0 +1,23 @@
+01_decoders
+02_distance
+03_search
+04_budget
+05_realized
+06_iterations
+07_positions
+08_oracle
+09_failures
+10_paired
+11_stops
+PASS all figures byte-identical replay
+PASS 01_decoders.png (4032, 1481) PDF embedded fonts, no raster images
+PASS 02_distance.png (4032, 1481) PDF embedded fonts, no raster images
+PASS 03_search.png (4032, 2473) PDF embedded fonts, no raster images
+PASS 04_budget.png (4032, 2473) PDF embedded fonts, no raster images
+PASS 05_realized.png (4032, 2473) PDF embedded fonts, no raster images
+PASS 06_iterations.png (4032, 2473) PDF embedded fonts, no raster images
+PASS 07_positions.png (4032, 2473) PDF embedded fonts, no raster images
+PASS 08_oracle.png (4032, 2473) PDF embedded fonts, no raster images
+PASS 09_failures.png (4032, 2473) PDF embedded fonts, no raster images
+PASS 10_paired.png (4032, 2473) PDF embedded fonts, no raster images
+PASS 11_stops.png (4032, 1481) PDF embedded fonts, no raster images

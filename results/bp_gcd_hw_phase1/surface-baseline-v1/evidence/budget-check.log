@@ -1,0 +1,20 @@
+start budget_check points/surface_d5/p05_T08
+start budget_check points/surface_d5/p10_T08
+start budget_check points/surface_d9/p05_T08
+start budget_check points/surface_d9/p10_T08
+simulation budget_check points/surface_d5/p05_T08 7.753
+simulation budget_check points/surface_d5/p10_T08 20.257
+simulation budget_check points/surface_d9/p05_T08 71.523
+simulation budget_check points/surface_d9/p10_T08 166.035
+budget_check summary 36
+budget_check search_histograms 9327
+budget_check paired_comparison 96
+budget_check common_failures 32
+budget_check posterior_tail 4
+budget_check summary 36
+budget_check search_histograms 9327
+budget_check paired_comparison 96
+budget_check common_failures 32
+budget_check posterior_tail 4
+budget_check PASS byte-identical CSV replay
+status=0

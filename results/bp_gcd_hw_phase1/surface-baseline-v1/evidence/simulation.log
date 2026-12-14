@@ -1,0 +1,103 @@
+reuse validation smoke/surface_d3/p03_T08 
+reuse validation smoke/surface_d5/p03_T08 
+reuse validation smoke/surface_d3/p08_T08 
+reuse validation smoke/surface_d5/p08_T08 
+reuse validation smoke/surface_d3/p12_T08 
+reuse validation smoke/surface_d5/p12_T08 
+smoke/surface_d3/p03_T08: PASS frames=2000 BP_failed=72 exact_calls=1152
+smoke/surface_d3/p08_T08: PASS frames=2000 BP_failed=598 exact_calls=9568
+smoke/surface_d3/p12_T08: PASS frames=2000 BP_failed=962 exact_calls=15392
+smoke/surface_d5/p03_T08: PASS frames=2000 BP_failed=175 exact_calls=2800
+smoke/surface_d5/p08_T08: PASS frames=2000 BP_failed=917 exact_calls=14672
+smoke/surface_d5/p12_T08: PASS frames=2000 BP_failed=1547 exact_calls=24752
+start main larger/surface_d9/p05_T08
+start main iteration_sweep/surface_d9/p10_T16
+start main larger/surface_d9/p03_T08
+start main iteration_sweep/surface_d9/p03_T32
+start main larger/surface_d9/p07_T08
+start main iteration_sweep/surface_d9/p10_T32
+start main larger/surface_d9/p10_T08
+start main iteration_sweep/surface_d9/p05_T32
+start main iteration_sweep/surface_d9/p07_T32
+start main iteration_sweep/surface_d9/p05_T16
+simulation main iteration_sweep/surface_d9/p03_T32 38.9
+start main iteration_sweep/surface_d9/p10_T04
+simulation main iteration_sweep/surface_d9/p05_T16 78.661
+start main iteration_sweep/surface_d9/p05_T04
+simulation main iteration_sweep/surface_d9/p05_T32 84.564
+start main iteration_sweep/surface_d9/p10_T02
+simulation main larger/surface_d9/p03_T08 108.63
+start main iteration_sweep/surface_d9/p05_T02
+simulation main iteration_sweep/surface_d9/p07_T32 137.362
+start main larger/surface_d5/p10_T08
+simulation main iteration_sweep/surface_d9/p05_T04 91.901
+start main larger/surface_d5/p07_T08
+simulation main iteration_sweep/surface_d9/p10_T16 183.938
+start main larger/surface_d5/p05_T08
+simulation main iteration_sweep/surface_d9/p10_T32 194.962
+start main larger/surface_d5/p03_T08
+simulation main larger/surface_d5/p03_T08 9.681
+start main iteration_sweep/surface_d5/p10_T32
+simulation main larger/surface_d5/p05_T08 22.781
+start main iteration_sweep/surface_d5/p07_T32
+simulation main larger/surface_d5/p07_T08 39.767
+start main iteration_sweep/surface_d5/p05_T32
+simulation main larger/surface_d5/p10_T08 73.286
+start main iteration_sweep/surface_d5/p03_T32
+simulation main iteration_sweep/surface_d5/p03_T32 5.605
+start main iteration_sweep/surface_d5/p10_T16
+simulation main iteration_sweep/surface_d9/p10_T04 183.752
+start main iteration_sweep/surface_d5/p05_T16
+simulation main iteration_sweep/surface_d5/p05_T32 12.848
+start main iteration_sweep/surface_d5/p10_T04
+simulation main iteration_sweep/surface_d5/p07_T32 25.942
+start main iteration_sweep/surface_d5/p05_T04
+simulation main iteration_sweep/surface_d5/p05_T16 16.329
+start main iteration_sweep/surface_d5/p10_T02
+simulation main iteration_sweep/surface_d5/p05_T04 15.048
+start main iteration_sweep/surface_d5/p05_T02
+simulation main iteration_sweep/surface_d5/p10_T32 45.042
+reuse main larger/surface_d7/p10_T08 
+reuse main larger/surface_d7/p07_T08 
+reuse main larger/surface_d7/p05_T08 
+reuse main larger/surface_d7/p03_T08 
+reuse main iteration_sweep/surface_d7/p10_T32 
+reuse main iteration_sweep/surface_d7/p07_T32 
+reuse main iteration_sweep/surface_d7/p05_T32 
+reuse main iteration_sweep/surface_d7/p03_T32 
+reuse main iteration_sweep/surface_d7/p10_T16 
+reuse main iteration_sweep/surface_d7/p05_T16 
+reuse main iteration_sweep/surface_d7/p10_T04 
+reuse main iteration_sweep/surface_d7/p05_T04 
+reuse main iteration_sweep/surface_d7/p10_T02 
+reuse main iteration_sweep/surface_d7/p05_T02 
+simulation main iteration_sweep/surface_d9/p05_T02 147.024
+simulation main iteration_sweep/surface_d5/p10_T16 43.996
+simulation main larger/surface_d9/p05_T08 262.079
+simulation main iteration_sweep/surface_d5/p10_T04 44.54
+simulation main iteration_sweep/surface_d5/p05_T02 24.788
+simulation main iteration_sweep/surface_d9/p10_T02 195.651
+simulation main iteration_sweep/surface_d5/p10_T02 44.32
+simulation main larger/surface_d9/p07_T08 376.409
+simulation main larger/surface_d9/p10_T08 486.678
+start confirmation points/surface_d9/p05_T08
+start confirmation points/surface_d9/p03_T08
+start confirmation points/surface_d5/p03_T08
+start confirmation points/surface_d9/p07_T08
+start confirmation points/surface_d5/p05_T08
+start confirmation points/surface_d9/p10_T08
+start confirmation points/surface_d5/p07_T08
+start confirmation points/surface_d5/p10_T08
+reuse confirmation points/surface_d7/p07_T08 
+reuse confirmation points/surface_d7/p10_T08 
+reuse confirmation points/surface_d7/p05_T08 
+reuse confirmation points/surface_d7/p03_T08 
+simulation confirmation points/surface_d5/p03_T08 4.447
+simulation confirmation points/surface_d5/p05_T08 9.078
+simulation confirmation points/surface_d5/p07_T08 15.317
+simulation confirmation points/surface_d5/p10_T08 26.29
+simulation confirmation points/surface_d9/p03_T08 28.43
+simulation confirmation points/surface_d9/p05_T08 57.574
+simulation confirmation points/surface_d9/p07_T08 87.214
+simulation confirmation points/surface_d9/p10_T08 113.694
+status=0

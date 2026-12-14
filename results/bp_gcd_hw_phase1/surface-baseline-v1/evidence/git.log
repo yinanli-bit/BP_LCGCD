@@ -1,0 +1,23 @@
+PASS 244120999f4144c8f947760bd99c8e80480cb5aa results/bp_gcd_hw_phase1/20261214-exact01 unchanged 164 tracked files before migration
+PASS decoder, CMake, generic generator and assets unchanged, index clean
+PASS git status --short --untracked-files=all and git ls-files --others --exclude-standard match all 333 files
+PASS git add -n can add 335 new files without force or staging
+git check-ignore -v --non-matching
+::	results/bp_gcd_hw_phase1/surface-baseline-v1/summary.csv
+::	results/bp_gcd_hw_phase1/surface-baseline-v1/evidence/ctest.log
+::	results/bp_gcd_hw_phase1/surface-baseline-v1/larger/surface_d9/p10_T08/observations.npz
+::	results/bp_gcd_hw_phase1/surface-baseline-v1/figures/11_stops.pdf
+.gitignore:13:/results/*	results/test-run/ignore-me.csv
+.gitignore:18:/build/	build/matrices/h1
+.gitignore:6:/assets/quantum/*	assets/quantum/surface_d9/hx.txt
+PASS manifest executable, matrix and source hashes, reconstructed original CSV hashes 64
+PASS 148 CSV files, no other codes in formal tables
+PASS local Markdown links 95
+PASS no out-of-scope codes in study, manifests, logs or experiment tools
+PASS max file size 7476276 bytes
+Post-migration checks
+244120999f4144c8f947760bd99c8e80480cb5aa
+PASS 164 deletions under results, exact match to original tracked directory. No index change.
+PASS git add -n still covers all 333 results files
+PASS verify repeated without previous working directory, identical log
+PASS reuse repeated without previous working directory, identical log

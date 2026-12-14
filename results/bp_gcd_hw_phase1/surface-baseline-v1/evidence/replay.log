@@ -1,0 +1,24 @@
+validation summary 102
+validation search_histograms 4655
+validation paired_comparison 384
+validation common_failures 96
+validation posterior_tail 6
+validation PASS byte-identical CSV replay
+main summary 738
+main search_histograms 134796
+main paired_comparison 3942
+main common_failures 672
+main posterior_tail 42
+main PASS byte-identical CSV replay
+confirmation summary 60
+confirmation search_histograms 11784
+confirmation paired_comparison 120
+confirmation common_failures 48
+confirmation posterior_tail 12
+confirmation PASS byte-identical CSV replay
+budget_check summary 36
+budget_check search_histograms 9327
+budget_check paired_comparison 96
+budget_check common_failures 32
+budget_check posterior_tail 4
+budget_check PASS byte-identical CSV replay

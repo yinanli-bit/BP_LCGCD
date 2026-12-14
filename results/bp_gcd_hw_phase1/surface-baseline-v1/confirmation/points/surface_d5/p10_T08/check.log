@@ -1,0 +1,2 @@
+first_bp_failure=0
+n=41 rows=40 rank=40 Kb=42 bp_calls=50000 failed=31639 exact_calls=126556 verified_candidates=12878782 strict_pairs=31639 strict_mismatches=0 prefix_mismatches=0 resource=0

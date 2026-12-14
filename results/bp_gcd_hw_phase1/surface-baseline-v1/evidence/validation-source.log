@@ -1,0 +1,14 @@
+validation source: 244120999f4144c8f947760bd99c8e80480cb5aa results/bp_gcd_hw_phase1/20261214-exact01
+PASS smoke/surface_d3/p03_T08 -> smoke/surface_d3/p03_T08 n 2000
+PASS smoke/surface_d3/p08_T08 -> smoke/surface_d3/p08_T08 n 2000
+PASS smoke/surface_d3/p12_T08 -> smoke/surface_d3/p12_T08 n 2000
+PASS smoke/surface_d5/p03_T08 -> smoke/surface_d5/p03_T08 n 2000
+PASS smoke/surface_d5/p08_T08 -> smoke/surface_d5/p08_T08 n 2000
+PASS smoke/surface_d5/p12_T08 -> smoke/surface_d5/p12_T08 n 2000
+PASS summary 102
+PASS paired_comparison 384
+PASS search_histograms 4655
+PASS common_failures 96
+PASS validation points=6 summaries=102 paired_tables=384
+{'bp_calls': 12000, 'failed': 4271, 'exact_calls': 68336, 'verified_candidates': 2909364, 'strict_pairs': 17084, 'strict_mismatches': 0, 'prefix_mismatches': 0, 'resource': 0, 'reuse_frames': 12000, 'other_strict': 0, 'dai_only': 9900, 'strict_stops': 0}
+status=0

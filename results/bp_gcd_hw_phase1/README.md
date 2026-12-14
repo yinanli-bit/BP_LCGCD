@@ -1,7 +1,7 @@
 # HW-P1 单固定基 BP-Exact-GCD
 
-本目录收录独立浮点参考模型的正式实验，每轮使用新的 run-id。首轮 [20261214-exact01 验收报告](20261214-exact01/acceptance_report.md) 包含开发与测试证据、实验口径和推荐参数。
+当前正式基线为 [Surface Code d5、d7、d9](surface-baseline-v1/acceptance_report.md)，研究范围和后续计划见 [设计与分析](../../docs/hw_p1_surface/README.md) 和 [路线图](../../docs/BP_GCD_HW_Development_Roadmap_2026-12-14_v3.md)。
 
-- 使用 [复现步骤](20261214-exact01/reproduce.md) 构建并运行。请使用独立 run-id，脚本按新建方式写入结果。
-- 主实验的原始联合计数保存在每点的 `outcomes.csv`，`result.csv` 保存各组分母、总数和统计量。完整跨组配对、条件直方图及后验诊断见本轮目录。第二个种子的复核独立保存在 `confirmation/`。
-- 临时逐帧 CSV、生成矩阵和程序留在忽略的 `build/`。只有统计、图表和短日志进入结果目录。历史实验目录的跟踪规则保持不变。
+- 从 [主实验](surface-baseline-v1/summary.csv)、[独立复核](surface-baseline-v1/confirmation/summary.csv)、[预算复核](surface-baseline-v1/budget_check/summary.csv) 和 [图表](surface-baseline-v1/figures/) 阅读性能结果。小规模 [验证](surface-baseline-v1/validation/) 单列。
+- [复现指南](surface-baseline-v1/reproduce.md) 包含按原始观测重建 CSV、核对摘要、绘图和从头仿真的命令。每次运行使用新 ID。
+- 首轮归档来源为 Git 提交 `244120999f4144c8f947760bd99c8e80480cb5aa` 中的 `results/bp_gcd_hw_phase1/20261214-exact01/`。已复用的点见 [逐项审计](surface-baseline-v1/evidence/reuse.log)。历史提交保持不变。

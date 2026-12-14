@@ -1,12 +1,16 @@
 """Aggregate paired HW-P1 observations. No pooling across p, codes or Tmax."""
+import argparse
 import csv
 import itertools
 import json
 import math
 from pathlib import Path
-import sys
+import tempfile
 
 import numpy as np
+
+from posterior_hw_p1 import tails
+from run_hw_p1 import SEEDS, digest, points, subset
 
 EXACT = ("PW-OFF", "SWT-OFF", "SWT-TRIVIAL", "SWT-DAI")
 NA = "NA"
@@ -46,14 +50,58 @@ def read(path):
     return np.loadtxt(path, delimiter=",", skiprows=1, dtype=types, ndmin=1)
 
 
-def summarize(info, run, raw, hist, all_obs):
-    records = read(raw/info["path"]/"frames.csv")
+def archive(path, records):
+    # Keep the observed columns, not heap states or candidate vectors. Exact
+    # integer microseconds compress well on Linux. Keep doubles elsewhere.
+    columns = {k:records[k] for k in records.dtype.names}
+    us = np.rint(columns["cpu_s"]*1e6).astype(np.int64)
+    if np.array_equal(us/1e6, columns["cpu_s"]):
+        del columns["cpu_s"]
+        columns["cpu_us"] = us
+    for name, arr in columns.items():
+        if arr.dtype.kind == "i" and arr.min() >= 0:
+            columns[name] = arr.astype(np.min_scalar_type(int(arr.max())))
+    with path.open("xb") as stream:
+        np.savez_compressed(stream, **columns)
+
+
+def restore(path):
+    with np.load(path,allow_pickle=False) as data:
+        columns = {k:data[k] for k in data.files}
+    if "cpu_us" in columns:
+        columns["cpu_s"] = columns.pop("cpu_us") / 1e6
+    dtype = [(k,"i4" if a.dtype.kind in "ui" else a.dtype) for k,a in columns.items()]
+    records = np.empty(len(columns["frame"]),dtype=dtype)
+    for k, arr in columns.items():
+        records[k] = arr
+    return records
+
+
+def export_raw(records, path, expected):
+    """Recreate the simulator's stdout, including original order and printf precision."""
+    names = list(records.dtype.names)
+    names.remove("cpu_s")
+    names.insert(names.index("bp_iterations"),"cpu_s")
+    constraints = {"cpu_s":b"%.9g","logloss":b"%.12g","hard_error":b"%.12g",
+                   "method":b"%s","reason":b"%s"}
+    fmt = b",".join(constraints.get(k,b"%d") for k in names)+b"\n"
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with path.open("xb") as stream:
+        stream.write((",".join(names)+"\n").encode("ascii"))
+        data = records[names]
+        for pos in range(0,len(data),8192):
+            stream.writelines(fmt % row for row in data[pos:pos+8192].tolist())
+    assert digest(path)==expected, path
+
+
+def summarize(info, run, records, hist, all_obs):
     n, t = info["frames"], info["Tmax"]
     bp = records[records["method"] == b"QNMS"]
     fail = bp["matched"] == 0
     direct = (~fail) & (bp["wrong"] == 1)
     nf, nd = int(fail.sum()), int(direct.sum())
     assert np.array_equal(bp["frame"], np.arange(n))
+    assert ((bp["bp_iterations"] >= 1) & (bp["bp_iterations"] <= t)).all()
     assert (bp["bp_iterations"][fail] == t).all() and (bp["wrong"][fail] == 1).all()
     key = (info["code"], info["p"])
     meta = {k: info[k] for k in ("phase", "code", "p", "Tmax")}
@@ -62,6 +110,7 @@ def summarize(info, run, raw, hist, all_obs):
         methods += [("LC-GCD", 128), ("LCOSD", 128)]
     assert len(records) == n + nf*(len(methods)-1)
     obs = all_obs.setdefault(key, {})
+    assert t not in obs
     obs[t] = dict(fail=fail, loss=bp["logloss"].copy(), hard=bp["hard_error"].copy(), arms={})
     rows, events, arms = [], [], {}
     for name, limit in methods:
@@ -82,6 +131,13 @@ def summarize(info, run, raw, hist, all_obs):
             assert np.all((a["best"] >= 1) & (a["best"] <= ev) & (ev <= limit) & (ev == a["pop"]))
             assert np.all((a["first"] <= ev) & ((a["first"] > 0) | (a["wrong"] == 1)))
             assert np.all((ev == limit) == (a["reason"] == b"budget"))
+            assert np.all((a["first"]>=0) & (a["updates"]<a["best"]) & (a["push"]>=ev))
+            if name in ("PW-OFF","SWT-OFF"):
+                assert (ev==limit).all()
+            if name=="SWT-TRIVIAL":
+                assert np.array_equal(a["best"],arms["SWT-OFF"]["best"])
+            if name=="SWT-DAI":
+                assert np.all(ev <= arms["SWT-TRIVIAL"]["eval"])
             first[fail] = a["first"]
             arms[name] = a
             if name == "SWT-DAI" and nf:
@@ -116,6 +172,10 @@ def summarize(info, run, raw, hist, all_obs):
         costs = {k:int(a[k].sum()) if exact else NA for k in ("push","pop","peek","expanded","strict_tests",
                                                               "dai_tests","dai_qubits","fallback")}
         cpu = bp["cpu_s"].sum()
+        # Oracle changes only the choice inside the actually evaluated list.
+        # BP-converged logical failures cannot be rescued by this oracle.
+        oracle = nd + nf - hit
+        olo, ohi, okind = ci(oracle,n) if exact else (NA,NA,NA)
         rows.append(dict(common, frames=n, errors=total, LER=total/n, lo95=lo, hi95=hi, interval=kind,
             bp_failed=nf, bp_fail_rate=nf/n, direct_wrong=nd, bp_iters=int(bp["bp_iterations"].sum()),
             mean_iters=avg(bp["bp_iterations"]), trigger_rate=len(a)/n, post_frames=len(a),
@@ -125,6 +185,8 @@ def summarize(info, run, raw, hist, all_obs):
             best_mean=avg(a["best"]) if exact else NA, updates_mean=avg(a["updates"]) if exact else NA,
             hit_frames=hit if exact else NA, hit_rate=hit/nf if exact and nf else NA, misses=nf-hit if exact else NA,
             first_hit_mean=avg(first[first>0]) if exact else NA, list_hit_but_output_wrong=total-nd-nf+hit if exact else NA,
+            oracle_errors=oracle if exact else NA, oracle_LER=oracle/n if exact else NA,
+            oracle_lo95=olo, oracle_hi95=ohi, oracle_interval=okind,
             lost_hits_vs_off=lost if exact else NA, **stops, **costs, heap_peak=int(a["peak"].max()) if exact and nf else NA,
             changed_vs_swt_off=int(a["changed"].sum()) if name.startswith("SWT-") else NA,
             worse_vs_swt_off=int(a["worse"].sum()) if name.startswith("SWT-") else NA,
@@ -168,19 +230,61 @@ def paired(all_obs):
     return pairs, quality
 
 
-def main(run, raw):
-    points = [json.loads(s) for s in (run/"manifest.jsonl").read_text().splitlines()]
-    points = [p for p in points if p["type"]=="point"]
-    assert len(points)==34 and all(p["returncode"]==0 for p in points)
+def aggregate(source, raw, group, output, export=None):
+    records = list(map(json.loads,(source/"manifest.jsonl").read_text().splitlines()))
+    plans = [p for p in records if p["type"]=="point"]
+    assert len(plans)==len(list(points(group))) and all(p["returncode"]==0 for p in plans)
     hist, summary, observations = [], [], {}
-    for info in sorted(points, key=lambda p:(p["code"],p["p"],p["Tmax"])):
-        summary.extend(summarize(info, run, raw, hist, observations))
+    for info in sorted(plans, key=lambda p:(p["code"],p["p"],p["Tmax"])):
+        folder = output/info["path"]
+        folder.mkdir(parents=True,exist_ok=True)
+        packed = source/info["path"]/"observations.npz"
+        if raw is not None:
+            path = raw/info["path"]/"frames.csv"
+            assert digest(path) == info["trace_sha256"]
+            data = read(path)
+            archive(packed,data)
+        else:
+            data = restore(packed)
+            if export:
+                export_raw(data,export/info["path"]/"frames.csv",info["trace_sha256"])
+        summary.extend(summarize(info,output,data,hist,observations))
     pairs, quality = paired(observations)
     for name,rows in [("summary",summary), ("search_histograms",hist), ("paired_comparison",pairs),
-                      ("common_failures",quality)]:
-        write(run/(name+".csv"),rows)
-        print(name,len(rows))
+                      ("common_failures",quality), ("posterior_tail",tails(observations))]:
+        write(output/(name+".csv"),rows)
+        print(group,name,len(rows),flush=True)
 
 
-if __name__ == "__main__":
-    main(*map(Path,sys.argv[1:]))
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run",type=Path)
+    files = parser.add_mutually_exclusive_group()
+    files.add_argument("--raw",type=Path,help="build/<tree>/<run-id> for first aggregation")
+    files.add_argument("--export-raw",type=Path,help="also restore and hash-check original frame CSVs in a new directory")
+    parser.add_argument("--group",choices=SEEDS,action="append")
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error("do not disable assertion checks")
+    if args.export_raw:
+        args.export_raw.mkdir(parents=True,exist_ok=False)
+    for group in args.group or SEEDS:
+        source = subset(args.run,group)
+        if args.raw:
+            aggregate(source,subset(args.raw,group),group,source)
+        else:
+            # Recompute every CSV without a build, simulator or original Git tree.
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp)
+                export = subset(args.export_raw,group) if args.export_raw else None
+                aggregate(source,None,group,out,export)
+                if export:
+                    print(group,"PASS original frame CSV hashes")
+                for csv_path in out.rglob("*.csv"):
+                    original = source/csv_path.relative_to(out)
+                    assert original.read_bytes()==csv_path.read_bytes(),original
+                print(group,"PASS byte-identical CSV replay")
+
+
+if __name__=="__main__":
+    main()

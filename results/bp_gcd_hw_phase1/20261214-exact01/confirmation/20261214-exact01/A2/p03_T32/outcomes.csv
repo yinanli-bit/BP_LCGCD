@@ -1,4 +1,0 @@
-L,PW_wrong,PW_hit,SWT_wrong,SWT_hit,strict_wrong,strict_hit,DAI_wrong,DAI_hit,strict_stop,dai_strict,dai_only,dai_changed,dai_worse,count
-16,1,0,1,0,1,0,1,0,0,0,0,0,0,27
-64,1,0,1,0,1,0,1,0,0,0,0,0,0,27
-128,1,0,1,0,1,0,1,0,0,0,0,0,0,27

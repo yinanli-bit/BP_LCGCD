@@ -1,0 +1,12 @@
+validation summary 102
+validation search_histograms 4655
+validation paired_comparison 384
+validation common_failures 96
+validation posterior_tail 6
+validation summary 102
+validation search_histograms 4655
+validation paired_comparison 384
+validation common_failures 96
+validation posterior_tail 6
+validation PASS byte-identical CSV replay
+status=0

@@ -1,0 +1,6 @@
+smoke/surface_d3/p03_T08: PASS frames=2000 BP_failed=72 exact_calls=1152
+smoke/surface_d3/p08_T08: PASS frames=2000 BP_failed=598 exact_calls=9568
+smoke/surface_d3/p12_T08: PASS frames=2000 BP_failed=962 exact_calls=15392
+smoke/surface_d5/p03_T08: PASS frames=2000 BP_failed=175 exact_calls=2800
+smoke/surface_d5/p08_T08: PASS frames=2000 BP_failed=917 exact_calls=14672
+smoke/surface_d5/p12_T08: PASS frames=2000 BP_failed=1547 exact_calls=24752

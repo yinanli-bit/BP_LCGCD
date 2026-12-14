@@ -1,194 +1,359 @@
-"""Produce the HW-P1 report panels from the distributed CSVs."""
+"""Surface-only report figures from the published tables. Run with a fresh output folder."""
+import argparse
+from collections import defaultdict
 import csv
 from pathlib import Path
-import sys
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np
-from matplotlib.ticker import PercentFormatter, ScalarFormatter
+from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+from matplotlib.ticker import LogLocator, NullFormatter, PercentFormatter, ScalarFormatter
+import numpy as np
 
-run = Path(sys.argv[1])
-out = run/"figures"
-out.mkdir(exist_ok=True)
-codes = ["surface_d7", "A2"]
-prob = [.03,.05,.07,.10]
-budgets = [16,64,128,256]
-times = [2,4,8,16,32]
-arms = ["PW-OFF","SWT-OFF","SWT-TRIVIAL","SWT-DAI"]
-colors = ["#4265b1","#008779","#ac79be","#e16b31","#6c7280","#8f5037","#23364b"]
-markers = ["o","s","D","^","x","v","P"]
-plt.rcParams.update({"font.size":9, "axes.spines.top":False, "axes.spines.right":False,
-                     "axes.edgecolor":"#c3cdd7", "axes.labelcolor":"#293d57",
-                     "axes.titleweight":"bold", "text.color":"#18334c", "axes.grid":True,
-                     "grid.alpha":.25, "axes.axisbelow":True, "legend.frameon":False,
-                     "xtick.color":"#3c5268","ytick.color":"#3c5268"})
+CODES = ("surface_d5","surface_d7","surface_d9")
+P = np.array([.03,.05,.07,.10])
+LIMITS = (16,64,128,256)
+CAPS = (2,4,8,16,32)
+ARMS = ("PW-OFF","SWT-OFF","SWT-TRIVIAL","SWT-DAI")
+NAMES = ("PW-OFF","SWT-OFF","SWT-TRIVIAL","SWT-DAI","QNMS","LC-GCD","LCOSD")
+COLORS = ("#79569f","#007e73","#3476b8","#d35420","#657282","#a8790f","#192f50")
+MARKS = ("s","o","D","^","x","v","P")
+LINES = ("-","-","--",(0,(2,1.5)),"--","-.",":")
+DARK = "#162f4b"
+
+plt.rcParams.update({
+    "font.family":"DejaVu Sans","font.size":9.4,"text.color":DARK,"axes.labelcolor":DARK,
+    "axes.edgecolor":"#aab9c8","axes.linewidth":.7,"axes.spines.top":False,"axes.spines.right":False,
+    "axes.grid":True,"axes.axisbelow":True,"grid.color":"#d9e1e8","grid.linewidth":.65,
+    "legend.frameon":False,"xtick.color":"#465a70","ytick.color":"#465a70","xtick.major.size":3,
+    "ytick.major.size":3,"pdf.fonttype":42,"axes.titleweight":"bold","axes.titlesize":11,
+    "axes.titlepad":8,"savefig.facecolor":"white"})
 
 
-def rows(filename):
-    with (run/filename).open() as f:
-        yield from csv.DictReader(f)
+def rows(path):
+    with path.open() as stream:
+        yield from csv.DictReader(stream)
 
 
 def key(r):
     return r["code"],float(r["p"]),int(r["Tmax"]),r["method"],int(r["L"])
 
 
-data = {key(r): r for r in rows("summary.csv")}
-common = {key(r): r for r in rows("common_failures.csv")}
-
-
-def field(series, k):
-    return np.array([float(r[k]) for r in series])
+def values(records, name):
+    return np.array([float(r[name]) if r[name]!="NA" else np.nan for r in records])
 
 
 def style(i):
-    return dict(color=colors[i],marker=markers[i],ls=["-","-","--",":","--","-.",":"][i],
-                lw=1.7,ms=5,markerfacecolor="white" if i%2==0 else colors[i])
+    return dict(color=COLORS[i],marker=MARKS[i],linestyle=LINES[i],lw=1.75,
+                ms=[5,6.6,5,5.2,5,5,5][i],mew=1.15,
+                markerfacecolor="white" if i in (0,2,5) else COLORS[i])
 
 
-def canvas(title, sub, labels, nr=2, nc=2):
-    fig, axes = plt.subplots(nr,nc,figsize=(11,3.15*nr+1.4),squeeze=False)
-    fig.subplots_adjust(top=1-1.35/(3.15*nr+1.4),bottom=.09,left=.085,right=.973,hspace=.43,wspace=.24)
-    fig.text(.04,.965,title,fontsize=16,weight="bold",va="top")
-    fig.text(.04,.915,sub,fontsize=10,va="top")
-    if labels:
-        fig.legend([Line2D([],[],**style(i)) for i in range(len(labels))],labels,loc="upper left",
-                   bbox_to_anchor=(.03,.888),ncol=len(labels))
-    return fig,axes
+def line_keys(labels,indices):
+    return [Line2D([],[],label=label,**style(i)) for label,i in zip(labels,indices)]
 
 
-def save(fig, name):
-    with (out/(name+".png")).open("xb") as f:
-        fig.savefig(f,format="png",dpi=160)
+def panel(title,subtitle,legend,rows=2):
+    height=1.53+rows*3.10
+    fig,ax=plt.subplots(rows,3,figsize=(12.6,height),squeeze=False)
+    fig.subplots_adjust(top=1-1.62/height,bottom=.65/height,left=.075,right=.976,hspace=.53,wspace=.31)
+    fig.text(.037,1-.13/height,title,va="top",size=17,weight="bold")
+    fig.text(.038,1-.52/height,subtitle,va="top",size=10,color="#425f77")
+    fig.legend(handles=legend,ncol=len(legend),loc="upper left",bbox_to_anchor=(.03,1-.77/height),
+               handlelength=2.5,columnspacing=1.7)
+    return fig,ax
+
+
+def physical(ax):
+    ax.set_xscale("log")
+    ax.set_xticks(P,labels=["0.03","0.05","0.07","0.10"])
+    ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.set_xlabel("Physical error probability  p")
+    ax.set_xlim(.027,.112)
+
+
+def ticks(ax,x,label):
+    ax.set_xscale("log",base=2)
+    ax.set_xticks(x)
+    ax.xaxis.set_major_formatter(ScalarFormatter())
+    ax.set_xlabel(label)
+
+
+def percentage(ax):
+    ax.yaxis.set_major_formatter(PercentFormatter(1,decimals=0))
+    ax.set_ylim(-.022,1.035)
+
+
+def ler_line(ax,x,records,i,metric="LER"):
+    # Preserve a true zero in the CSV. Break the line and name the observation
+    # in axes coordinates, never replacing it with a positive plotting value.
+    y=values(records,metric)
+    assert (y>=0).all()
+    ax.set_yscale("log")
+    ax.plot(x,np.where(y>0,y,np.nan),**style(i))
+    for j in np.flatnonzero(y==0):
+        name=records[j]["method"]
+        label=("OFF oracle" if name=="SWT-OFF" else "DAI oracle") if metric=="oracle_LER" else name
+        label=records[j]["code"][-2:]+" "+label
+        item=f"{label} at {x[j]:g}   0/{int(records[j]['frames']):,}"
+        notes=getattr(ax,"zero_notes",[])
+        if item not in notes:
+            notes.append(item)
+        ax.zero_notes=notes
+
+
+def save(fig,name):
+    for ax in fig.axes:
+        if ax.get_xlabel().startswith("Physical"):
+            assert ax.get_xscale()=="log"
+        if "LER" in ax.get_ylabel():
+            assert ax.get_yscale()=="log"
+        if getattr(ax,"zero_notes",None):
+            below = name=="01_decoders"
+            ax.text(.025,.04 if below else .965,"\n".join(ax.zero_notes),transform=ax.transAxes,
+                    va="bottom" if below else "top",size=8,
+                    bbox=dict(facecolor="white",edgecolor="#d9e1e8",boxstyle="round,pad=.32"))
+    for fmt in ("png","pdf"):
+        with (out/f"{name}.{fmt}").open("xb") as stream:
+            fig.savefig(stream,format=fmt,dpi=320 if fmt=="png" else 300,
+                        metadata={"CreationDate":None} if fmt=="pdf" else None)
     plt.close(fig)
+    print(name,flush=True)
 
 
-def point_axis(ax):
-    ax.set_xticks(prob,labels=["3%","5%","7%","10%"])
-    ax.set_xlabel("Physical error probability")
+def by_p(c,a,l=128,t=8):
+    return [main[c,p,t,a,0 if a=="QNMS" else l] for p in P]
 
 
-def compare():
-    methods=arms+["QNMS","LC-GCD","LCOSD"]
-    fig,axes=canvas("Logical error and search volume",
-        "Tmax 8   /   L 128   /   20,000 paired frames per point   /   95% Wilson intervals   /   legacy controls use PW, delta 8",methods)
-    for col,c in enumerate(codes):
-        ax,bx=axes[:,col]
-        for i,a in enumerate(methods):
-            d=[data[c,p,8,a,0 if a=="QNMS" else 128] for p in prob]
-            y=field(d,"LER")
-            ax.errorbar(np.array(prob)+(i-3)*.00062,y,yerr=[y-field(d,"lo95"),field(d,"hi95")-y],
-                        capsize=2,elinewidth=.9,**style(i))
-            if i<4:
-                bx.plot(prob,field(d,"all_mean"),**style(i))
-        ax.set_yscale("log")
-        ax.set_title(c+"   /   Logical error rate")
-        bx.set_title(c+"   /   Full candidates per frame")
-        bx.set_ylim(bottom=0)
-        for a in (ax,bx):
-            point_axis(a)
-    save(fig,"performance")
+def performance():
+    fig,axes=panel("Logical error rate by decoder and distance",
+        "Unrotated planar codes   /   T = 8,  L = 128   /   20,000 frames per point   /   legacy lists use Pauli weight and 8 local constraints",
+        line_keys(NAMES,range(7)),1)
+    for ax,c in zip(axes[0],CODES):
+        for i,a in enumerate(NAMES):
+            ler_line(ax,P,by_p(c,a),i)
+        physical(ax)
+        ax.set_title(c[-2:])
+        ax.set_ylabel("LER")
+        ax.set_ylim(1e-5,1.6)
+    save(fig,"01_decoders")
+
+    fig,axes=panel("Distance scaling at a common candidate cap",
+        "T = 8,  L = 128   /   20,000 frames per point   /   QNMS includes all unmatched syndromes",
+        line_keys(["d5","d7","d9"],[1,3,6]),1)
+    for ax,a in zip(axes[0],["QNMS","SWT-OFF","LCOSD"]):
+        for c,i in zip(CODES,[1,3,6]):
+            ler_line(ax,P,by_p(c,a),i)
+        physical(ax)
+        ax.set_title(a)
+        ax.set_ylabel("LER")
+    save(fig,"02_distance")
 
 
-def tradeoff():
-    fig,axes=canvas("Candidate budgets and realized work",
-        "Tmax 8   /   p = 10%   /   20,000 paired frames per code   /   each line connects L = 16, 64, 128, 256",arms)
-    for j,c in enumerate(codes):
-        for i,a in enumerate(arms):
-            d=[data[c,.1,8,a,l] for l in budgets]
-            for ax,x in zip(axes[:,j],[budgets,field(d,"all_mean")]):
-                ax.plot(x,field(d,"LER"),**style(i))
-                ax.set_ylabel("Logical error rate")
-                ax.yaxis.set_major_formatter(PercentFormatter(1,decimals=1))
-                ax.set_title(c)
-        axes[0,j].set_xticks(budgets)
-        axes[0,j].set_xlabel("Candidate budget L")
-        axes[1,j].set_xlabel("Mean full candidates per frame, including direct BP")
-    save(fig,"budget")
-
-
-def stops():
-    fig,axes=canvas("Early exits and the conditional search tail",
-        "Tmax 8   /   L 128   /   denominator = BP failures among 20,000 frames per point",
-        ["OFF mean / p99","TRIVIAL mean","DAI mean","DAI p95","DAI p99"])
-    for j,c in enumerate(codes):
+def search():
+    fig,axes=panel("Mean work and the search tail",
+        "T = 8,  L = 128   /   20,000 frames per point   /   direct BP returns count as zero in the top row",
+        line_keys(ARMS+("DAI median","DAI P95","DAI P99"),range(7)))
+    for j,c in enumerate(CODES):
         ax,bx=axes[:,j]
-        for i,(a,metric) in enumerate([(1,"conditional_mean"),(2,"conditional_mean"),(3,"conditional_mean"),
-                                       (3,"p95"),(3,"p99")]):
-            d=[data[c,p,8,arms[a],128] for p in prob]
-            ax.plot(prob,field(d,metric),**style(i))
-        ax.set_title(c+"   /   Candidates per BP failure")
-        ax.set_ylim(-3,136)
-        point_axis(ax)
-        for mode,offset in [(2,-.19),(3,.19)]:
-            d=[data[c,p,8,arms[mode],128] for p in prob]
-            bot=0
-            for label,color in zip(["budget","strict","dai"],[colors[6],colors[1],colors[3]]):
-                part=field(d,label)/field(d,"bp_failed")
-                bx.bar(np.arange(4)+offset,part,width=.35,bottom=bot,color=color,
-                       label=label if mode==3 else None)
-                bot+=part
-        bx.set_title(c+"   /   TRIVIAL (left), DAI (right)")
-        bx.set_xticks(range(4),["3%","5%","7%","10%"])
-        bx.yaxis.set_major_formatter(PercentFormatter(1))
-        bx.set_xlabel("Physical error probability")
-        bx.set_ylim(0,1.23)
-        bx.legend(ncol=3,loc="upper center")
-    save(fig,"stops")
+        for i,a in enumerate(ARMS):
+            d=by_p(c,a)
+            ax.plot(P,values(d,"all_mean"),**style(i))
+            bx.plot(P,values(d,"conditional_mean"),**style(i))
+        for i,k in enumerate(["p50","p95","p99"],4):
+            bx.plot(P,values(d,k),**style(i))
+        for chart in (ax,bx):
+            physical(chart)
+            chart.set_ylim(-3,136)
+        ax.set_title(c[-2:]+"   /   All frames")
+        ax.set_ylabel("Mean candidates")
+        bx.set_title(c[-2:]+"   /   BP failures")
+        bx.set_ylabel("Candidates, mean and percentiles")
+    save(fig,"03_search")
+
+
+def work():
+    for actual in [False,True]:
+        fig,axes=panel("Logical error rate versus "+("realized work" if actual else "candidate budget"),
+            "T = 8   /   20,000 frames per point   /   each curve connects budgets 16, 64, 128 and 256   /   shared frames within each panel",
+            line_keys(ARMS,range(4)))
+        for j,c in enumerate(CODES):
+            for ax,p in zip(axes[:,j],[.05,.10]):
+                for i,a in enumerate(ARMS):
+                    d=[main[c,p,8,a,l] for l in LIMITS]
+                    x=values(d,"all_mean") if actual else LIMITS
+                    ler_line(ax,x,d,i)
+                ax.set_title(f"{c[-2:]}   /   p = {p:.2f}")
+                ax.set_ylabel("LER")
+                if actual:
+                    ax.set_xscale("log")
+                    ax.xaxis.set_major_locator(LogLocator(subs=(1,2,5)))
+                    ax.xaxis.set_major_formatter(ScalarFormatter())
+                    ax.xaxis.set_minor_formatter(NullFormatter())
+                    ax.set_xlabel("Mean candidates per frame")
+                else:
+                    ticks(ax,LIMITS,"Candidate budget  L")
+                # Small LER ranges on log axes need readable intermediate labels.
+                low,high=ax.get_ylim()
+                if high/low < 8:
+                    lo,hi=np.log10([low,high])
+                    locs=np.geomspace(10**(lo+.06*(hi-lo)),10**(hi-.06*(hi-lo)),4)
+                    ax.set_yticks(locs,[f"{v:.2%}" if low>=.001 else f"{v:.3%}" for v in locs])
+                    ax.yaxis.set_minor_formatter(NullFormatter())
+        save(fig,"05_realized" if actual else "04_budget")
+
+
+def iteration():
+    fig,axes=panel("BP iteration cap, convergence and logical error",
+        "SWT-OFF   /   L = 128   /   20,000 paired frames per cap   /   bottom row uses all frames",
+        line_keys(["p = 0.05","p = 0.10"],[1,3]))
+    for j,c in enumerate(CODES):
+        ax,bx=axes[:,j]
+        for p,i in zip([.05,.10],[1,3]):
+            d=[main[c,p,t,"SWT-OFF",128] for t in CAPS]
+            ler_line(ax,CAPS,d,i)
+            bx.plot(CAPS,values(d,"bp_fail_rate"),**style(i))
+        percentage(bx)
+        ax.set_title(c[-2:]+"   /   Logical error")
+        bx.set_title(c[-2:]+"   /   Postprocessing")
+        for chart in (ax,bx):
+            ticks(chart,CAPS,"Maximum BP iterations  T")
+        ax.set_ylabel("LER")
+        bx.set_ylabel("Trigger rate")
+    save(fig,"06_iterations")
 
 
 def positions():
-    fig,axes=canvas("Where the winner and first correct coset appear",
-        "Tmax 8   /   L 128   /   p = 10%   /   cumulative fraction of BP failures   /   endpoint below 100% = unhit lists",arms)
-    hist={}
-    for r in rows("search_histograms.csv"):
+    fig,axes=panel("Position of the winner and first correct coset",
+        "T = 8,  L = 128,  p = 0.10   /   cumulative share of BP failures   /   the missing share at index 128 is the miss rate",
+        line_keys(ARMS,range(4)))
+    hist=defaultdict(lambda:np.zeros(128,dtype=int))
+    for r in rows(run/"search_histograms.csv"):
         c,p,t,a,l=key(r)
-        if c in codes and p==.1 and t==8 and l==128 and r["value"]!="miss":
-            hist.setdefault((c,a,r["metric"]),np.zeros(129))[int(r["value"])]+=int(r["count"])
-    for j,c in enumerate(codes):
-        for i,a in enumerate(arms):
-            n=int(data[c,.1,8,a,128]["bp_failed"])
-            for ax,metric,title in zip(axes[:,j],["best","first"],["Final winner","First correct coset"]):
-                y=hist[c,a,metric].cumsum()[1:]/n
+        if (p,t,l)==(.10,8,128) and r["metric"] in ("best","first") and r["value"]!="miss":
+            hist[c,a,r["metric"]][int(r["value"])-1]+=int(r["count"])
+    for j,c in enumerate(CODES):
+        n=int(main[c,.1,8,"SWT-OFF",128]["bp_failed"])
+        for ax,k,label in zip(axes[:,j],["best","first"],["Winner","First correct coset"]):
+            for i,a in enumerate(ARMS):
+                y=hist[c,a,k].cumsum()/n
                 ax.step(np.arange(1,129),y,where="post",markevery=[0,3,15,63,127],**style(i))
-                ax.set_xscale("log",base=2)
-                ax.set_title(f"{c}   /   {title}   (N = {n:,})")
-                ax.set_xlabel("Candidate index")
-                ax.set_xticks([1,2,4,8,16,32,64,128])
-                ax.xaxis.set_major_formatter(ScalarFormatter())
-                ax.set_ylim(-.025,1.04)
-                ax.yaxis.set_major_formatter(PercentFormatter(1))
-    save(fig,"positions")
+            ax.set_title(f"{c[-2:]}   /   {label}   (n = {n:,})")
+            ticks(ax,[1,2,4,8,16,32,64,128],"Candidate index")
+            percentage(ax)
+            ax.set_ylabel("Cumulative share")
+    save(fig,"07_positions")
 
 
-def iterations():
-    fig,axes=canvas("Iteration cap and the posterior on persistent failures",
-        "L 128   /   p = 5% and 10%   /   20,000 frames per series   /   bottom row restricted to failures through round 32",
-        ["d7, 5%","d7, 10%","A2, 5%","A2, 10%"])
-    for i,(c,p) in enumerate((c,p) for c in codes for p in [.05,.1]):
-        for ax,table,metric,title in zip(axes.flat,[data,data,common,common],
-            ["LER","bp_fail_rate","mean_logloss","hit_rate"],
-            ["SWT-OFF logical error rate","Postprocessing rate","Mean Pauli log loss (nats per qubit)","OFF correct coset hit rate"]):
-            vals=field([table[c,p,t,"SWT-OFF",128] for t in times],metric)
-            ax.plot(times,vals,**style(i))
-            ax.set_xscale("log",base=2)
-            ax.set_xticks(times)
-            ax.xaxis.set_major_formatter(ScalarFormatter())
-            ax.set_title(title)
-            ax.set_xlabel("BP iteration cap")
-            if metric in ("LER","mean_logloss"):
-                ax.set_yscale("log")
-            else:
-                ax.yaxis.set_major_formatter(PercentFormatter(1))
-                ax.set_ylim(-.02,1.03)
-    save(fig,"iterations")
+def coverage():
+    fig,axes=panel("Correct coset coverage and oracle logical error",
+        "T = 8,  L = 128   /   top row includes direct BP errors   /   bottom row is conditional on BP failure",
+        line_keys(["SWT-OFF","DAI","OFF oracle","DAI oracle"],[1,3,6,0]))
+    for j,c in enumerate(CODES):
+        ax,bx=axes[:,j]
+        for a,i,k in [("SWT-OFF",1,6),("SWT-DAI",3,0)]:
+            d=by_p(c,a)
+            ler_line(ax,P,d,i)
+            ler_line(ax,P,d,k,"oracle_LER")
+            bx.plot(P,values(d,"hit_rate"),**style(i))
+        ax.set_title(c[-2:]+"   /   Actual and oracle")
+        ax.set_ylabel("LER")
+        ax.set_ylim(2.5e-5,.55)
+        bx.set_title(c[-2:]+"   /   Visited lists")
+        bx.yaxis.set_major_formatter(PercentFormatter(1,decimals=1))
+        bx.set_ylabel("Correct coset hit rate")
+        for chart in (ax,bx):
+            physical(chart)
+    save(fig,"08_oracle")
+
+    labels=["Wrong direct BP return","No correct coset in list","Correct coset in list, wrong winner"]
+    colors=[COLORS[i] for i in (6,3,1)]
+    fig,axes=panel("Why the selected recovery fails",
+        "T = 8,  L = 128   /   fractions of logical failures within each method   /   labels show errors out of 20,000 frames",
+        [Patch(facecolor=c,label=l) for c,l in zip(colors,labels)])
+    for j,c in enumerate(CODES):
+        for ax,a in zip(axes[:,j],["SWT-OFF","SWT-DAI"]):
+            d=by_p(c,a)
+            n=values(d,"errors")
+            bottom=np.zeros(len(P))
+            for field,color in zip(["direct_wrong","misses","list_hit_but_output_wrong"],colors):
+                frac=values(d,field)/np.where(n>0,n,np.nan)
+                ax.bar(P,frac,width=.216*P,bottom=bottom,color=color,edgecolor="none")
+                bottom+=frac
+            for x,num in zip(P,n):
+                ax.text(x,1.025,f"{int(num):,}",ha="center",va="bottom",size=9)
+            physical(ax)
+            ax.set_xlim(.025,.12)
+            ax.grid(visible=False,axis="x")
+            ax.set_title(f"{c[-2:]}   /   {a}")
+            ax.set_ylabel("Share of errors")
+            ax.set_ylim(0,1.14)
+            ax.yaxis.set_major_formatter(PercentFormatter(1,decimals=0))
+    save(fig,"09_failures")
 
 
-compare()
-tradeoff()
-stops()
-positions()
-iterations()
+def stops():
+    labels = ["Budget reached","Proven bound","DAI only"]
+    colors = [COLORS[i] for i in (6,1,3)]
+    fig,axes=panel("How the candidate search ends",
+        "T = 8,  L = 128   /   denominator is BP failures   /   final budgeted candidates receive no early-stop credit",
+        [Patch(facecolor=c,label=l) for c,l in zip(colors,labels)],1)
+    for ax,c in zip(axes[0],CODES):
+        for a,scale in (("SWT-TRIVIAL",.94),("SWT-DAI",1.06)):
+            d=by_p(c,a)
+            n=values(d,"bp_failed")
+            bottom=np.zeros(len(P))
+            for k,color in zip(["budget","strict","dai"],colors):
+                part=values(d,k)/n
+                ax.bar(P*scale,part,bottom=bottom,width=.102*P,color=color)
+                bottom+=part
+            assert np.allclose(bottom,1)
+        ax.set_title(c[-2:]+"   /   TRIVIAL left, DAI right")
+        ax.set_ylabel("Share of searches")
+        physical(ax)
+        ax.set_xlim(.025,.12)
+        ax.grid(visible=False,axis="x")
+        percentage(ax)
+    save(fig,"11_stops")
+
+
+def paired():
+    def table(directory):
+        return {(r["code"],float(r["p"]),r["A"],r["B"]):r
+                for r in rows(directory/"paired_comparison.csv")
+                if r["T_A"]==r["T_B"]=="8" and r["L_A"]==r["L_B"]=="128"}
+    studies=[table(run),table(run/"confirmation")]
+    fig,axes=panel("Paired changes in logical outcomes",
+        "T = 8,  L = 128   /   positive values mean more failures after the switch   /   each difference uses identical frame IDs",
+        line_keys(["Main, 20,000 frames","Second seed, 50,000 frames"],[1,3]))
+    for j,c in enumerate(CODES):
+        for ax,a,b,label in zip(axes[:,j],ARMS[::2],ARMS[1::2],["PW-OFF to SWT-OFF","TRIVIAL to DAI"]):
+            ax.axhline(0,color=DARK,lw=.85)
+            for db,i in zip(studies,[1,3]):
+                d=[db[c,p,a,b] for p in P]
+                ax.plot(P,1e4*values(d,"delta_B_minus_A"),**style(i))
+            ax.set_title(f"{c[-2:]}   /   {label}")
+            ax.set_ylabel("Net extra errors per 10,000")
+            physical(ax)
+    save(fig,"10_paired")
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run",type=Path)
+    parser.add_argument("--out",type=Path)
+    args=parser.parse_args()
+    run=args.run
+    out=args.out or run/"figures"
+    out.mkdir(parents=True,exist_ok=False)
+    main={key(r):r for r in rows(run/"summary.csv")}
+    performance()
+    search()
+    work()
+    iteration()
+    positions()
+    coverage()
+    paired()
+    stops()

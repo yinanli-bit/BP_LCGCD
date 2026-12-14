@@ -1,0 +1,32 @@
+main summary 738
+main search_histograms 134796
+main paired_comparison 3942
+main common_failures 672
+main posterior_tail 42
+main source: 244120999f4144c8f947760bd99c8e80480cb5aa results/bp_gcd_hw_phase1/20261214-exact01
+PASS larger/surface_d7/p10_T08 -> larger/surface_d7/p10_T08 n 20000
+PASS larger/surface_d7/p07_T08 -> larger/surface_d7/p07_T08 n 20000
+PASS larger/surface_d7/p05_T08 -> larger/surface_d7/p05_T08 n 20000
+PASS larger/surface_d7/p03_T08 -> larger/surface_d7/p03_T08 n 20000
+PASS iteration_sweep/surface_d7/p10_T32 -> iteration_sweep/surface_d7/p10_T32 n 20000
+PASS iteration_sweep/surface_d7/p07_T32 -> iteration_sweep/surface_d7/p07_T32 n 20000
+PASS iteration_sweep/surface_d7/p05_T32 -> iteration_sweep/surface_d7/p05_T32 n 20000
+PASS iteration_sweep/surface_d7/p03_T32 -> iteration_sweep/surface_d7/p03_T32 n 20000
+PASS iteration_sweep/surface_d7/p10_T16 -> iteration_sweep/surface_d7/p10_T16 n 20000
+PASS iteration_sweep/surface_d7/p05_T16 -> iteration_sweep/surface_d7/p05_T16 n 20000
+PASS iteration_sweep/surface_d7/p10_T04 -> iteration_sweep/surface_d7/p10_T04 n 20000
+PASS iteration_sweep/surface_d7/p05_T04 -> iteration_sweep/surface_d7/p05_T04 n 20000
+PASS iteration_sweep/surface_d7/p10_T02 -> iteration_sweep/surface_d7/p10_T02 n 20000
+PASS iteration_sweep/surface_d7/p05_T02 -> iteration_sweep/surface_d7/p05_T02 n 20000
+PASS summary 246
+PASS paired_comparison 1314
+PASS search_histograms 45980
+PASS common_failures 224
+PASS posterior_tail 14
+main summary 738
+main search_histograms 134796
+main paired_comparison 3942
+main common_failures 672
+main posterior_tail 42
+main PASS byte-identical CSV replay
+status=0

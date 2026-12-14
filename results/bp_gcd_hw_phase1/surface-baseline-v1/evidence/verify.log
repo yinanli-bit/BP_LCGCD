@@ -1,0 +1,9 @@
+PASS validation points=6 summaries=102 paired_tables=384
+{'bp_calls': 12000, 'failed': 4271, 'exact_calls': 68336, 'verified_candidates': 2909364, 'strict_pairs': 17084, 'strict_mismatches': 0, 'prefix_mismatches': 0, 'resource': 0, 'reuse_frames': 12000, 'other_strict': 0, 'dai_only': 9900, 'strict_stops': 0}
+PASS main points=42 summaries=738 paired_tables=3942
+{'bp_calls': 840000, 'failed': 442918, 'exact_calls': 7086688, 'verified_candidates': 663996363, 'strict_pairs': 1771672, 'strict_mismatches': 0, 'prefix_mismatches': 0, 'resource': 0, 'simulation_frames': 560000, 'other_strict': 280, 'dai_only': 1400716, 'strict_stops': 300, 'reuse_frames': 280000}
+PASS confirmation points=12 summaries=60 paired_tables=120
+{'bp_calls': 600000, 'failed': 263820, 'exact_calls': 1055280, 'verified_candidates': 107866389, 'strict_pairs': 263820, 'strict_mismatches': 0, 'prefix_mismatches': 0, 'resource': 0, 'simulation_frames': 400000, 'other_strict': 0, 'dai_only': 227758, 'strict_stops': 0, 'reuse_frames': 200000}
+PASS budget_check points=4 summaries=36 paired_tables=96
+{'bp_calls': 120000, 'failed': 65825, 'exact_calls': 526600, 'verified_candidates': 66216700, 'strict_pairs': 131650, 'strict_mismatches': 0, 'prefix_mismatches': 0, 'resource': 0, 'simulation_frames': 120000, 'other_strict': 0, 'dai_only': 108778, 'strict_stops': 0}
+Performance only (excluding validation) {'bp_calls': 1560000, 'failed': 772563, 'exact_calls': 8668568, 'verified_candidates': 838079452, 'strict_pairs': 2167142, 'simulation_frames': 1080000, 'other_strict': 280, 'dai_only': 1737252, 'strict_stops': 300, 'reuse_frames': 480000}

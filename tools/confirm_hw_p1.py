@@ -1,42 +1,68 @@
-"""Second seed, fixed 50k frames at the caps selected from the main study."""
-from concurrent.futures import ThreadPoolExecutor
+"""Audit reuse against the committed Surface Code records, not a working copy."""
+import argparse
+import csv
+import io
 import json
 from pathlib import Path
-import sys
 
-from run_hw_p1 import digest, execute
-from summarize_hw_p1 import paired, summarize, write
+from run_hw_p1 import PREVIOUS, ROOT, SEEDS, SOURCE, previous, subset
 
 
-def confirm(main, build):
-    info = list(map(json.loads, (main/"manifest.jsonl").read_text().splitlines()))
-    binary = build/"quantum_exact_sim"
-    assert digest(binary) == info[0]["sha256"]
-    assert (main/"summary.csv").is_file()
-    for r in info:
-        if r["type"]=="matrix":
-            assert all(digest(Path(f))==sha for f,sha in r["files"].items())
-    dest = main/"confirmation"
-    dest.mkdir()
-    # execute() creates temporary frame CSVs under build/<run name>/<phase>.
-    # Use a unique phase component per parent run to avoid cross-run collisions.
-    todo = [(main.name,c,p,t,50000,limits,False) for c,t,limits in
-            [("surface_d7",8,[128]), ("A2",32,[16,64,128])] for p in (3,5,7,10)]
-    with (dest/"manifest.jsonl").open("x") as log:
-        print(json.dumps(dict(type="confirmation",seed=2027,alpha=.625,fixed_iterations=False,
-                              source="../manifest.jsonl",sha256=digest(binary),stop="fixed 50000, no failure cutoff",
-                              plan=todo)),file=log)
-    with ThreadPoolExecutor(8) as pool:
-        points=list(pool.map(lambda point: execute(dest,build,binary,point,2027),todo))
-    hist, rows, obs = [], [], {}
-    for p in points:
-        rows.extend(summarize(p,dest,build/dest.name,hist,obs))
-    pairs,_=paired(obs)
-    write(dest/"summary.csv",rows)
-    write(dest/"paired_comparison.csv",pairs)
-    write(dest/"search_histograms.csv",hist)
-    print("PASS",len(rows),"summaries",len(pairs),"paired tables")
+def rows(blob):
+    return list(csv.DictReader(io.StringIO(blob.decode())))
 
 
-if __name__ == "__main__":
-    confirm(*map(Path,sys.argv[1:]))
+def comparable(record):
+    # Only the confirmation directory label was renamed. The new oracle
+    # columns are derived separately and verified by verify_hw_p1.py.
+    return tuple(sorted((k,v) for k,v in record.items() if k!="phase" and not k.startswith("oracle_")))
+
+
+def confirm(run, group):
+    directory = subset(run,group)
+    info = list(map(json.loads,(directory/"manifest.jsonl").read_text().splitlines()))
+    reused = [p for p in info if p.get("origin")=="reuse"]
+    assert len(reused)=={"validation":6,"main":14,"confirmation":4}[group]
+    source = ROOT/PREVIOUS
+    if group=="confirmation":
+        source /= "confirmation"
+    print(group,"source:",SOURCE,source)
+    old = list(map(json.loads,previous(group,"manifest.jsonl").splitlines()))
+    assert old[0]["sha256"]==info[0]["sha256"]
+    plans = {p["path"]:p for p in old if p["type"]=="point"}
+    for p in reused:
+        assert p["source_commit"]==SOURCE
+        key = Path(p["source_path"])
+        original = plans[str(key)]
+        assert original["command"][3:]==p["command"][3:] and original["code"]==p["code"]
+        dest = directory/p["path"]
+        for name in ["check.log","outcomes.csv"]:
+            assert (dest/name).read_bytes()==previous(group,key/name),key
+        assert list(map(comparable,rows((dest/"result.csv").read_bytes()))) == list(map(
+            comparable,rows(previous(group,key/"result.csv")))),key
+        print("PASS",key,"->",p["path"],"n",p["frames"])
+    codes = {p["code"] for p in reused}
+    names = ["summary","paired_comparison","search_histograms"]
+    if group!="confirmation":
+        names.append("common_failures")
+    if group=="main":
+        names.append("posterior_tail")
+    for name in names:
+        def select(records):
+            return sorted(comparable(r) for r in records if r["code"] in codes)
+        old_rows = select(rows(previous(group,name+".csv")))
+        new_rows = select(rows((directory/(name+".csv")).read_bytes()))
+        assert old_rows and old_rows==new_rows,(group,name)
+        print("PASS",name,len(old_rows))
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run",type=Path)
+    parser.add_argument("--group",choices=SEEDS,action="append")
+    args=parser.parse_args()
+    if not __debug__:
+        parser.error("do not disable checks")
+    for group in args.group or SEEDS:
+        if group!="budget_check":
+            confirm(args.run,group)
