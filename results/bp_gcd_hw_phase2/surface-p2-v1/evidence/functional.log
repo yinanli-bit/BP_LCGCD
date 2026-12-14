@@ -1,0 +1,39 @@
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/p2-tests
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/p2-tests/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/p2-tests/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/p2-tests/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/p2-tests/DartConfiguration.tcl
+Test project /home/liyinan/BP_LCGCD_CProject/build/p2-tests
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 29
+    Start 29: surface_gcd
+
+29: Test command: /home/liyinan/BP_LCGCD_CProject/.venv/bin/python "/home/liyinan/BP_LCGCD_CProject/tests/surface_gcd_test.py" "/home/liyinan/BP_LCGCD_CProject/build/p2-tests/surface_gcd_test"
+29: Working Directory: /home/liyinan/BP_LCGCD_CProject/build/p2-tests
+29: Test timeout computed to be: 180
+29: surface_d3 13 (6, 6)
+29: surface_d5 41 (20, 20)
+29: surface_d7 85 (42, 42)
+29: surface_d9 145 (72, 72)
+29: surface_d11 221 (110, 110)
+29: surface_d13 313 (156, 156)
+29: d=3 frames=4096 direct=343 failed=3753 candidates=495396 strip_checks=15012 PASS
+29: d=5 frames=320 direct=106 failed=214 candidates=28248 strip_checks=1070 PASS
+29: d=7 frames=320 direct=59 failed=261 candidates=34452 strip_checks=1305 PASS
+29: d=9 frames=320 direct=30 failed=290 candidates=38280 strip_checks=1450 PASS
+29: d=11 frames=320 direct=10 failed=310 candidates=40920 strip_checks=1550 PASS
+29: d=13 frames=320 direct=5 failed=315 candidates=41580 strip_checks=1575 PASS
+29: online GE=0 wrapped allocations=0 BP calls=5696
+1/1 Test #29: surface_gcd ......................   Passed    4.95 sec
+
+The following tests passed:
+	surface_gcd
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   4.97 sec

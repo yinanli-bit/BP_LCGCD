@@ -1,0 +1,11 @@
+[ 12%] Built target bplcgcd_gf2
+[ 36%] Built target bplcgcd_search
+[ 40%] Linking C static library libbplcgcd_quantum.a
+[ 72%] Built target bplcgcd_quantum
+[ 80%] Building CXX object CMakeFiles/surface_gcd.dir/src/decoders/surface_gcd.cpp.o
+[ 88%] Built target bplcgcd_osd
+[ 92%] Linking CXX static library libsurface_gcd.a
+[ 92%] Built target surface_gcd
+[ 96%] Building CXX object CMakeFiles/surface_sim.dir/src/apps/surface_sim.cpp.o
+[100%] Linking CXX executable surface_sim
+[100%] Built target surface_sim

@@ -1,0 +1,255 @@
++ cmake -S . -B build/p2-quant -DCMAKE_BUILD_TYPE=Release -DQUANTIZATION_MODE=ON -DPython3_EXECUTABLE=/home/liyinan/BP_LCGCD_CProject/.venv/bin/python
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (3.4s)
+-- Generating done (0.2s)
+-- Build files have been written to: /home/liyinan/BP_LCGCD_CProject/build/p2-quant
++ cmake --build build/p2-quant -j6
+[  2%] Building C object CMakeFiles/bplcgcd_gf2.dir/src/core/systematic.c.o
+[  2%] Building C object CMakeFiles/bplcgcd_gf2.dir/src/core/gf2.c.o
+[  3%] Linking C static library libbplcgcd_gf2.a
+[  3%] Built target bplcgcd_gf2
+[  6%] Building C object CMakeFiles/systematic_test.dir/tests/systematic_test.c.o
+[  7%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/trellis.c.o
+[  7%] Building C object CMakeFiles/bplcgcd_channel.dir/src/channel/channel.c.o
+[  6%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/tep.c.o
+[  9%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/local_constraints.c.o
+[ 10%] Building C object CMakeFiles/gf2_test.dir/tests/gf2_test.c.o
+[ 12%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/viterbi.c.o
+[ 12%] Linking C static library libbplcgcd_channel.a
+[ 13%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/slva.c.o
+[ 13%] Built target bplcgcd_channel
+[ 14%] Linking C executable gf2_test
+[ 15%] Linking C executable systematic_test
+[ 17%] Linking C static library libbplcgcd_search.a
+[ 17%] Built target bplcgcd_search
+[ 20%] Building C object CMakeFiles/tep_test.dir/tests/tep_test.c.o
+[ 20%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/core/quantum.c.o
+[ 20%] Building C object CMakeFiles/viterbi_test.dir/tests/viterbi_test.c.o
+[ 21%] Building C object CMakeFiles/bplcgcd_decoder.dir/src/decoders/decoder.c.o
+[ 21%] Built target gf2_test
+[ 22%] Building C object CMakeFiles/slva_test.dir/tests/slva_test.c.o
+[ 22%] Built target systematic_test
+[ 23%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/core/quantization.c.o
+[ 25%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/channel/quantum_channel.c.o
+[ 26%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/qbp.c.o
+[ 27%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_soft.c.o
+[ 28%] Linking C executable viterbi_test
+[ 29%] Linking C executable tep_test
+[ 30%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_decoder.c.o
+[ 31%] Linking C static library libbplcgcd_decoder.a
+[ 32%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_bounds.c.o
+[ 32%] Built target bplcgcd_decoder
+[ 32%] Built target viterbi_test
+[ 34%] Linking C executable slva_test
+[ 35%] Building C object CMakeFiles/bplcgcd_simulation.dir/src/simulation/simulation.c.o
+[ 36%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_exact_gcd.c.o
+[ 36%] Built target tep_test
+gmake[2]: Warning: File 'libbplcgcd_decoder.a' has modification time 16 s in the future
+gmake[2]: Warning: File 'libbplcgcd_decoder.a' has modification time 16 s in the future
+[ 37%] Building C object CMakeFiles/decoder_test.dir/tests/decoder_test.c.o
+[ 38%] Building C object CMakeFiles/gcd_test.dir/tests/gcd_test.c.o
+[ 39%] Linking C static library libbplcgcd_simulation.a
+gmake[2]: Warning: File 'libbplcgcd_decoder.a' has modification time 16 s in the future
+[ 39%] Built target slva_test
+[ 40%] Building C object CMakeFiles/lcgcd_test.dir/tests/lcgcd_test.c.o
+gmake[2]: Warning: File 'libbplcgcd_decoder.a' has modification time 16 s in the future
+[ 40%] Built target bplcgcd_simulation
+[ 42%] Building C object CMakeFiles/lcgcd_oracle_test.dir/tests/lcgcd_oracle_test.c.o
+[ 43%] Linking C static library libbplcgcd_quantum.a
+gmake[2]: Warning: File 'libbplcgcd_channel.a' has modification time 16 s in the future
+[ 44%] Building C object CMakeFiles/channel_test.dir/tests/channel_test.c.o
+[ 44%] Built target bplcgcd_quantum
+[ 45%] Linking C executable gcd_test
+gmake[2]: Warning: File 'libbplcgcd_channel.a' has modification time 15 s in the future
+[ 46%] Building C object CMakeFiles/simulation_test.dir/tests/simulation_test.c.o
+[ 47%] Linking C executable lcgcd_test
+[ 48%] Linking C executable decoder_test
+[ 50%] Linking C executable channel_test
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 50%] Built target gcd_test
+[ 51%] Linking C executable simulation_test
+gmake[2]: Warning: File 'libbplcgcd_channel.a' has modification time 15 s in the future
+[ 52%] Building C object CMakeFiles/simulation_pair_test.dir/tests/simulation_pair_test.c.o
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 52%] Built target lcgcd_test
+gmake[2]: Warning: File 'libbplcgcd_decoder.a' has modification time 16 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 53%] Building C object CMakeFiles/local_constraints_test.dir/tests/local_constraints_test.c.o
+[ 53%] Built target decoder_test
+gmake[2]: Warning: File 'libbplcgcd_decoder.a' has modification time 16 s in the future
+[ 54%] Building C object CMakeFiles/trellis_test.dir/tests/trellis_test.c.o
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 54%] Built target channel_test
+gmake[2]: Warning: File 'libbplcgcd_search.a' has modification time 15 s in the future
+[ 55%] Building C object CMakeFiles/quantum_test.dir/tests/quantum_test.c.o
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 55%] Built target simulation_test
+gmake[2]: Warning: File 'libbplcgcd_search.a' has modification time 15 s in the future
+[ 56%] Building C object CMakeFiles/qbp_test.dir/tests/qbp_test.c.o
+[ 57%] Linking C executable local_constraints_test
+[ 59%] Linking C executable simulation_pair_test
+[ 60%] Linking C executable trellis_test
+[ 61%] Linking C executable quantum_test
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 61%] Built target local_constraints_test
+[ 62%] Linking C executable lcgcd_oracle_test
+gmake[2]: Warning: File 'libbplcgcd_search.a' has modification time 15 s in the future
+[ 63%] Building C object CMakeFiles/quantum_decoder_test.dir/tests/quantum_decoder_test.c.o
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 63%] Built target trellis_test
+[ 63%] Built target simulation_pair_test
+gmake[2]: Warning: File 'libbplcgcd_search.a' has modification time 15 s in the future
+gmake[2]: Warning: File 'libbplcgcd_search.a' has modification time 15 s in the future
+[ 64%] Building CXX object CMakeFiles/quantum_osd_test.dir/tests/quantum_osd_test.cpp.o
+[ 65%] Building CXX object CMakeFiles/quantum_lcosd_test.dir/tests/quantum_lcosd_test.cpp.o
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 65%] Built target quantum_test
+gmake[2]: Warning: File 'libbplcgcd_search.a' has modification time 15 s in the future
+[ 67%] Building C object CMakeFiles/quantum_multi_alpha_test.dir/tests/quantum_multi_alpha_test.c.o
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 67%] Built target lcgcd_oracle_test
+gmake[2]: Warning: File 'libbplcgcd_search.a' has modification time 15 s in the future
+[ 68%] Building CXX object CMakeFiles/quantum_exact_test.dir/tests/quantum_exact_test.cpp.o
+[ 69%] Linking C executable quantum_multi_alpha_test
+[ 70%] Linking C executable qbp_test
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 70%] Built target quantum_multi_alpha_test
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 70%] Built target qbp_test
+[ 71%] Building CXX object CMakeFiles/surface_gcd.dir/src/decoders/surface_gcd.cpp.o
+[ 72%] Building CXX object CMakeFiles/bplcgcd_osd.dir/src/decoders/quantum_osd.cpp.o
+[ 73%] Linking C executable quantum_decoder_test
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 73%] Built target quantum_decoder_test
+gmake[2]: Warning: File 'libbplcgcd_search.a' has modification time 14 s in the future
+[ 75%] Building C object CMakeFiles/quantization_test.dir/tests/quantization_test.c.o
+[ 76%] Linking CXX executable quantum_exact_test
+[ 77%] Linking CXX executable quantum_lcosd_test
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 77%] Built target quantum_exact_test
+gmake[2]: Warning: File 'libbplcgcd_search.a' has modification time 13 s in the future
+[ 78%] Building C object CMakeFiles/quantization_search_test.dir/tests/quantization_search_test.c.o
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 79%] Linking C executable quantization_test
+[ 79%] Built target quantum_lcosd_test
+gmake[2]: Warning: File 'libbplcgcd_search.a' has modification time 13 s in the future
+[ 80%] Building C object CMakeFiles/quantum_surface_test.dir/tests/quantum_surface_test.c.o
+[ 81%] Linking C executable quantum_surface_test
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 81%] Built target quantization_test
+[ 82%] Building CXX object CMakeFiles/bplcgcd_osd.dir/src/decoders/quantum_lcosd.cpp.o
+[ 84%] Linking C executable quantization_search_test
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 84%] Built target quantum_surface_test
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 84%] Built target quantization_search_test
+[ 85%] Linking CXX static library libsurface_gcd.a
+[ 85%] Built target surface_gcd
+[ 86%] Building CXX object CMakeFiles/surface_gcd_test.dir/tests/surface_gcd_test.cpp.o
+[ 87%] Linking CXX static library libbplcgcd_osd.a
+[ 88%] Linking CXX executable quantum_osd_test
+[ 88%] Built target bplcgcd_osd
+gmake[2]: Warning: File 'libbplcgcd_search.a' has modification time 11 s in the future
+gmake[2]: Warning: File 'libbplcgcd_search.a' has modification time 11 s in the future
+gmake[2]: Warning: File 'libsurface_gcd.a' has modification time 15 s in the future
+[ 93%] Building C object CMakeFiles/bp_lcgcd.dir/src/apps/main.c.o
+[ 93%] Building CXX object CMakeFiles/quantum_exact_sim.dir/src/apps/quantum_exact_sim.cpp.o
+[ 93%] Building C object CMakeFiles/quantum_sim_shared_bp.dir/src/apps/main.c.o
+[ 93%] Building CXX object CMakeFiles/surface_sim.dir/src/apps/surface_sim.cpp.o
+[ 94%] Linking CXX executable bp_lcgcd
+gmake[2]: Warning: File 'libbplcgcd_search.a' has modification time 10 s in the future
+[ 95%] Building C object CMakeFiles/quantum_sim_shared_bp.dir/tests/qbp_call_counter.c.o
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 95%] Built target quantum_osd_test
+[ 96%] Linking CXX executable quantum_sim_shared_bp
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 96%] Built target bp_lcgcd
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 96%] Built target quantum_sim_shared_bp
+[ 97%] Linking CXX executable surface_gcd_test
+[ 98%] Linking CXX executable quantum_exact_sim
+[ 98%] Built target surface_gcd_test
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 98%] Built target quantum_exact_sim
+[100%] Linking CXX executable surface_sim
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[100%] Built target surface_sim
++ ctest --test-dir build/p2-quant --output-on-failure -j3
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/p2-quant
+Test project /home/liyinan/BP_LCGCD_CProject/build/p2-quant
+      Start  1: quantization
+      Start  2: quantization_search
+      Start  3: gf2
+ 1/30 Test  #3: gf2 ..............................   Passed    0.00 sec
+      Start  4: systematic
+ 2/30 Test  #1: quantization .....................   Passed    0.01 sec
+      Start  5: decoder
+ 3/30 Test  #4: systematic .......................   Passed    0.00 sec
+      Start  6: tep
+ 4/30 Test  #5: decoder ..........................   Passed    0.00 sec
+      Start  7: gcd
+ 5/30 Test  #6: tep ..............................   Passed    0.00 sec
+      Start  8: lcgcd
+ 6/30 Test  #7: gcd ..............................   Passed    0.00 sec
+      Start  9: lcgcd_oracle
+ 7/30 Test  #8: lcgcd ............................   Passed    0.00 sec
+      Start 10: channel
+ 8/30 Test #10: channel ..........................   Passed    0.00 sec
+      Start 11: simulation
+ 9/30 Test #11: simulation .......................   Passed    0.00 sec
+      Start 12: simulation_pair
+10/30 Test #12: simulation_pair ..................   Passed    0.01 sec
+      Start 13: local_constraints
+11/30 Test #13: local_constraints ................   Passed    0.00 sec
+      Start 14: trellis
+12/30 Test #14: trellis ..........................   Passed    0.00 sec
+      Start 15: viterbi
+13/30 Test #15: viterbi ..........................   Passed    0.00 sec
+      Start 16: slva
+14/30 Test  #2: quantization_search ..............   Passed    0.05 sec
+      Start 17: quantum
+15/30 Test #17: quantum ..........................   Passed    0.00 sec
+      Start 18: qbp
+16/30 Test #16: slva .............................   Passed    0.01 sec
+      Start 19: quantum_decoder
+17/30 Test #18: qbp ..............................   Passed    0.01 sec
+      Start 20: quantum_osd
+18/30 Test #20: quantum_osd ......................   Passed    0.05 sec
+      Start 21: quantum_lcosd
+19/30 Test #19: quantum_decoder ..................   Passed    0.39 sec
+      Start 22: quantum_multi_alpha
+20/30 Test #22: quantum_multi_alpha ..............   Passed    0.01 sec
+      Start 23: qldpc_generator
+21/30 Test  #9: lcgcd_oracle .....................   Passed    0.64 sec
+      Start 24: quantum_surface
+22/30 Test #23: qldpc_generator ..................   Passed    0.26 sec
+      Start 25: quantum_plot
+23/30 Test #21: quantum_lcosd ....................   Passed    0.75 sec
+      Start 26: quantization_plot
+24/30 Test #25: quantum_plot .....................   Passed    3.00 sec
+      Start 27: quantization_cli
+25/30 Test #27: quantization_cli .................   Passed    0.08 sec
+      Start 28: quantum_exact
+26/30 Test #28: quantum_exact ....................   Passed    0.13 sec
+      Start 29: quantum_exact_sim_cli
+27/30 Test #29: quantum_exact_sim_cli ............   Passed    0.04 sec
+      Start 30: surface_gcd
+28/30 Test #26: quantization_plot ................   Passed    3.33 sec
+29/30 Test #24: quantum_surface ..................   Passed    3.63 sec
+30/30 Test #30: surface_gcd ......................   Passed    1.66 sec
+
+100% tests passed, 0 tests failed out of 30
+
+Total Test time (real) =   5.64 sec

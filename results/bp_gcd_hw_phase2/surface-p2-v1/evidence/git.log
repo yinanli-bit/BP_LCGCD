@@ -1,0 +1,23 @@
+766e78b1571071b3e5cd86e0001a7d51880d2c11
+PASS diff --check, empty staging area, unchanged P1 references and P1-R SHA256
+ M .gitignore
+ M CMakeLists.txt
+ M tools/generate_qldpc.py
+?? docs/hw_p2_surface/
+?? include/bplcgcd/surface_gcd.hpp
+?? results/bp_gcd_hw_phase2/
+?? src/apps/surface_sim.cpp
+?? src/decoders/surface_gcd.cpp
+?? tests/surface_gcd_test.cpp
+?? tests/surface_gcd_test.py
+?? tools/hw_p2/
+::	results/bp_gcd_hw_phase2/surface-p2-v1/acceptance_report.md
+::	results/bp_gcd_hw_phase2/surface-p2-v1/evidence/replay.log
+::	results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p10_f00000.csv.gz
+::	results/bp_gcd_hw_phase2/surface-p2-v1/figures/01_decoders.pdf
+.gitignore:13:/results/*	results/example/ignore.csv
+.gitignore:19:/build/	build/example
+.gitignore:6:/assets/quantum/*	assets/quantum/surface_d13/hx.txt
+PASS git add --dry-run archive 417 files, largest results/bp_gcd_hw_phase2/surface-p2-v1/B/histograms.csv 2589253 bytes
+PASS local links 97
+PASS source hashes

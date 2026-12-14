@@ -1,0 +1,17 @@
+P1 paired replay PASS 9 0.07 20000
+P1 paired replay PASS 7 0.07 20000
+P1 paired replay PASS 5 0.07 20000
+P1 paired replay PASS 9 0.05 20000
+P1 paired replay PASS 7 0.05 20000
+P1 paired replay PASS 5 0.05 20000
+P1 paired replay PASS 9 0.03 20000
+P1 paired replay PASS 7 0.03 20000
+P1 paired replay PASS 5 0.03 20000
+A same-frame LC replay PASS 13 10 10000
+A same-frame LC replay PASS 11 10 10000
+P1 paired replay PASS 9 0.1 20000
+P1 paired replay PASS 7 0.1 20000
+P1 paired replay PASS 5 0.1 20000
+B summary 620
+B histograms 62728
+B paired 9300

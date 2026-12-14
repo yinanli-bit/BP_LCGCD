@@ -1,0 +1,46 @@
+pilot summary 104
+pilot histograms 15859
+pilot paired 1300
+pilot PASS identical CSVs
+screen summary 205
+screen histograms 35903
+screen paired 4100
+screen PASS identical CSVs
+P1 paired replay PASS 9 0.1 20000
+P1 paired replay PASS 7 0.1 20000
+P1 paired replay PASS 5 0.1 20000
+P1 paired replay PASS 9 0.05 20000
+A summary 276
+A histograms 52613
+A paired 6210
+A PASS identical CSVs
+tune summary 140
+tune histograms 11555
+tune paired 2380
+tune PASS identical CSVs
+P1 paired replay PASS 9 0.07 20000
+P1 paired replay PASS 7 0.07 20000
+P1 paired replay PASS 5 0.07 20000
+P1 paired replay PASS 9 0.05 20000
+P1 paired replay PASS 7 0.05 20000
+P1 paired replay PASS 5 0.05 20000
+P1 paired replay PASS 9 0.03 20000
+P1 paired replay PASS 7 0.03 20000
+P1 paired replay PASS 5 0.03 20000
+A same-frame LC replay PASS 13 10 10000
+A same-frame LC replay PASS 11 10 10000
+P1 paired replay PASS 9 0.1 20000
+P1 paired replay PASS 7 0.1 20000
+P1 paired replay PASS 5 0.1 20000
+B summary 620
+B histograms 62728
+B paired 9300
+B PASS identical CSVs
+validation summary 186
+validation histograms 24586
+validation paired 2790
+validation PASS identical CSVs
+C summary 115
+C histograms 13711
+C paired 1265
+C PASS identical CSVs

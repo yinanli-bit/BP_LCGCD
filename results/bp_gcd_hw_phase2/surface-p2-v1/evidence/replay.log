@@ -1,0 +1,332 @@
+executable build/p2-final/surface_sim b9790b7032772d3979e29aaec019e87515bba7d154b9707dbb3ad5cbaf0acc4f include_legacy False
+d=5 bp=1500 failed=921 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/pilot/d5.csv.gz
+d=5 bp=3000 failed=1907 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/screen/d5.csv.gz
+d=9 bp=1500 failed=1372 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/pilot/d9.csv.gz
+d=11 bp=1500 failed=1460 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/pilot/d11.csv.gz
+d=7 bp=3000 failed=2479 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/screen/d7.csv.gz
+d=13 bp=1500 failed=1485 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/pilot/d13.csv.gz
+d=9 bp=3000 failed=2750 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/screen/d9.csv.gz
+d=11 bp=3000 failed=2923 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/screen/d11.csv.gz
+d=13 bp=2500 failed=2470 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d13_p10_f00000.csv.gz
+d=13 bp=2500 failed=2473 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d13_p10_f02500.csv.gz
+d=11 bp=2500 failed=2425 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d11_p10_f00000.csv.gz
+d=13 bp=3000 failed=2977 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/screen/d13.csv.gz
+d=11 bp=2500 failed=2434 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d11_p10_f02500.csv.gz
+d=13 bp=2500 failed=2475 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d13_p10_f05000.csv.gz
+d=13 bp=2500 failed=2478 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d13_p10_f07500.csv.gz
+d=11 bp=2500 failed=2450 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d11_p10_f05000.csv.gz
+d=11 bp=2500 failed=2433 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d11_p10_f07500.csv.gz
+d=5 bp=5000 failed=3201 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d5_p10_f00000.csv.gz
+d=5 bp=5000 failed=3193 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d5_p10_f05000.csv.gz
+d=7 bp=5000 failed=4067 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d7_p10_f00000.csv.gz
+d=9 bp=5000 failed=4614 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d9_p10_f00000.csv.gz
+d=7 bp=5000 failed=4050 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d7_p10_f05000.csv.gz
+d=7 bp=5000 failed=4081 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d7_p10_f10000.csv.gz
+d=7 bp=5000 failed=4049 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d7_p10_f15000.csv.gz
+d=9 bp=5000 failed=4630 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d9_p10_f05000.csv.gz
+d=9 bp=5000 failed=4627 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d9_p10_f10000.csv.gz
+d=5 bp=5000 failed=3173 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d5_p10_f10000.csv.gz
+d=9 bp=5000 failed=4610 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d9_p10_f15000.csv.gz
+d=5 bp=5000 failed=3159 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d5_p10_f15000.csv.gz
+d=9 bp=5000 failed=2174 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d9_p05_f05000.csv.gz
+d=9 bp=5000 failed=2232 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d9_p05_f00000.csv.gz
+d=9 bp=5000 failed=2222 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d9_p05_f10000.csv.gz
+d=9 bp=5000 failed=2165 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/A/d9_p05_f15000.csv.gz
+d=5 bp=4000 failed=2572 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/tune/d5_p10_f00000.csv.gz
+d=7 bp=4000 failed=3229 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/tune/d7_p10_f00000.csv.gz
+d=9 bp=4000 failed=3716 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/tune/d9_p10_f00000.csv.gz
+d=13 bp=2500 failed=2217 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d13_p07_f00000.csv.gz
+d=11 bp=2500 failed=2023 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d11_p07_f00000.csv.gz
+d=11 bp=2500 failed=2007 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d11_p07_f02500.csv.gz
+d=11 bp=2500 failed=2028 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d11_p07_f05000.csv.gz
+d=13 bp=2500 failed=2220 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d13_p07_f02500.csv.gz
+d=13 bp=2500 failed=2214 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d13_p07_f05000.csv.gz
+d=13 bp=2500 failed=2191 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d13_p07_f07500.csv.gz
+d=11 bp=2500 failed=2023 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d11_p07_f07500.csv.gz
+d=5 bp=5000 failed=1826 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p07_f00000.csv.gz
+d=7 bp=5000 failed=2637 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p07_f05000.csv.gz
+d=7 bp=5000 failed=2687 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p07_f00000.csv.gz
+d=13 bp=4000 failed=3967 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/tune/d13_p10_f00000.csv.gz
+d=9 bp=5000 failed=3440 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p07_f00000.csv.gz
+d=7 bp=5000 failed=2729 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p07_f10000.csv.gz
+d=5 bp=5000 failed=1782 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p07_f05000.csv.gz
+d=7 bp=5000 failed=2716 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p07_f15000.csv.gz
+d=5 bp=5000 failed=1758 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p07_f15000.csv.gz
+d=5 bp=5000 failed=1859 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p07_f10000.csv.gz
+d=9 bp=5000 failed=3449 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p07_f05000.csv.gz
+d=9 bp=5000 failed=3443 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p07_f15000.csv.gz
+d=9 bp=5000 failed=3477 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p07_f10000.csv.gz
+d=11 bp=2500 failed=1400 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d11_p05_f00000.csv.gz
+d=11 bp=2500 failed=1348 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d11_p05_f02500.csv.gz
+d=11 bp=2500 failed=1388 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d11_p05_f05000.csv.gz
+d=11 bp=2500 failed=1397 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d11_p05_f07500.csv.gz
+d=13 bp=2500 failed=1624 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d13_p05_f00000.csv.gz
+d=13 bp=2500 failed=1623 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d13_p05_f02500.csv.gz
+d=9 bp=5000 failed=2174 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p05_f05000.csv.gz
+d=13 bp=2500 failed=1637 checked_prefix=3072 status=PASS
+d=9 bp=5000 failed=2232 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d13_p05_f05000.csv.gz
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p05_f00000.csv.gz
+d=13 bp=2500 failed=1639 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d13_p05_f07500.csv.gz
+d=5 bp=5000 failed=1005 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p05_f05000.csv.gz
+d=5 bp=5000 failed=1051 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p05_f00000.csv.gz
+d=5 bp=5000 failed=1044 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p05_f10000.csv.gz
+d=7 bp=5000 failed=1574 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p05_f00000.csv.gz
+d=7 bp=5000 failed=1603 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p05_f05000.csv.gz
+d=7 bp=5000 failed=1574 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p05_f10000.csv.gz
+d=5 bp=5000 failed=1009 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p05_f15000.csv.gz
+d=7 bp=5000 failed=1575 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p05_f15000.csv.gz
+d=9 bp=5000 failed=2222 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p05_f10000.csv.gz
+d=9 bp=5000 failed=2165 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p05_f15000.csv.gz
+d=11 bp=2500 failed=617 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d11_p03_f00000.csv.gz
+d=11 bp=2500 failed=585 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d11_p03_f02500.csv.gz
+d=11 bp=2500 failed=614 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d11_p03_f05000.csv.gz
+d=13 bp=2500 failed=733 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d13_p03_f00000.csv.gz
+d=11 bp=2500 failed=629 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d11_p03_f07500.csv.gz
+d=13 bp=2500 failed=754 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d13_p03_f02500.csv.gz
+d=13 bp=2500 failed=785 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d13_p03_f05000.csv.gz
+d=13 bp=2500 failed=759 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d13_p03_f07500.csv.gz
+d=7 bp=5000 failed=610 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p03_f00000.csv.gz
+d=5 bp=5000 failed=426 checked_prefix=3072 status=PASS
+d=5 bp=5000 failed=420 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p03_f00000.csv.gz
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p03_f05000.csv.gz
+d=5 bp=5000 failed=440 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p03_f10000.csv.gz
+d=9 bp=5000 failed=910 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p03_f00000.csv.gz
+d=7 bp=5000 failed=656 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p03_f05000.csv.gz
+d=7 bp=5000 failed=632 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p03_f10000.csv.gz
+d=9 bp=5000 failed=954 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p03_f05000.csv.gz
+d=5 bp=5000 failed=363 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p03_f15000.csv.gz
+d=9 bp=5000 failed=919 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p03_f15000.csv.gz
+d=9 bp=5000 failed=963 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p03_f10000.csv.gz
+d=7 bp=5000 failed=644 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p03_f15000.csv.gz
+d=7 bp=5000 failed=4067 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p10_f00000.csv.gz
+d=7 bp=5000 failed=4050 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p10_f05000.csv.gz
+d=9 bp=5000 failed=4614 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p10_f00000.csv.gz
+d=9 bp=5000 failed=4630 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p10_f05000.csv.gz
+d=9 bp=5000 failed=4610 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p10_f15000.csv.gz
+d=9 bp=5000 failed=4627 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d9_p10_f10000.csv.gz
+d=11 bp=5000 failed=4859 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d11_p10_f00000.csv.gz
+d=7 bp=5000 failed=4081 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p10_f10000.csv.gz
+d=5 bp=5000 failed=3193 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p10_f05000.csv.gz
+d=5 bp=5000 failed=3201 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p10_f00000.csv.gz
+d=11 bp=5000 failed=4883 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d11_p10_f05000.csv.gz
+d=7 bp=5000 failed=4049 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d7_p10_f15000.csv.gz
+d=5 bp=5000 failed=3173 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p10_f10000.csv.gz
+d=5 bp=5000 failed=3159 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d5_p10_f15000.csv.gz
+d=13 bp=5000 failed=4953 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d13_p10_f05000.csv.gz
+d=13 bp=5000 failed=4943 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/B/d13_p10_f00000.csv.gz
+d=11 bp=2500 failed=2442 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d11_p10_f05000.csv.gz
+d=11 bp=2500 failed=2428 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d11_p10_f00000.csv.gz
+d=11 bp=2500 failed=2425 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d11_p10_f02500.csv.gz
+d=11 bp=2500 failed=2432 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d11_p10_f07500.csv.gz
+d=13 bp=2500 failed=2482 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d13_p10_f00000.csv.gz
+d=9 bp=2500 failed=2306 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p10_f00000.csv.gz
+d=9 bp=2500 failed=2305 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p10_f02500.csv.gz
+d=13 bp=2500 failed=2484 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d13_p10_f05000.csv.gz
+d=13 bp=2500 failed=2484 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d13_p10_f02500.csv.gz
+d=13 bp=2500 failed=2484 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d13_p10_f07500.csv.gz
+d=9 bp=2500 failed=2308 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p10_f05000.csv.gz
+d=9 bp=2500 failed=2284 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p10_f07500.csv.gz
+d=9 bp=2500 failed=2309 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p10_f10000.csv.gz
+d=9 bp=2500 failed=2305 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p10_f12500.csv.gz
+d=7 bp=2500 failed=2038 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d7_p10_f00000.csv.gz
+d=7 bp=2500 failed=2036 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d7_p10_f02500.csv.gz
+d=7 bp=2500 failed=2009 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d7_p10_f07500.csv.gz
+d=7 bp=2500 failed=2031 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d7_p10_f05000.csv.gz
+d=9 bp=2500 failed=2281 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p10_f15000.csv.gz
+d=9 bp=2500 failed=2286 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p10_f17500.csv.gz
+d=5 bp=2500 failed=1587 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d5_p10_f02500.csv.gz
+d=5 bp=2500 failed=1597 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d5_p10_f00000.csv.gz
+d=5 bp=2500 failed=1570 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d5_p10_f07500.csv.gz
+d=5 bp=2500 failed=1598 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d5_p10_f05000.csv.gz
+d=7 bp=2500 failed=2042 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d7_p10_f12500.csv.gz
+d=7 bp=2500 failed=2027 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d7_p10_f10000.csv.gz
+d=5 bp=2500 failed=1598 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d5_p10_f10000.csv.gz
+d=7 bp=2500 failed=2034 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d7_p10_f15000.csv.gz
+d=7 bp=2500 failed=2025 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d7_p10_f17500.csv.gz
+d=5 bp=2500 failed=1565 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d5_p10_f12500.csv.gz
+d=5 bp=2500 failed=1559 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d5_p10_f15000.csv.gz
+d=5 bp=2500 failed=1573 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d5_p10_f17500.csv.gz
+d=9 bp=2500 failed=1751 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p07_f00000.csv.gz
+d=9 bp=2500 failed=1734 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p07_f02500.csv.gz
+d=9 bp=2500 failed=1742 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p07_f05000.csv.gz
+d=9 bp=2500 failed=1707 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p07_f07500.csv.gz
+d=9 bp=2500 failed=1710 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p07_f10000.csv.gz
+d=9 bp=2500 failed=1717 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p07_f12500.csv.gz
+d=9 bp=2500 failed=1696 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p07_f15000.csv.gz
+d=9 bp=2500 failed=1700 checked_prefix=3072 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/validation/d9_p07_f17500.csv.gz
+d=7 bp=5000 failed=4045 checked_prefix=1536 status=PASS
+d=7 bp=5000 failed=4065 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/C/d7_p10_f00000.csv.gz
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/C/d7_p10_f05000.csv.gz
+d=9 bp=5000 failed=4621 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/C/d9_p10_f00000.csv.gz
+d=9 bp=5000 failed=4634 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/C/d9_p10_f05000.csv.gz
+d=9 bp=5000 failed=4634 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/C/d9_p10_f10000.csv.gz
+d=5 bp=5000 failed=3149 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/C/d5_p10_f00000.csv.gz
+d=9 bp=5000 failed=4592 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/C/d9_p10_f15000.csv.gz
+d=5 bp=5000 failed=3215 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/C/d5_p10_f05000.csv.gz
+d=11 bp=5000 failed=4873 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/C/d11_p10_f00000.csv.gz
+d=11 bp=5000 failed=4873 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/C/d11_p10_f05000.csv.gz
+d=13 bp=5000 failed=4962 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/C/d13_p10_f00000.csv.gz
+d=13 bp=5000 failed=4956 checked_prefix=1536 status=PASS
+PASS results/bp_gcd_hw_phase2/surface-p2-v1/C/d13_p10_f05000.csv.gz
+PASS raw CSV replay 165 shards 617000 BP calls

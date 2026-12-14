@@ -270,3 +270,26 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND)
         "${CMAKE_CURRENT_SOURCE_DIR}/assets/quantum/five_qubit_hx.txt"
         "${CMAKE_CURRENT_SOURCE_DIR}/assets/quantum/five_qubit_hz.txt")
 endif()
+
+# Surface-only HW-P2. The simulator alone links offline software references.
+add_library(surface_gcd STATIC src/decoders/surface_gcd.cpp)
+target_link_libraries(surface_gcd PUBLIC bplcgcd_quantum)
+target_compile_features(surface_gcd PUBLIC cxx_std_17)
+add_executable(surface_sim src/apps/surface_sim.cpp)
+target_link_libraries(surface_sim PRIVATE surface_gcd bplcgcd_osd)
+if(NOT MSVC)
+    target_compile_options(surface_gcd PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(surface_sim PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+    add_executable(surface_gcd_test tests/surface_gcd_test.cpp)
+    target_link_libraries(surface_gcd_test PRIVATE surface_gcd)
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_definitions(surface_gcd_test PRIVATE SURFACE_WRAP)
+        target_link_options(surface_gcd_test PRIVATE -Wl,--wrap=binary_matrix_systematize
+            -Wl,--wrap=qbp_decode -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc -Wl,--wrap=_Znwm)
+    endif()
+    add_test(NAME surface_gcd COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/surface_gcd_test.py"
+        "$<TARGET_FILE:surface_gcd_test>")
+    set_tests_properties(surface_gcd PROPERTIES TIMEOUT 180)
+endif()

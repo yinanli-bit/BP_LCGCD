@@ -1,0 +1,77 @@
+766e78b1571071b3e5cd86e0001a7d51880d2c11
+ d3429964cd4ffe1abfc041c6ec8b8425cb174f40 third_party/ldpc (heads/main)
+Python 3.12.3
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+numpy==2.5.5
+packaging==26.4
+pillow==13.0.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+tzdata==2026.6
+PASS-P1
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/hwp1r
+Test project /home/liyinan/BP_LCGCD_CProject/build/hwp1r
+      Start 26: quantum_sim_cli
+      Start 25: quantization_plot
+      Start 24: quantum_plot
+      Start 23: quantum_surface
+ 1/28 Test #23: quantum_surface ..................   Passed    2.10 sec
+      Start 20: quantum_lcosd
+ 2/28 Test #20: quantum_lcosd ....................   Passed    0.74 sec
+      Start  8: lcgcd_oracle
+ 3/28 Test  #8: lcgcd_oracle .....................   Passed    0.62 sec
+      Start 18: quantum_decoder
+ 4/28 Test #24: quantum_plot .....................   Passed    3.71 sec
+      Start 22: qldpc_generator
+ 5/28 Test #18: quantum_decoder ..................   Passed    0.37 sec
+      Start 27: quantum_exact
+ 6/28 Test #22: qldpc_generator ..................   Passed    0.22 sec
+      Start 19: quantum_osd
+ 7/28 Test #27: quantum_exact ....................   Passed    0.12 sec
+      Start 28: quantum_exact_sim_cli
+ 8/28 Test #19: quantum_osd ......................   Passed    0.05 sec
+      Start 17: qbp
+ 9/28 Test #17: qbp ..............................   Passed    0.01 sec
+      Start  2: gf2
+10/28 Test #28: quantum_exact_sim_cli ............   Passed    0.04 sec
+      Start 11: simulation_pair
+11/28 Test  #2: gf2 ..............................   Passed    0.01 sec
+      Start 15: slva
+12/28 Test #11: simulation_pair ..................   Passed    0.01 sec
+      Start  5: tep
+13/28 Test #15: slva .............................   Passed    0.01 sec
+      Start  4: decoder
+14/28 Test  #5: tep ..............................   Passed    0.00 sec
+      Start  6: gcd
+15/28 Test  #4: decoder ..........................   Passed    0.00 sec
+      Start  3: systematic
+16/28 Test  #6: gcd ..............................   Passed    0.00 sec
+      Start  7: lcgcd
+17/28 Test  #3: systematic .......................   Passed    0.00 sec
+      Start 14: viterbi
+18/28 Test  #7: lcgcd ............................   Passed    0.00 sec
+      Start 10: simulation
+19/28 Test #14: viterbi ..........................   Passed    0.01 sec
+      Start  9: channel
+20/28 Test #10: simulation .......................   Passed    0.01 sec
+      Start  1: quantization
+21/28 Test  #9: channel ..........................   Passed    0.00 sec
+      Start 13: trellis
+22/28 Test  #1: quantization .....................   Passed    0.00 sec
+      Start 21: quantum_multi_alpha
+23/28 Test #13: trellis ..........................   Passed    0.01 sec
+      Start 16: quantum
+24/28 Test #21: quantum_multi_alpha ..............   Passed    0.01 sec
+      Start 12: local_constraints
+25/28 Test #16: quantum ..........................   Passed    0.01 sec
+26/28 Test #12: local_constraints ................   Passed    0.00 sec
+27/28 Test #25: quantization_plot ................   Passed    4.08 sec
+28/28 Test #26: quantum_sim_cli ..................   Passed    4.11 sec
+
+100% tests passed, 0 tests failed out of 28
+
+Total Test time (real) =   4.12 sec

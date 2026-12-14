@@ -1,0 +1,163 @@
++ flags='-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fno-pie -O1 -g'
++ cmake -S . -B build/p2-asan -DCMAKE_BUILD_TYPE=Debug -DPython3_EXECUTABLE=/home/liyinan/BP_LCGCD_CProject/.venv/bin/python '-DCMAKE_C_FLAGS_DEBUG=-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fno-pie -O1 -g' '-DCMAKE_CXX_FLAGS_DEBUG=-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fno-pie -O1 -g' -DCMAKE_EXE_LINKER_FLAGS=-no-pie
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (3.1s)
+-- Generating done (0.2s)
+-- Build files have been written to: /home/liyinan/BP_LCGCD_CProject/build/p2-asan
++ cmake --build build/p2-asan --target surface_gcd_test surface_sim -j5
+-- Configuring done (0.9s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/liyinan/BP_LCGCD_CProject/build/p2-asan
+[  9%] Building C object CMakeFiles/bplcgcd_gf2.dir/src/core/gf2.c.o
+[  9%] Building C object CMakeFiles/bplcgcd_gf2.dir/src/core/systematic.c.o
+[ 13%] Linking C static library libbplcgcd_gf2.a
+[ 13%] Built target bplcgcd_gf2
+[ 36%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/viterbi.c.o
+[ 36%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/trellis.c.o
+[ 36%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/slva.c.o
+[ 36%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/local_constraints.c.o
+[ 36%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/tep.c.o
+[ 40%] Linking C static library libbplcgcd_search.a
+[ 40%] Built target bplcgcd_search
+gmake[3]: Warning: File 'CMakeFiles/bplcgcd_quantum.dir/progress.make' has modification time 16 s in the future
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[3]: Warning: File 'CMakeFiles/bplcgcd_quantum.dir/progress.make' has modification time 16 s in the future
+[ 59%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/core/quantization.c.o
+[ 59%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_soft.c.o
+[ 59%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/qbp.c.o
+[ 59%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/core/quantum.c.o
+[ 63%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/channel/quantum_channel.c.o
+[ 72%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_decoder.c.o
+[ 72%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_bounds.c.o
+[ 77%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_exact_gcd.c.o
+[ 81%] Linking C static library libbplcgcd_quantum.a
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 81%] Built target bplcgcd_quantum
+gmake[3]: Warning: File 'CMakeFiles/surface_gcd.dir/progress.make' has modification time 15 s in the future
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[3]: Warning: File 'CMakeFiles/surface_gcd.dir/progress.make' has modification time 15 s in the future
+[ 86%] Building CXX object CMakeFiles/surface_gcd.dir/src/decoders/surface_gcd.cpp.o
+[ 90%] Linking CXX static library libsurface_gcd.a
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 90%] Built target surface_gcd
+gmake[3]: Warning: File 'CMakeFiles/surface_gcd_test.dir/progress.make' has modification time 12 s in the future
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[3]: Warning: File 'CMakeFiles/surface_gcd_test.dir/progress.make' has modification time 12 s in the future
+[ 95%] Building CXX object CMakeFiles/surface_gcd_test.dir/tests/surface_gcd_test.cpp.o
+[100%] Linking CXX executable surface_gcd_test
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+[100%] Built target surface_gcd_test
+gmake[1]: Warning: File 'CMakeFiles/Makefile2' has modification time 9.4 s in the future
+gmake[2]: Warning: File 'CMakeFiles/Makefile2' has modification time 9.4 s in the future
+gmake[3]: Warning: File 'CMakeFiles/bplcgcd_gf2.dir/progress.make' has modification time 9.3 s in the future
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[3]: Warning: File 'CMakeFiles/bplcgcd_gf2.dir/progress.make' has modification time 9.3 s in the future
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 12%] Built target bplcgcd_gf2
+gmake[3]: Warning: File 'CMakeFiles/bplcgcd_search.dir/progress.make' has modification time 9.3 s in the future
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[3]: Warning: File 'CMakeFiles/bplcgcd_search.dir/progress.make' has modification time 9.3 s in the future
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 36%] Built target bplcgcd_search
+gmake[3]: Warning: File 'CMakeFiles/bplcgcd_quantum.dir/progress.make' has modification time 9.3 s in the future
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[3]: Warning: File 'CMakeFiles/bplcgcd_quantum.dir/progress.make' has modification time 9.3 s in the future
+[ 52%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_bounds.c.o
+[ 52%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_decoder.c.o
+[ 52%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/qbp.c.o
+[ 52%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/core/quantization.c.o
+[ 56%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_soft.c.o
+[ 60%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_exact_gcd.c.o
+[ 64%] Linking C static library libbplcgcd_quantum.a
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 72%] Built target bplcgcd_quantum
+gmake[3]: Warning: File 'CMakeFiles/bplcgcd_osd.dir/progress.make' has modification time 8.7 s in the future
+gmake[3]: Warning: File 'CMakeFiles/surface_gcd.dir/progress.make' has modification time 8.7 s in the future
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[3]: Warning: File 'CMakeFiles/bplcgcd_osd.dir/progress.make' has modification time 8.7 s in the future
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[3]: Warning: File 'CMakeFiles/surface_gcd.dir/progress.make' has modification time 8.7 s in the future
+[ 80%] Building CXX object CMakeFiles/bplcgcd_osd.dir/src/decoders/quantum_lcosd.cpp.o
+[ 80%] Building CXX object CMakeFiles/bplcgcd_osd.dir/src/decoders/quantum_osd.cpp.o
+[ 84%] Building CXX object CMakeFiles/surface_gcd.dir/src/decoders/surface_gcd.cpp.o
+[ 88%] Linking CXX static library libsurface_gcd.a
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 88%] Built target surface_gcd
+[ 92%] Linking CXX static library libbplcgcd_osd.a
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 92%] Built target bplcgcd_osd
+gmake[3]: Warning: File 'CMakeFiles/surface_sim.dir/progress.make' has modification time 5.3 s in the future
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[3]: Warning: File 'CMakeFiles/surface_sim.dir/progress.make' has modification time 5.3 s in the future
+[ 96%] Building CXX object CMakeFiles/surface_sim.dir/src/apps/surface_sim.cpp.o
+[100%] Linking CXX executable surface_sim
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+[100%] Built target surface_sim
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[1]: warning:  Clock skew detected.  Your build may be incomplete.
++ export ASAN_OPTIONS=detect_leaks=1:halt_on_error=1
++ ASAN_OPTIONS=detect_leaks=1:halt_on_error=1
++ export UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
++ UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
++ ctest --test-dir build/p2-asan -V -R '^surface_gcd$'
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/p2-asan
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/p2-asan/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/p2-asan/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/p2-asan/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/p2-asan/DartConfiguration.tcl
+Test project /home/liyinan/BP_LCGCD_CProject/build/p2-asan
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 29
+    Start 29: surface_gcd
+
+29: Test command: /home/liyinan/BP_LCGCD_CProject/.venv/bin/python "/home/liyinan/BP_LCGCD_CProject/tests/surface_gcd_test.py" "/home/liyinan/BP_LCGCD_CProject/build/p2-asan/surface_gcd_test"
+29: Working Directory: /home/liyinan/BP_LCGCD_CProject/build/p2-asan
+29: Test timeout computed to be: 180
+29: surface_d3 13 (6, 6)
+29: surface_d5 41 (20, 20)
+29: surface_d7 85 (42, 42)
+29: surface_d9 145 (72, 72)
+29: surface_d11 221 (110, 110)
+29: surface_d13 313 (156, 156)
+29: d=3 frames=4096 direct=343 failed=3753 candidates=495396 strip_checks=15012 PASS
+29: d=5 frames=320 direct=106 failed=214 candidates=28248 strip_checks=1070 PASS
+29: d=7 frames=320 direct=59 failed=261 candidates=34452 strip_checks=1305 PASS
+29: d=9 frames=320 direct=30 failed=290 candidates=38280 strip_checks=1450 PASS
+29: d=11 frames=320 direct=10 failed=310 candidates=40920 strip_checks=1550 PASS
+29: d=13 frames=320 direct=5 failed=315 candidates=41580 strip_checks=1575 PASS
+29: online GE=0 wrapped allocations=0 BP calls=5696
+1/1 Test #29: surface_gcd ......................   Passed    6.11 sec
+
+The following tests passed:
+	surface_gcd
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   6.11 sec
++ for stage in A B C
++ build/p2-asan/surface_sim build/p2/surface_d13/hx.txt build/p2/surface_d13/hz.txt .1 0 32 5423 A 0
+d=13 bp=32 failed=31 checked_prefix=1536 status=PASS
++ for stage in A B C
++ build/p2-asan/surface_sim build/p2/surface_d13/hx.txt build/p2/surface_d13/hz.txt .1 0 32 5423 B 0
+d=13 bp=32 failed=31 checked_prefix=3072 status=PASS
++ for stage in A B C
++ build/p2-asan/surface_sim build/p2/surface_d13/hx.txt build/p2/surface_d13/hz.txt .1 0 32 5423 C 0
+d=13 bp=32 failed=31 checked_prefix=1536 status=PASS
++ echo PASS
+PASS

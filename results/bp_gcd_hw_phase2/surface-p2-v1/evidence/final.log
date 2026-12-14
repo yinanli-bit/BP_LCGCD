@@ -1,0 +1,156 @@
++ .venv/bin/python tools/hw_p2/verify.py results/bp_gcd_hw_phase2/surface-p2-v1
+PASS storage, matrices, archive index 165 raw files
+PASS pilot points 4 rows 104 pairs 1300 BP 6000 fail 5238 cover6/early6 pairs 0
+PASS screen points 5 rows 205 pairs 4100 BP 15000 fail 13036 cover6/early6 pairs 0
+PASS A points 6 rows 276 pairs 6210 BP 100000 fail 75885 cover6/early6 pairs 0
+PASS tune points 4 rows 140 pairs 2380 BP 16000 fail 13484 cover6/early6 pairs 0
+PASS B points 20 rows 620 pairs 9300 BP 320000 fail 160515 cover6/early6 pairs 160515
+PASS validation points 6 rows 186 pairs 2790 BP 100000 fail 80691 cover6/early6 pairs 80691
+PASS C points 5 rows 115 pairs 1265 BP 60000 fail 52619 cover6/early6 pairs 0
+PASS 12 high-resolution PNG and 12 vector PDF
+PASS deterministic case selection and paired outcomes
++ .venv/bin/python tools/hw_p2/summarize.py results/bp_gcd_hw_phase2/surface-p2-v1 pilot screen A tune B validation C --check
+pilot summary 104
+pilot histograms 15859
+pilot paired 1300
+pilot PASS identical CSVs
+screen summary 205
+screen histograms 35903
+screen paired 4100
+screen PASS identical CSVs
+P1 paired replay PASS 9 0.1 20000
+P1 paired replay PASS 7 0.1 20000
+P1 paired replay PASS 5 0.1 20000
+P1 paired replay PASS 9 0.05 20000
+A summary 276
+A histograms 52613
+A paired 6210
+A PASS identical CSVs
+tune summary 140
+tune histograms 11555
+tune paired 2380
+tune PASS identical CSVs
+P1 paired replay PASS 9 0.07 20000
+P1 paired replay PASS 7 0.07 20000
+P1 paired replay PASS 5 0.07 20000
+P1 paired replay PASS 9 0.05 20000
+P1 paired replay PASS 7 0.05 20000
+P1 paired replay PASS 5 0.05 20000
+P1 paired replay PASS 9 0.03 20000
+P1 paired replay PASS 7 0.03 20000
+P1 paired replay PASS 5 0.03 20000
+A same-frame LC replay PASS 13 10 10000
+A same-frame LC replay PASS 11 10 10000
+P1 paired replay PASS 9 0.1 20000
+P1 paired replay PASS 7 0.1 20000
+P1 paired replay PASS 5 0.1 20000
+B summary 620
+B histograms 62728
+B paired 9300
+B PASS identical CSVs
+validation summary 186
+validation histograms 24586
+validation paired 2790
+validation PASS identical CSVs
+C summary 115
+C histograms 13711
+C paired 1265
+C PASS identical CSVs
++ .venv/bin/python tools/hw_p2/plot.py results/bp_gcd_hw_phase2/surface-p2-v1 --out build/p2/final-plots
+01_decoders
+02_scaling
+03_work
+04_tradeoff
+05_positions
+06_failures
+07_coverage
+08_ablation
+09_parameters
+10_multibase
+12_budget
+11_hardware
++ diff -qr build/p2/final-plots results/bp_gcd_hw_phase2/surface-p2-v1/figures
++ .venv/bin/python tools/hw_p2/run.py build/p2/reproduce pilot --build build/p2-final --jobs 4
+d5_p10_f00000 exit 0
+d9_p10_f00000 exit 0
+d11_p10_f00000 exit 0
+d13_p10_f00000 exit 0
++ .venv/bin/python tools/hw_p2/summarize.py build/p2/reproduce pilot
+pilot summary 104
+pilot histograms 15859
+pilot paired 1300
++ for f in summary.csv histograms.csv paired.csv
++ cmp build/p2/reproduce/pilot/summary.csv results/bp_gcd_hw_phase2/surface-p2-v1/pilot/summary.csv
++ for f in summary.csv histograms.csv paired.csv
++ cmp build/p2/reproduce/pilot/histograms.csv results/bp_gcd_hw_phase2/surface-p2-v1/pilot/histograms.csv
++ for f in summary.csv histograms.csv paired.csv
++ cmp build/p2/reproduce/pilot/paired.csv results/bp_gcd_hw_phase2/surface-p2-v1/pilot/paired.csv
++ ctest --test-dir build/p2-final --output-on-failure -j4
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/p2-final
+Test project /home/liyinan/BP_LCGCD_CProject/build/p2-final
+      Start 26: quantum_sim_cli
+      Start 23: quantum_surface
+      Start 25: quantization_plot
+      Start 24: quantum_plot
+ 1/29 Test #24: quantum_plot .....................   Passed    3.21 sec
+      Start 29: surface_gcd
+ 2/29 Test #25: quantization_plot ................   Passed    3.62 sec
+      Start 20: quantum_lcosd
+ 3/29 Test #23: quantum_surface ..................   Passed    3.71 sec
+      Start  8: lcgcd_oracle
+ 4/29 Test #26: quantum_sim_cli ..................   Passed    3.96 sec
+      Start 18: quantum_decoder
+ 5/29 Test #20: quantum_lcosd ....................   Passed    0.73 sec
+      Start 22: qldpc_generator
+ 6/29 Test #18: quantum_decoder ..................   Passed    0.40 sec
+      Start 27: quantum_exact
+ 7/29 Test  #8: lcgcd_oracle .....................   Passed    0.65 sec
+      Start 28: quantum_exact_sim_cli
+ 8/29 Test #28: quantum_exact_sim_cli ............   Passed    0.05 sec
+      Start 19: quantum_osd
+ 9/29 Test #19: quantum_osd ......................   Passed    0.05 sec
+      Start 17: qbp
+10/29 Test #17: qbp ..............................   Passed    0.01 sec
+      Start 21: quantum_multi_alpha
+11/29 Test #21: quantum_multi_alpha ..............   Passed    0.01 sec
+      Start  7: lcgcd
+12/29 Test #27: quantum_exact ....................   Passed    0.12 sec
+      Start  1: quantization
+13/29 Test  #7: lcgcd ............................   Passed    0.01 sec
+      Start  4: decoder
+14/29 Test  #1: quantization .....................   Passed    0.00 sec
+      Start 15: slva
+15/29 Test  #4: decoder ..........................   Passed    0.00 sec
+      Start  6: gcd
+16/29 Test  #6: gcd ..............................   Passed    0.00 sec
+      Start 11: simulation_pair
+17/29 Test #15: slva .............................   Passed    0.01 sec
+      Start  3: systematic
+18/29 Test  #3: systematic .......................   Passed    0.00 sec
+      Start  2: gf2
+19/29 Test  #2: gf2 ..............................   Passed    0.00 sec
+      Start  5: tep
+20/29 Test  #5: tep ..............................   Passed    0.00 sec
+      Start  9: channel
+21/29 Test #11: simulation_pair ..................   Passed    0.02 sec
+      Start 10: simulation
+22/29 Test  #9: channel ..........................   Passed    0.00 sec
+      Start 14: viterbi
+23/29 Test #10: simulation .......................   Passed    0.00 sec
+      Start 13: trellis
+24/29 Test #14: viterbi ..........................   Passed    0.00 sec
+      Start 16: quantum
+25/29 Test #13: trellis ..........................   Passed    0.00 sec
+      Start 12: local_constraints
+26/29 Test #16: quantum ..........................   Passed    0.00 sec
+27/29 Test #12: local_constraints ................   Passed    0.00 sec
+28/29 Test #22: qldpc_generator ..................   Passed    0.22 sec
+29/29 Test #29: surface_gcd ......................   Passed    1.75 sec
+
+100% tests passed, 0 tests failed out of 29
+
+Total Test time (real) =   4.98 sec
++ sha256sum -c --quiet results/bp_gcd_hw_phase1/surface-baseline-v1/evidence/checksums.sha256
++ git diff --exit-code -- results/bp_gcd_hw_phase1/surface-baseline-v1 src/decoders/quantum_exact_gcd.c src/apps/quantum_exact_sim.cpp src/search/tep.c
++ echo PASS
+PASS

@@ -1,0 +1,41 @@
+[ 12%] Built target bplcgcd_gf2
+[ 36%] Built target bplcgcd_search
+[ 72%] Built target bplcgcd_quantum
+[ 80%] Building CXX object CMakeFiles/surface_gcd.dir/src/decoders/surface_gcd.cpp.o
+[ 88%] Built target bplcgcd_osd
+In file included from /home/liyinan/BP_LCGCD_CProject/include/bplcgcd/surface_gcd.hpp:5,
+                 from /home/liyinan/BP_LCGCD_CProject/src/decoders/surface_gcd.cpp:1:
+In member function ‘constexpr std::array<_Tp, _Nm>::value_type& std::array<_Tp, _Nm>::operator[](size_type) [with _Tp = int; long unsigned int _Nm = 4]’,
+    inlined from ‘surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)> [with auto:2 = surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)>&]’ at /home/liyinan/BP_LCGCD_CProject/src/decoders/surface_gcd.cpp:275:23,
+    inlined from ‘surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)> [with auto:2 = surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)>&]’ at /home/liyinan/BP_LCGCD_CProject/src/decoders/surface_gcd.cpp:276:17,
+    inlined from ‘surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)> [with auto:2 = surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)>&]’ at /home/liyinan/BP_LCGCD_CProject/src/decoders/surface_gcd.cpp:276:17,
+    inlined from ‘surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)> [with auto:2 = surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)>&]’ at /home/liyinan/BP_LCGCD_CProject/src/decoders/surface_gcd.cpp:276:17,
+    inlined from ‘surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)> [with auto:2 = surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)>&]’ at /home/liyinan/BP_LCGCD_CProject/src/decoders/surface_gcd.cpp:276:17,
+    inlined from ‘surface::Schedule::Schedule(surface::Order, int, int, int)’ at /home/liyinan/BP_LCGCD_CProject/src/decoders/surface_gcd.cpp:279:13:
+/usr/include/c++/13/array:203:24: warning: array subscript 4 is above array bounds of ‘std::__array_traits<int, 4>::_Type’ {aka ‘int [4]’} [-Warray-bounds=]
+  203 |         return _M_elems[__n];
+      |                ~~~~~~~~^
+/usr/include/c++/13/array: In constructor ‘surface::Schedule::Schedule(surface::Order, int, int, int)’:
+/usr/include/c++/13/array:109:55: note: while referencing ‘std::array<int, 4>::_M_elems’
+  109 |       typename __array_traits<_Tp, _Nm>::_Type        _M_elems;
+      |                                                       ^~~~~~~~
+In member function ‘constexpr std::array<_Tp, _Nm>::value_type& std::array<_Tp, _Nm>::operator[](size_type) [with _Tp = int; long unsigned int _Nm = 4]’,
+    inlined from ‘surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)> [with auto:2 = surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)>&]’ at /home/liyinan/BP_LCGCD_CProject/src/decoders/surface_gcd.cpp:275:23,
+    inlined from ‘surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)> [with auto:2 = surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)>&]’ at /home/liyinan/BP_LCGCD_CProject/src/decoders/surface_gcd.cpp:276:17,
+    inlined from ‘surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)> [with auto:2 = surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)>&]’ at /home/liyinan/BP_LCGCD_CProject/src/decoders/surface_gcd.cpp:276:17,
+    inlined from ‘surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)> [with auto:2 = surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)>&]’ at /home/liyinan/BP_LCGCD_CProject/src/decoders/surface_gcd.cpp:276:17,
+    inlined from ‘surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)> [with auto:2 = surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)>&]’ at /home/liyinan/BP_LCGCD_CProject/src/decoders/surface_gcd.cpp:276:17,
+    inlined from ‘surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)> [with auto:2 = surface::Schedule::Schedule(surface::Order, int, int, int)::<lambda(auto:2&&, int, int, int, unsigned int)>&]’ at /home/liyinan/BP_LCGCD_CProject/src/decoders/surface_gcd.cpp:276:17,
+    inlined from ‘surface::Schedule::Schedule(surface::Order, int, int, int)’ at /home/liyinan/BP_LCGCD_CProject/src/decoders/surface_gcd.cpp:279:13:
+/usr/include/c++/13/array:203:24: warning: array subscript 5 is above array bounds of ‘std::__array_traits<int, 4>::_Type’ {aka ‘int [4]’} [-Warray-bounds=]
+  203 |         return _M_elems[__n];
+      |                ~~~~~~~~^
+/usr/include/c++/13/array: In constructor ‘surface::Schedule::Schedule(surface::Order, int, int, int)’:
+/usr/include/c++/13/array:109:55: note: while referencing ‘std::array<int, 4>::_M_elems’
+  109 |       typename __array_traits<_Tp, _Nm>::_Type        _M_elems;
+      |                                                       ^~~~~~~~
+[ 92%] Linking CXX static library libsurface_gcd.a
+[ 92%] Built target surface_gcd
+[ 96%] Building CXX object CMakeFiles/surface_sim.dir/src/apps/surface_sim.cpp.o
+[100%] Linking CXX executable surface_sim
+[100%] Built target surface_sim

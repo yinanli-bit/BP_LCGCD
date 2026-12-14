@@ -1,0 +1,7 @@
+P1 paired replay PASS 9 0.1 20000
+P1 paired replay PASS 7 0.1 20000
+P1 paired replay PASS 5 0.1 20000
+P1 paired replay PASS 9 0.05 20000
+A summary 276
+A histograms 52613
+A paired 6210

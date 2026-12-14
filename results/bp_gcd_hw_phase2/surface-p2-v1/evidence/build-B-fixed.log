@@ -1,0 +1,33 @@
+[  4%] Building C object CMakeFiles/bplcgcd_gf2.dir/src/core/gf2.c.o
+[  8%] Building C object CMakeFiles/bplcgcd_gf2.dir/src/core/systematic.c.o
+[ 12%] Linking C static library libbplcgcd_gf2.a
+[ 12%] Built target bplcgcd_gf2
+[ 28%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/viterbi.c.o
+[ 28%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/tep.c.o
+[ 28%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/slva.c.o
+[ 28%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/trellis.c.o
+[ 32%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/local_constraints.c.o
+[ 36%] Linking C static library libbplcgcd_search.a
+[ 36%] Built target bplcgcd_search
+[ 44%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/channel/quantum_channel.c.o
+[ 44%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_soft.c.o
+[ 48%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/core/quantum.c.o
+[ 56%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_decoder.c.o
+[ 56%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/core/quantization.c.o
+[ 60%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/qbp.c.o
+[ 64%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_bounds.c.o
+[ 68%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_exact_gcd.c.o
+[ 72%] Linking C static library libbplcgcd_quantum.a
+[ 72%] Built target bplcgcd_quantum
+[ 84%] Building CXX object CMakeFiles/surface_gcd.dir/src/decoders/surface_gcd.cpp.o
+[ 84%] Building CXX object CMakeFiles/bplcgcd_osd.dir/src/decoders/quantum_lcosd.cpp.o
+[ 84%] Building CXX object CMakeFiles/bplcgcd_osd.dir/src/decoders/quantum_osd.cpp.o
+[ 88%] Linking CXX static library libsurface_gcd.a
+[ 88%] Built target surface_gcd
+[ 92%] Linking CXX static library libbplcgcd_osd.a
+[ 92%] Built target bplcgcd_osd
+gmake[3]: Warning: File 'libbplcgcd_quantum.a' has modification time 14 s in the future
+[ 96%] Building CXX object CMakeFiles/surface_sim.dir/src/apps/surface_sim.cpp.o
+[100%] Linking CXX executable surface_sim
+gmake[3]: warning:  Clock skew detected.  Your build may be incomplete.
+[100%] Built target surface_sim

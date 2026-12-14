@@ -12,6 +12,7 @@
 # Simulation results
 /results/*
 !/results/bp_gcd_hw_phase1/
+!/results/bp_gcd_hw_phase2/
 
 
 # Build files

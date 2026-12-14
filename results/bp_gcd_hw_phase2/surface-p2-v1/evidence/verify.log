@@ -1,0 +1,10 @@
+PASS storage, matrices, archive index 165 raw files
+PASS pilot points 4 rows 104 pairs 1300 BP 6000 fail 5238 cover6/early6 pairs 0
+PASS screen points 5 rows 205 pairs 4100 BP 15000 fail 13036 cover6/early6 pairs 0
+PASS A points 6 rows 276 pairs 6210 BP 100000 fail 75885 cover6/early6 pairs 0
+PASS tune points 4 rows 140 pairs 2380 BP 16000 fail 13484 cover6/early6 pairs 0
+PASS B points 20 rows 620 pairs 9300 BP 320000 fail 160515 cover6/early6 pairs 160515
+PASS validation points 6 rows 186 pairs 2790 BP 100000 fail 80691 cover6/early6 pairs 80691
+PASS C points 5 rows 115 pairs 1265 BP 60000 fail 52619 cover6/early6 pairs 0
+PASS 12 high-resolution PNG and 12 vector PDF
+PASS deterministic case selection and paired outcomes

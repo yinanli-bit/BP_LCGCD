@@ -110,7 +110,7 @@ def surface_code(distance):
     return hp(repetition, transpose(repetition))
 
 
-SURFACE_CODES = {f"surface_d{d}": d for d in (3, 5, 7, 9)}
+SURFACE_CODES = {f"surface_d{d}": d for d in (3, 5, 7, 9, 11, 13)}
 
 
 # Appendix B: only the original polynomial parameters, never binary matrices.
@@ -258,7 +258,7 @@ def save_stabilizers(directory, hx, hz):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--code", required=True, choices=[*TABLE1, *SURFACE_CODES, "all", "surface"],
-                        help="Appendix B code, all 11 codes, or surface (all d=3/5/7/9)")
+                        help="Appendix B code, all 11 codes, or surface (all d=3/5/7/9/11/13)")
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[1] / "assets" / "quantum"
     names = TABLE1 if args.code == "all" else SURFACE_CODES if args.code == "surface" else [args.code]
