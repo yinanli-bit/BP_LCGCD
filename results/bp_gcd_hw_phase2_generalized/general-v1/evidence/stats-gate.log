@@ -1,0 +1,7 @@
+gate u5 10 12000 8 PASS
+gate u7 10 12000 8 PASS
+gate u9 10 12000 8 PASS
+gate r5 10 12000 7 PASS
+gate r7 10 12000 7 PASS
+gate r9 10 12000 7 PASS
+gate gross 10 12000 7 PASS

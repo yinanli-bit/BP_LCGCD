@@ -1,0 +1,41 @@
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/p2g
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/p2g/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/p2g/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/p2g/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/p2g/DartConfiguration.tcl
+Test project /home/liyinan/BP_LCGCD_CProject/build/p2g
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 30
+    Start 30: css_gcd
+
+30: Test command: /home/liyinan/BP_LCGCD_CProject/.venv/bin/python "/home/liyinan/BP_LCGCD_CProject/tests/css_gcd_test.py" "/home/liyinan/BP_LCGCD_CProject/build/p2g/css_gcd_test"
+30: Working Directory: /home/liyinan/BP_LCGCD_CProject/build/p2g
+30: Test timeout computed to be: 180
+30: u5 41 1 5 20 20 PASS
+30: u7 85 1 7 42 42 PASS
+30: u9 145 1 9 72 72 PASS
+30: r5 25 1 5 12 12 PASS
+30: r7 49 1 7 24 24 PASS
+30: r9 81 1 9 40 40 PASS
+30: gross 144 12 12 66 66 PASS
+30: n=41 direct=40 failed=88 full_words_checked=50688 PASS
+30: n=85 direct=24 failed=104 full_words_checked=59904 PASS
+30: n=145 direct=15 failed=113 full_words_checked=65088 PASS
+30: n=25 direct=66 failed=62 full_words_checked=35712 PASS
+30: n=49 direct=34 failed=94 full_words_checked=54144 PASS
+30: n=81 direct=17 failed=111 full_words_checked=63936 PASS
+30: n=144 direct=75 failed=53 full_words_checked=30528 PASS
+30: bounded calls=896 GE=0 wrapped allocations=0
+1/1 Test #30: css_gcd ..........................   Passed    2.37 sec
+
+The following tests passed:
+	css_gcd
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   2.44 sec

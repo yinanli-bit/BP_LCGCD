@@ -1,0 +1,12 @@
+pilot u9 10 1500 22 PASS
+pilot r9 10 1500 21 PASS
+pilot gross 10 1500 21 PASS
+screen u9 10 4000 35 PASS
+screen r9 10 4000 34 PASS
+screen gross 10 4000 34 PASS
+tune u9 10 4000 36 PASS
+tune r9 10 4000 35 PASS
+tune gross 10 4000 35 PASS
+ablation u9 10 10000 50 PASS
+ablation r9 10 10000 49 PASS
+ablation gross 10 10000 49 PASS

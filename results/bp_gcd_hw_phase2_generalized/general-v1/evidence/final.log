@@ -1,0 +1,148 @@
++ build/p2/style/bin/ruff check tools/hw_p2g tests/css_gcd_test.py
+All checks passed!
++ .venv/bin/python tools/hw_p2g/verify.py results/bp_gcd_hw_phase2_generalized/general-v1
+u5 41 1 5 20 20 PASS
+u7 85 1 7 42 42 PASS
+u9 145 1 9 72 72 PASS
+r5 25 1 5 12 12 PASS
+r7 49 1 7 24 24 PASS
+r9 81 1 9 40 40 PASS
+gross 144 12 12 66 66 PASS
+pilot u9 10 1500 22 PASS
+pilot r9 10 1500 21 PASS
+pilot gross 10 1500 21 PASS
+screen u9 10 4000 35 PASS
+screen r9 10 4000 34 PASS
+screen gross 10 4000 34 PASS
+tune u9 10 4000 36 PASS
+tune r9 10 4000 35 PASS
+tune gross 10 4000 35 PASS
+ablation u9 10 10000 50 PASS
+ablation r9 10 10000 49 PASS
+ablation gross 10 10000 49 PASS
+main u5 10 20000 37 PASS
+main u7 10 20000 37 PASS
+main u9 10 20000 37 PASS
+main r5 10 12000 36 PASS
+main r7 10 12000 36 PASS
+main r9 10 12000 36 PASS
+main gross 10 12000 36 PASS
+main u5 7 20000 37 PASS
+main u7 7 20000 37 PASS
+main u9 7 20000 37 PASS
+main r5 7 12000 36 PASS
+main r7 7 12000 36 PASS
+main r9 7 12000 36 PASS
+main gross 7 12000 36 PASS
+main u5 5 20000 37 PASS
+main u7 5 20000 37 PASS
+main u9 5 20000 37 PASS
+main r5 5 12000 36 PASS
+main r7 5 12000 36 PASS
+main r9 5 12000 36 PASS
+main gross 5 12000 36 PASS
+holdout u5 10 12000 21 PASS
+holdout u7 10 12000 21 PASS
+holdout u9 10 12000 21 PASS
+holdout r5 10 12000 20 PASS
+holdout r7 10 12000 20 PASS
+holdout r9 10 12000 20 PASS
+holdout gross 10 12000 20 PASS
+history u9 10 4000 36 PASS
+history r9 10 4000 35 PASS
+history gross 10 4000 35 PASS
+gate u5 10 12000 8 PASS
+gate u7 10 12000 8 PASS
+gate u9 10 12000 8 PASS
+gate r5 10 12000 7 PASS
+gate r7 10 12000 7 PASS
+gate r9 10 12000 7 PASS
+gate gross 10 12000 7 PASS
+PASS 336 hardware scenarios, gate/holdout agreement on 58916 postprocess frames
+PASS 11 PNG/PDF pairs, matrices, paired marginals, raw cases
+PASS 50 points 567 shards 562500 BP calls including same-frame replays
++ .venv/bin/python tools/hw_p2g/plot.py results/bp_gcd_hw_phase2_generalized/general-v1 --out build/p2g/redrawn
+01_ler
+02_replication
+03_failures
+04_constraints
+05_bases
+06_budget
+07_search
+08_gating
+09_positions
+10_hardware
+11_scores
++ diff -qr results/bp_gcd_hw_phase2_generalized/general-v1/figures build/p2g/redrawn
++ ctest --test-dir build/p2g-final -j4 --output-on-failure
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/p2g-final
+Test project /home/liyinan/BP_LCGCD_CProject/build/p2g-final
+      Start 23: quantum_surface
+      Start 26: quantum_sim_cli
+      Start 24: quantum_plot
+      Start 25: quantization_plot
+ 1/30 Test #24: quantum_plot .....................   Passed    5.35 sec
+      Start 29: surface_gcd
+ 2/30 Test #25: quantization_plot ................   Passed    6.05 sec
+      Start 30: css_gcd
+ 3/30 Test #23: quantum_surface ..................   Passed    6.80 sec
+      Start 20: quantum_lcosd
+ 4/30 Test #26: quantum_sim_cli ..................   Passed    7.34 sec
+      Start  8: lcgcd_oracle
+ 5/30 Test #20: quantum_lcosd ....................   Passed    1.29 sec
+      Start 18: quantum_decoder
+ 6/30 Test  #8: lcgcd_oracle .....................   Passed    1.03 sec
+      Start 22: qldpc_generator
+ 7/30 Test #29: surface_gcd ......................   Passed    3.28 sec
+      Start 27: quantum_exact
+ 8/30 Test #18: quantum_decoder ..................   Passed    0.69 sec
+      Start 19: quantum_osd
+ 9/30 Test #22: qldpc_generator ..................   Passed    0.43 sec
+      Start 28: quantum_exact_sim_cli
+10/30 Test #27: quantum_exact ....................   Passed    0.22 sec
+      Start 17: qbp
+11/30 Test #28: quantum_exact_sim_cli ............   Passed    0.07 sec
+      Start 11: simulation_pair
+12/30 Test #19: quantum_osd ......................   Passed    0.09 sec
+      Start 21: quantum_multi_alpha
+13/30 Test #17: qbp ..............................   Passed    0.02 sec
+      Start 15: slva
+14/30 Test #11: simulation_pair ..................   Passed    0.01 sec
+      Start  5: tep
+15/30 Test #21: quantum_multi_alpha ..............   Passed    0.01 sec
+      Start 10: simulation
+16/30 Test  #5: tep ..............................   Passed    0.01 sec
+      Start  2: gf2
+17/30 Test #15: slva .............................   Passed    0.01 sec
+      Start  3: systematic
+18/30 Test #10: simulation .......................   Passed    0.01 sec
+      Start  9: channel
+19/30 Test  #2: gf2 ..............................   Passed    0.01 sec
+      Start  1: quantization
+20/30 Test  #3: systematic .......................   Passed    0.01 sec
+      Start 12: local_constraints
+21/30 Test  #9: channel ..........................   Passed    0.01 sec
+      Start  6: gcd
+22/30 Test  #1: quantization .....................   Passed    0.01 sec
+      Start  4: decoder
+23/30 Test #12: local_constraints ................   Passed    0.01 sec
+      Start 16: quantum
+24/30 Test  #6: gcd ..............................   Passed    0.01 sec
+      Start 14: viterbi
+25/30 Test  #4: decoder ..........................   Passed    0.01 sec
+      Start  7: lcgcd
+26/30 Test #16: quantum ..........................   Passed    0.01 sec
+      Start 13: trellis
+27/30 Test #14: viterbi ..........................   Passed    0.01 sec
+28/30 Test  #7: lcgcd ............................   Passed    0.01 sec
+29/30 Test #13: trellis ..........................   Passed    0.00 sec
+30/30 Test #30: css_gcd ..........................   Passed    3.17 sec
+
+100% tests passed, 0 tests failed out of 30
+
+Total Test time (real) =   9.24 sec
++ sha256sum --check --quiet results/bp_gcd_hw_phase1/surface-baseline-v1/evidence/checksums.sha256
++ sha256sum --check --quiet results/bp_gcd_hw_phase2/surface-p2-v1/evidence/checksums.sha256
++ git diff --exit-code HEAD -- results/bp_gcd_hw_phase1/surface-baseline-v1 results/bp_gcd_hw_phase2/surface-p2-v1 docs/hw_p1_surface docs/hw_p2_surface src/decoders/quantum_exact_gcd.c src/decoders/surface_gcd.cpp src/decoders/qbp.c
++ echo PASS
+PASS

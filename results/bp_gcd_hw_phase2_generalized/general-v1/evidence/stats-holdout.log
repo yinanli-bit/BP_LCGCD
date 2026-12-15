@@ -1,0 +1,7 @@
+holdout u5 10 12000 21 PASS
+holdout u7 10 12000 21 PASS
+holdout u9 10 12000 21 PASS
+holdout r5 10 12000 20 PASS
+holdout r7 10 12000 20 PASS
+holdout r9 10 12000 20 PASS
+holdout gross 10 12000 20 PASS

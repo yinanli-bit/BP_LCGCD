@@ -13,6 +13,8 @@
 /results/*
 !/results/bp_gcd_hw_phase1/
 !/results/bp_gcd_hw_phase2/
+!/results/bp_gcd_hw_phase2_generalized/
+/results/bp_gcd_hw_phase2_generalized/*/local/
 
 
 # Build files

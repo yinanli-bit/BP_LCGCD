@@ -1,0 +1,58 @@
++ ctest --test-dir build/p2g-asan -V -R '^css_gcd$'
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/p2g-asan
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/p2g-asan/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/p2g-asan/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/p2g-asan/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/p2g-asan/DartConfiguration.tcl
+Test project /home/liyinan/BP_LCGCD_CProject/build/p2g-asan
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 30
+    Start 30: css_gcd
+
+30: Test command: /home/liyinan/BP_LCGCD_CProject/.venv/bin/python "/home/liyinan/BP_LCGCD_CProject/tests/css_gcd_test.py" "/home/liyinan/BP_LCGCD_CProject/build/p2g-asan/css_gcd_test"
+30: Working Directory: /home/liyinan/BP_LCGCD_CProject/build/p2g-asan
+30: Test timeout computed to be: 180
+30: u5 41 1 5 20 20 PASS
+30: u7 85 1 7 42 42 PASS
+30: u9 145 1 9 72 72 PASS
+30: r5 25 1 5 12 12 PASS
+30: r7 49 1 7 24 24 PASS
+30: r9 81 1 9 40 40 PASS
+30: gross 144 12 12 66 66 PASS
+30: n=41 direct=40 failed=88 full_words_checked=50688 PASS
+30: n=85 direct=24 failed=104 full_words_checked=59904 PASS
+30: n=145 direct=15 failed=113 full_words_checked=65088 PASS
+30: n=25 direct=66 failed=62 full_words_checked=35712 PASS
+30: n=49 direct=34 failed=94 full_words_checked=54144 PASS
+30: n=81 direct=17 failed=111 full_words_checked=63936 PASS
+30: n=144 direct=75 failed=53 full_words_checked=30528 PASS
+30: bounded calls=966 GE=0 wrapped allocations=0
+1/1 Test #30: css_gcd ..........................   Passed   11.20 sec
+
+The following tests passed:
+	css_gcd
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =  11.20 sec
++ for stage in main gate history ablation
++ build/p2g-asan/css_sim build/p2g/gross/hx.txt build/p2g/gross/hz.txt .10 0 20 666 main 0 1
+n=144 frames=20 failed=8 prefixes=384 PASS
++ for stage in main gate history ablation
++ build/p2g-asan/css_sim build/p2g/gross/hx.txt build/p2g/gross/hz.txt .10 0 20 666 gate 0 1
+n=144 frames=20 failed=8 prefixes=384 PASS
++ for stage in main gate history ablation
++ build/p2g-asan/css_sim build/p2g/gross/hx.txt build/p2g/gross/hz.txt .10 0 20 666 history 0 1
+n=144 frames=20 failed=8 prefixes=384 PASS
++ for stage in main gate history ablation
++ build/p2g-asan/css_sim build/p2g/gross/hx.txt build/p2g/gross/hz.txt .10 0 20 666 ablation 0 1
+n=144 frames=20 failed=8 prefixes=384 PASS
++ build/p2g-asan/css_sim build/p2g/u9/hx.txt build/p2g/u9/hz.txt .10 0 20 666 main 1 0
+n=145 frames=20 failed=20 prefixes=384 PASS
++ build/p2g-asan/css_sim build/p2g/r5/hx.txt build/p2g/r5/hz.txt .10 0 20 666 holdout 0 0
+n=25 frames=20 failed=14 prefixes=384 PASS

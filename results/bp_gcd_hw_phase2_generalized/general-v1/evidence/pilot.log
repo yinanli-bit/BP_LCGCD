@@ -1,0 +1,16 @@
+u5 41 1 5 20 20 PASS
+u7 85 1 7 42 42 PASS
+u9 145 1 9 72 72 PASS
+r5 25 1 5 12 12 PASS
+r7 49 1 7 24 24 PASS
+r9 81 1 9 40 40 PASS
+gross 144 12 12 66 66 PASS
+r9_10_00500.csv.gz 0 n=81 frames=500 failed=420 prefixes=384 PASS
+r9_10_00000.csv.gz 0 n=81 frames=500 failed=443 prefixes=384 PASS
+r9_10_01000.csv.gz 0 n=81 frames=500 failed=433 prefixes=384 PASS
+gross_10_00500.csv.gz 0 n=144 frames=500 failed=189 prefixes=384 PASS
+gross_10_00000.csv.gz 0 n=144 frames=500 failed=201 prefixes=384 PASS
+gross_10_01000.csv.gz 0 n=144 frames=500 failed=209 prefixes=384 PASS
+u9_10_01000.csv.gz 0 n=145 frames=500 failed=460 prefixes=384 PASS
+u9_10_00000.csv.gz 0 n=145 frames=500 failed=467 prefixes=384 PASS
+u9_10_00500.csv.gz 0 n=145 frames=500 failed=467 prefixes=384 PASS

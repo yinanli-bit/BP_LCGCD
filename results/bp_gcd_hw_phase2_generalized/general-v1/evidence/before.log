@@ -1,0 +1,155 @@
+1ede303b51311c73bea11d949238bacc02d872cc
+ d3429964cd4ffe1abfc041c6ec8b8425cb174f40 third_party/ldpc (heads/main)
+x86_64
+c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+cmake version 3.28.3
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+Python 3.12.3
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+numpy==2.5.5
+packaging==26.4
+pillow==13.0.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+tzdata==2026.6
+P1-R and P2 archives PASS
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (7.2s)
+-- Generating done (0.3s)
+-- Build files have been written to: /home/liyinan/BP_LCGCD_CProject/build/p2g
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 23 s in the future
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 23 s in the future
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 23 s in the future
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 22 s in the future
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 22 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 22 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 22 s in the future
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 22 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 22 s in the future
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 22 s in the future
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 22 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 21 s in the future
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 21 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 21 s in the future
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 21 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 21 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 21 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 20 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 20 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 19 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 19 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 17 s in the future
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 15 s in the future
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 15 s in the future
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 15 s in the future
+gmake[2]: Warning: File 'libbplcgcd_gf2.a' has modification time 15 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/p2g
+Test project /home/liyinan/BP_LCGCD_CProject/build/p2g
+      Start  1: quantization
+      Start  2: gf2
+      Start  3: systematic
+      Start  4: decoder
+ 1/29 Test  #1: quantization .....................   Passed    0.01 sec
+      Start  5: tep
+ 2/29 Test  #2: gf2 ..............................   Passed    0.01 sec
+      Start  6: gcd
+ 3/29 Test  #3: systematic .......................   Passed    0.01 sec
+      Start  7: lcgcd
+ 4/29 Test  #4: decoder ..........................   Passed    0.01 sec
+      Start  8: lcgcd_oracle
+ 5/29 Test  #5: tep ..............................   Passed    0.01 sec
+      Start  9: channel
+ 6/29 Test  #6: gcd ..............................   Passed    0.01 sec
+      Start 10: simulation
+ 7/29 Test  #7: lcgcd ............................   Passed    0.01 sec
+      Start 11: simulation_pair
+ 8/29 Test  #9: channel ..........................   Passed    0.01 sec
+      Start 12: local_constraints
+ 9/29 Test #10: simulation .......................   Passed    0.01 sec
+      Start 13: trellis
+10/29 Test #12: local_constraints ................   Passed    0.01 sec
+      Start 14: viterbi
+11/29 Test #11: simulation_pair ..................   Passed    0.02 sec
+      Start 15: slva
+12/29 Test #13: trellis ..........................   Passed    0.01 sec
+      Start 16: quantum
+13/29 Test #14: viterbi ..........................   Passed    0.01 sec
+      Start 17: qbp
+14/29 Test #16: quantum ..........................   Passed    0.01 sec
+      Start 18: quantum_decoder
+15/29 Test #15: slva .............................   Passed    0.01 sec
+      Start 19: quantum_osd
+16/29 Test #17: qbp ..............................   Passed    0.02 sec
+      Start 20: quantum_lcosd
+17/29 Test #19: quantum_osd ......................   Passed    0.10 sec
+      Start 21: quantum_multi_alpha
+18/29 Test #21: quantum_multi_alpha ..............   Passed    0.01 sec
+      Start 22: qldpc_generator
+19/29 Test #22: qldpc_generator ..................   Passed    0.39 sec
+      Start 23: quantum_surface
+20/29 Test #18: quantum_decoder ..................   Passed    0.70 sec
+      Start 24: quantum_plot
+21/29 Test  #8: lcgcd_oracle .....................   Passed    1.11 sec
+      Start 25: quantization_plot
+22/29 Test #20: quantum_lcosd ....................   Passed    1.37 sec
+      Start 26: quantum_sim_cli
+23/29 Test #24: quantum_plot .....................   Passed    5.38 sec
+      Start 27: quantum_exact
+24/29 Test #27: quantum_exact ....................   Passed    0.26 sec
+      Start 28: quantum_exact_sim_cli
+25/29 Test #28: quantum_exact_sim_cli ............   Passed    0.07 sec
+      Start 29: surface_gcd
+26/29 Test #23: quantum_surface ..................   Passed    6.61 sec
+27/29 Test #25: quantization_plot ................   Passed    6.08 sec
+28/29 Test #26: quantum_sim_cli ..................   Passed    6.90 sec
+29/29 Test #29: surface_gcd ......................   Passed    3.17 sec
+
+100% tests passed, 0 tests failed out of 29
+
+Total Test time (real) =   9.65 sec

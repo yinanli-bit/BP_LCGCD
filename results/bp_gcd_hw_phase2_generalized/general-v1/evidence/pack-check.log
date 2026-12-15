@@ -1,0 +1,59 @@
+pilot u9 10 1500 22 PASS
+pilot r9 10 1500 21 PASS
+pilot gross 10 1500 21 PASS
+screen u9 10 4000 35 PASS
+screen r9 10 4000 34 PASS
+screen gross 10 4000 34 PASS
+tune u9 10 4000 36 PASS
+tune r9 10 4000 35 PASS
+tune gross 10 4000 35 PASS
+ablation u9 10 10000 50 PASS
+ablation r9 10 10000 49 PASS
+ablation gross 10 10000 49 PASS
+u5 10 P1-R + P2 same frames PASS
+main u5 10 20000 37 PASS
+u7 10 P1-R + P2 same frames PASS
+main u7 10 20000 37 PASS
+u9 10 P1-R + P2 same frames PASS
+main u9 10 20000 37 PASS
+main r5 10 12000 36 PASS
+main r7 10 12000 36 PASS
+main r9 10 12000 36 PASS
+main gross 10 12000 36 PASS
+u5 7 P1-R + P2 same frames PASS
+main u5 7 20000 37 PASS
+u7 7 P1-R + P2 same frames PASS
+main u7 7 20000 37 PASS
+u9 7 P1-R + P2 same frames PASS
+main u9 7 20000 37 PASS
+main r5 7 12000 36 PASS
+main r7 7 12000 36 PASS
+main r9 7 12000 36 PASS
+main gross 7 12000 36 PASS
+u5 5 P1-R + P2 same frames PASS
+main u5 5 20000 37 PASS
+u7 5 P1-R + P2 same frames PASS
+main u7 5 20000 37 PASS
+u9 5 P1-R + P2 same frames PASS
+main u9 5 20000 37 PASS
+main r5 5 12000 36 PASS
+main r7 5 12000 36 PASS
+main r9 5 12000 36 PASS
+main gross 5 12000 36 PASS
+holdout u5 10 12000 21 PASS
+holdout u7 10 12000 21 PASS
+holdout u9 10 12000 21 PASS
+holdout r5 10 12000 20 PASS
+holdout r7 10 12000 20 PASS
+holdout r9 10 12000 20 PASS
+holdout gross 10 12000 20 PASS
+history u9 10 4000 36 PASS
+history r9 10 4000 35 PASS
+history gross 10 4000 35 PASS
+gate u5 10 12000 8 PASS
+gate u7 10 12000 8 PASS
+gate u9 10 12000 8 PASS
+gate r5 10 12000 7 PASS
+gate r7 10 12000 7 PASS
+gate r9 10 12000 7 PASS
+gate gross 10 12000 7 PASS

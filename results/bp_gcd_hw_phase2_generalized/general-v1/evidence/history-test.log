@@ -1,0 +1,97 @@
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (6.1s)
+-- Generating done (0.3s)
+-- Build files have been written to: /home/liyinan/BP_LCGCD_CProject/build/p2g-next
+[  3%] Building C object CMakeFiles/bplcgcd_gf2.dir/src/core/gf2.c.o
+[  7%] Building C object CMakeFiles/bplcgcd_gf2.dir/src/core/systematic.c.o
+[ 11%] Linking C static library libbplcgcd_gf2.a
+[ 11%] Built target bplcgcd_gf2
+[ 18%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/trellis.c.o
+[ 18%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/tep.c.o
+[ 25%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/slva.c.o
+[ 25%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/local_constraints.c.o
+[ 29%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/viterbi.c.o
+[ 33%] Linking C static library libbplcgcd_search.a
+[ 33%] Built target bplcgcd_search
+[ 48%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/core/quantization.c.o
+[ 48%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/channel/quantum_channel.c.o
+[ 48%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/core/quantum.c.o
+[ 48%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/qbp.c.o
+[ 51%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_soft.c.o
+[ 55%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_decoder.c.o
+[ 59%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_bounds.c.o
+[ 62%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_exact_gcd.c.o
+[ 66%] Linking C static library libbplcgcd_quantum.a
+[ 66%] Built target bplcgcd_quantum
+[ 74%] Building CXX object CMakeFiles/surface_gcd.dir/src/decoders/surface_gcd.cpp.o
+[ 74%] Building CXX object CMakeFiles/bplcgcd_osd.dir/src/decoders/quantum_osd.cpp.o
+[ 81%] Building CXX object CMakeFiles/css_gcd.dir/src/decoders/css_gcd.cpp.o
+[ 81%] Building CXX object CMakeFiles/bplcgcd_osd.dir/src/decoders/quantum_lcosd.cpp.o
+[ 85%] Linking CXX static library libsurface_gcd.a
+[ 85%] Built target surface_gcd
+[ 88%] Linking CXX static library libcss_gcd.a
+[ 88%] Built target css_gcd
+[ 92%] Linking CXX static library libbplcgcd_osd.a
+[ 92%] Built target bplcgcd_osd
+[ 96%] Building CXX object CMakeFiles/css_sim.dir/src/apps/css_sim.cpp.o
+[100%] Linking CXX executable css_sim
+[100%] Built target css_sim
+[ 13%] Built target bplcgcd_gf2
+[ 40%] Built target bplcgcd_search
+[ 81%] Built target bplcgcd_quantum
+[ 90%] Built target css_gcd
+[ 95%] Building CXX object CMakeFiles/css_gcd_test.dir/tests/css_gcd_test.cpp.o
+[100%] Linking CXX executable css_gcd_test
+[100%] Built target css_gcd_test
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/p2g-next
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/p2g-next/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/p2g-next/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/p2g-next/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/p2g-next/DartConfiguration.tcl
+Test project /home/liyinan/BP_LCGCD_CProject/build/p2g-next
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 30
+    Start 30: css_gcd
+
+30: Test command: /home/liyinan/BP_LCGCD_CProject/.venv/bin/python "/home/liyinan/BP_LCGCD_CProject/tests/css_gcd_test.py" "/home/liyinan/BP_LCGCD_CProject/build/p2g-next/css_gcd_test"
+30: Working Directory: /home/liyinan/BP_LCGCD_CProject/build/p2g-next
+30: Test timeout computed to be: 180
+30: u5 41 1 5 20 20 PASS
+30: u7 85 1 7 42 42 PASS
+30: u9 145 1 9 72 72 PASS
+30: r5 25 1 5 12 12 PASS
+30: r7 49 1 7 24 24 PASS
+30: r9 81 1 9 40 40 PASS
+30: gross 144 12 12 66 66 PASS
+30: n=41 direct=40 failed=88 full_words_checked=50688 PASS
+30: n=85 direct=24 failed=104 full_words_checked=59904 PASS
+30: n=145 direct=15 failed=113 full_words_checked=65088 PASS
+30: n=25 direct=66 failed=62 full_words_checked=35712 PASS
+30: n=49 direct=34 failed=94 full_words_checked=54144 PASS
+30: n=81 direct=17 failed=111 full_words_checked=63936 PASS
+30: n=144 direct=75 failed=53 full_words_checked=30528 PASS
+30: bounded calls=966 GE=0 wrapped allocations=0
+1/1 Test #30: css_gcd ..........................   Passed    2.34 sec
+
+The following tests passed:
+	css_gcd
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   2.38 sec

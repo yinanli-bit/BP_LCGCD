@@ -1,0 +1,131 @@
+[  2%] Building C object CMakeFiles/bplcgcd_gf2.dir/src/core/systematic.c.o
+[  2%] Building C object CMakeFiles/bplcgcd_gf2.dir/src/core/gf2.c.o
+[  3%] Linking C static library libbplcgcd_gf2.a
+[  3%] Built target bplcgcd_gf2
+[  4%] Building C object CMakeFiles/bplcgcd_channel.dir/src/channel/channel.c.o
+[  5%] Building C object CMakeFiles/systematic_test.dir/tests/systematic_test.c.o
+[  6%] Building C object CMakeFiles/gf2_test.dir/tests/gf2_test.c.o
+[  7%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/local_constraints.c.o
+[  8%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/trellis.c.o
+[  9%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/viterbi.c.o
+[ 10%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/tep.c.o
+[ 11%] Building C object CMakeFiles/bplcgcd_search.dir/src/search/slva.c.o
+[ 13%] Linking C static library libbplcgcd_channel.a
+[ 13%] Built target bplcgcd_channel
+[ 14%] Linking C executable gf2_test
+[ 15%] Linking C static library libbplcgcd_search.a
+[ 16%] Linking C executable systematic_test
+[ 16%] Built target bplcgcd_search
+[ 17%] Building C object CMakeFiles/bplcgcd_decoder.dir/src/decoders/decoder.c.o
+[ 18%] Building C object CMakeFiles/tep_test.dir/tests/tep_test.c.o
+[ 19%] Building C object CMakeFiles/viterbi_test.dir/tests/viterbi_test.c.o
+[ 20%] Building C object CMakeFiles/slva_test.dir/tests/slva_test.c.o
+[ 22%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/core/quantum.c.o
+[ 22%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/core/quantization.c.o
+[ 23%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/channel/quantum_channel.c.o
+[ 23%] Built target systematic_test
+[ 25%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/qbp.c.o
+[ 25%] Built target gf2_test
+[ 26%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_soft.c.o
+[ 27%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_decoder.c.o
+[ 28%] Linking C executable viterbi_test
+[ 29%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_bounds.c.o
+[ 30%] Building C object CMakeFiles/bplcgcd_quantum.dir/src/decoders/quantum_exact_gcd.c.o
+[ 31%] Linking C executable tep_test
+[ 32%] Linking C static library libbplcgcd_decoder.a
+[ 33%] Linking C executable slva_test
+[ 33%] Built target bplcgcd_decoder
+[ 34%] Building C object CMakeFiles/decoder_test.dir/tests/decoder_test.c.o
+[ 35%] Building C object CMakeFiles/bplcgcd_simulation.dir/src/simulation/simulation.c.o
+[ 36%] Building C object CMakeFiles/lcgcd_test.dir/tests/lcgcd_test.c.o
+[ 38%] Building C object CMakeFiles/gcd_test.dir/tests/gcd_test.c.o
+[ 38%] Built target viterbi_test
+[ 38%] Built target tep_test
+[ 39%] Building C object CMakeFiles/channel_test.dir/tests/channel_test.c.o
+[ 40%] Building C object CMakeFiles/lcgcd_oracle_test.dir/tests/lcgcd_oracle_test.c.o
+[ 41%] Linking C static library libbplcgcd_quantum.a
+[ 41%] Built target bplcgcd_quantum
+[ 41%] Built target slva_test
+[ 42%] Building C object CMakeFiles/local_constraints_test.dir/tests/local_constraints_test.c.o
+[ 43%] Building C object CMakeFiles/trellis_test.dir/tests/trellis_test.c.o
+[ 44%] Linking C executable lcgcd_test
+[ 45%] Linking C static library libbplcgcd_simulation.a
+[ 46%] Linking C executable channel_test
+[ 47%] Linking C executable gcd_test
+[ 47%] Built target bplcgcd_simulation
+[ 48%] Building C object CMakeFiles/quantum_test.dir/tests/quantum_test.c.o
+[ 50%] Linking C executable decoder_test
+[ 50%] Built target lcgcd_test
+[ 51%] Linking C executable local_constraints_test
+[ 52%] Linking C executable trellis_test
+[ 53%] Building C object CMakeFiles/qbp_test.dir/tests/qbp_test.c.o
+[ 53%] Built target gcd_test
+[ 53%] Built target channel_test
+[ 54%] Building C object CMakeFiles/quantum_decoder_test.dir/tests/quantum_decoder_test.c.o
+[ 55%] Building CXX object CMakeFiles/quantum_osd_test.dir/tests/quantum_osd_test.cpp.o
+[ 56%] Linking C executable quantum_test
+[ 56%] Built target decoder_test
+[ 56%] Built target local_constraints_test
+[ 56%] Built target trellis_test
+[ 57%] Building C object CMakeFiles/quantum_multi_alpha_test.dir/tests/quantum_multi_alpha_test.c.o
+[ 58%] Building CXX object CMakeFiles/quantum_lcosd_test.dir/tests/quantum_lcosd_test.cpp.o
+[ 59%] Building CXX object CMakeFiles/quantum_exact_test.dir/tests/quantum_exact_test.cpp.o
+[ 59%] Built target quantum_test
+[ 60%] Building CXX object CMakeFiles/surface_gcd.dir/src/decoders/surface_gcd.cpp.o
+[ 61%] Linking C executable lcgcd_oracle_test
+[ 63%] Linking C executable quantum_multi_alpha_test
+[ 63%] Built target lcgcd_oracle_test
+[ 64%] Building CXX object CMakeFiles/css_gcd.dir/src/decoders/css_gcd.cpp.o
+[ 65%] Linking C executable qbp_test
+[ 65%] Built target quantum_multi_alpha_test
+[ 66%] Building CXX object CMakeFiles/bplcgcd_osd.dir/src/decoders/quantum_osd.cpp.o
+[ 66%] Built target qbp_test
+[ 67%] Building C object CMakeFiles/quantization_test.dir/tests/quantization_test.c.o
+[ 68%] Linking C executable quantization_test
+[ 69%] Linking C executable quantum_decoder_test
+[ 69%] Built target quantization_test
+[ 70%] Building C object CMakeFiles/quantum_surface_test.dir/tests/quantum_surface_test.c.o
+[ 70%] Built target quantum_decoder_test
+[ 71%] Linking C executable quantum_surface_test
+[ 72%] Building C object CMakeFiles/simulation_test.dir/tests/simulation_test.c.o
+[ 73%] Linking CXX executable quantum_exact_test
+[ 73%] Built target quantum_surface_test
+[ 75%] Linking C executable simulation_test
+[ 76%] Building C object CMakeFiles/simulation_pair_test.dir/tests/simulation_pair_test.c.o
+[ 77%] Linking CXX executable quantum_lcosd_test
+[ 77%] Built target quantum_exact_test
+[ 78%] Building CXX object CMakeFiles/bplcgcd_osd.dir/src/decoders/quantum_lcosd.cpp.o
+[ 78%] Built target simulation_test
+[ 79%] Linking C executable simulation_pair_test
+[ 79%] Built target quantum_lcosd_test
+[ 79%] Built target simulation_pair_test
+[ 80%] Linking CXX static library libsurface_gcd.a
+[ 80%] Built target surface_gcd
+[ 81%] Building CXX object CMakeFiles/surface_gcd_test.dir/tests/surface_gcd_test.cpp.o
+[ 82%] Linking CXX static library libcss_gcd.a
+[ 82%] Built target css_gcd
+[ 83%] Building CXX object CMakeFiles/css_gcd_test.dir/tests/css_gcd_test.cpp.o
+[ 84%] Linking CXX static library libbplcgcd_osd.a
+[ 84%] Built target bplcgcd_osd
+[ 85%] Building CXX object CMakeFiles/quantum_exact_sim.dir/src/apps/quantum_exact_sim.cpp.o
+[ 88%] Building CXX object CMakeFiles/surface_sim.dir/src/apps/surface_sim.cpp.o
+[ 88%] Building C object CMakeFiles/quantum_sim_shared_bp.dir/src/apps/main.c.o
+[ 89%] Building CXX object CMakeFiles/css_sim.dir/src/apps/css_sim.cpp.o
+[ 90%] Building C object CMakeFiles/bp_lcgcd.dir/src/apps/main.c.o
+[ 91%] Linking CXX executable quantum_osd_test
+[ 93%] Building C object CMakeFiles/quantum_sim_shared_bp.dir/tests/qbp_call_counter.c.o
+[ 93%] Linking CXX executable bp_lcgcd
+[ 94%] Linking CXX executable quantum_sim_shared_bp
+[ 94%] Built target quantum_osd_test
+[ 94%] Built target bp_lcgcd
+[ 94%] Built target quantum_sim_shared_bp
+[ 95%] Linking CXX executable surface_gcd_test
+[ 96%] Linking CXX executable quantum_exact_sim
+[ 96%] Built target surface_gcd_test
+[ 97%] Linking CXX executable css_gcd_test
+[ 97%] Built target quantum_exact_sim
+[ 97%] Built target css_gcd_test
+[ 98%] Linking CXX executable css_sim
+[ 98%] Built target css_sim
+[100%] Linking CXX executable surface_sim
+[100%] Built target surface_sim
