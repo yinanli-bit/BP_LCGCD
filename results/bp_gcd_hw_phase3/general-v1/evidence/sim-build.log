@@ -1,0 +1,38 @@
+[ 12%] Built target bplcgcd_gf2
+[ 36%] Built target bplcgcd_search
+[ 68%] Built target bplcgcd_quantum
+[ 88%] Built target bplcgcd_osd
+[ 88%] Built target css_gcd
+[ 92%] Built target multi_gcd_192
+[ 96%] Building CXX object CMakeFiles/multi_sim_192.dir/src/apps/multi_sim.cpp.o
+[100%] Linking CXX executable multi_sim_192
+[100%] Built target multi_sim_192
+[ 11%] Built target bplcgcd_gf2
+[ 34%] Built target bplcgcd_search
+[ 65%] Built target bplcgcd_quantum
+[ 76%] Built target bplcgcd_osd
+[ 84%] Built target css_gcd_320
+[ 92%] Built target multi_gcd_320
+[ 96%] Building CXX object CMakeFiles/multi_sim_320.dir/src/apps/multi_sim.cpp.o
+[100%] Linking CXX executable multi_sim_320
+[100%] Built target multi_sim_320
+[ 11%] Built target bplcgcd_gf2
+[ 34%] Built target bplcgcd_search
+[ 65%] Built target bplcgcd_quantum
+[ 76%] Built target bplcgcd_osd
+[ 84%] Built target css_gcd_448
+[ 92%] Built target multi_gcd_448
+[ 96%] Building CXX object CMakeFiles/multi_sim_448.dir/src/apps/multi_sim.cpp.o
+[100%] Linking CXX executable multi_sim_448
+[100%] Built target multi_sim_448
+[ 12%] Built target bplcgcd_gf2
+[ 37%] Built target bplcgcd_search
+[ 70%] Built target bplcgcd_quantum
+[ 79%] Building CXX object CMakeFiles/surface_gcd.dir/src/decoders/surface_gcd.cpp.o
+[ 87%] Built target css_gcd
+[ 91%] Built target bplcgcd_osd
+[ 95%] Linking CXX static library libsurface_gcd.a
+[ 95%] Built target surface_gcd
+[100%] Building CXX object CMakeFiles/css_sim.dir/src/apps/css_sim.cpp.o
+[100%] Linking CXX executable css_sim
+[100%] Built target css_sim

@@ -1,0 +1,50 @@
+pilot 12 shards PASS
+select 20 shards PASS
+iterate 24 shards PASS
+refine 32 shards PASS
+choose 40 shards PASS
+paper 24 shards PASS
+ablate 48 shards PASS
+reference 20 shards PASS
+main 440 shards PASS
+holdout 220 shards PASS
+cost 96 shards PASS
+84 points 976 shards 976000 BP trials 780624 triggers including repeated samples
+u5 41 1 5 20 20 PASS
+u7 85 1 7 42 42 PASS
+u9 145 1 9 72 72 PASS
+u11 221 1 11 110 110 PASS
+u13 313 1 13 156 156 PASS
+u15 421 1 15 210 210 PASS
+r5 25 1 5 12 12 PASS
+r7 49 1 7 24 24 PASS
+r9 81 1 9 40 40 PASS
+r11 121 1 11 60 60 PASS
+r13 169 1 13 84 84 PASS
+r15 225 1 15 112 112 PASS
+gross 144 12 12 66 66 PASS
+u5 P2G-main 20000 12726 BP alignment PASS
+u7 P2G-main 20000 16247 BP alignment PASS
+u9 P2G-main 20000 18481 BP alignment PASS
+u11 P2-A 10000 9742 BP alignment PASS
+u13 P2-A 10000 9896 BP alignment PASS
+u15 P3-reference 5000 4989 BP alignment PASS
+r5 P2G-main 12000 6660 BP alignment PASS
+r7 P2G-main 12000 8782 BP alignment PASS
+r9 P2G-main 12000 10240 BP alignment PASS
+r11 P3-reference 5000 4615 BP alignment PASS
+r13 P3-reference 5000 4840 BP alignment PASS
+r15 P3-reference 5000 4919 BP alignment PASS
+gross P2G-main 12000 4821 BP alignment PASS
+banks.csv recomputed PASS
+benchmark.csv recomputed PASS
+cases.csv recomputed PASS
+configs.csv recomputed PASS
+coverage.csv recomputed PASS
+hardware.csv recomputed PASS
+interaction.csv recomputed PASS
+paired.csv recomputed PASS
+pareto.csv recomputed PASS
+summary.csv recomputed PASS
+work.csv recomputed PASS
+10 PNG / PDF pairs PASS

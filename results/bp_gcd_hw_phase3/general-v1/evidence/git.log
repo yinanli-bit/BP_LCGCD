@@ -1,0 +1,50 @@
+Temporary index check including OSD curves (working index unchanged)
+Source base 0a4be0c0056b29c537bbbf52d144d8c930eef31d
+.gitignore
+CMakeLists.txt
+docs/hw_p3_generalized/README.md
+docs/hw_p3_generalized/algorithm.md
+docs/hw_p3_generalized/experiments.md
+docs/hw_p3_generalized/hardware.md
+docs/hw_p3_generalized/matrices.md
+include/bplcgcd/css_gcd.hpp
+include/bplcgcd/multi_gcd.hpp
+src/apps/css_experiment.hpp
+src/apps/css_sim.cpp
+src/apps/multi_sim.cpp
+src/decoders/multi_gcd.cpp
+tests/multi_gcd_test.cpp
+tests/multi_gcd_test.py
+tools/hw_p3/matrices.py
+tools/hw_p3/osd_curves/build.sh
+tools/hw_p3/osd_curves/report.py
+tools/hw_p3/osd_curves/run_curves.py
+tools/hw_p3/osd_curves/simulate.cpp
+tools/hw_p3/pack.py
+tools/hw_p3/plans/ablate.txt
+tools/hw_p3/plans/choose.txt
+tools/hw_p3/plans/cost.txt
+tools/hw_p3/plans/holdout.txt
+tools/hw_p3/plans/iterate.txt
+tools/hw_p3/plans/main.txt
+tools/hw_p3/plans/paper.txt
+tools/hw_p3/plans/pilot.txt
+tools/hw_p3/plans/reference.txt
+tools/hw_p3/plans/refine.txt
+tools/hw_p3/plans/select.txt
+tools/hw_p3/plot.py
+tools/hw_p3/resources.py
+tools/hw_p3/run.py
+tools/hw_p3/summary.py
+tools/hw_p3/verify.py
+Formal result files 206
+OSD supplement files 46
+Local raw files in index 0
+.gitignore:30:/results/bp_gcd_hw_phase3/*/local/	results/bp_gcd_hw_phase3/general-v1/local/osd_curves/u13_p12_00000.csv.gz
+results/bp_gcd_hw_phase3/general-v1/acceptance_report.md
+results/bp_gcd_hw_phase3/general-v1/osd_curves/README.md
+results/bp_gcd_hw_phase3/general-v1/osd_curves/figures/11_osd_vs_p.pdf
+results/bp_gcd_hw_phase3/general-v1/osd_curves/figures/11_osd_vs_p.png
+results/bp_gcd_hw_phase3/general-v1/osd_curves/figures/12_osd_distance.pdf
+results/bp_gcd_hw_phase3/general-v1/osd_curves/figures/12_osd_distance.png
+PASS

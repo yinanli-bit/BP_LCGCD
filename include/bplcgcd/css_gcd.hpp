@@ -8,7 +8,12 @@ extern "C" {
 
 namespace css
 {
-constexpr int N = 192, MaxBases = 16, MaxL = 256, MaxProbes = 256;
+#if defined(BPLCGCD_CSS_WIDTH)
+constexpr int N = BPLCGCD_CSS_WIDTH; // isolated wider P3 binaries
+#else
+constexpr int N = 192;
+#endif
+constexpr int MaxBases = 16, MaxL = 256, MaxProbes = 256;
 using Bits = std::bitset<N>;
 struct Pair {
     Bits x, z;

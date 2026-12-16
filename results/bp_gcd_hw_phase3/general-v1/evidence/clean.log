@@ -1,0 +1,68 @@
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/p3-clean.YtukTM
+Test project /home/liyinan/BP_LCGCD_CProject/build/p3-clean.YtukTM
+      Start  1: quantization
+      Start  2: gf2
+      Start  3: systematic
+      Start  4: decoder
+ 1/31 Test  #1: quantization .....................   Passed    0.01 sec
+      Start  5: tep
+ 2/31 Test  #2: gf2 ..............................   Passed    0.01 sec
+      Start  6: gcd
+ 3/31 Test  #3: systematic .......................   Passed    0.01 sec
+      Start  7: lcgcd
+ 4/31 Test  #4: decoder ..........................   Passed    0.01 sec
+      Start  8: lcgcd_oracle
+ 5/31 Test  #5: tep ..............................   Passed    0.01 sec
+      Start  9: channel
+ 6/31 Test  #6: gcd ..............................   Passed    0.01 sec
+      Start 10: simulation
+ 7/31 Test  #7: lcgcd ............................   Passed    0.01 sec
+      Start 11: simulation_pair
+ 8/31 Test  #9: channel ..........................   Passed    0.01 sec
+      Start 12: local_constraints
+ 9/31 Test #10: simulation .......................   Passed    0.01 sec
+      Start 13: trellis
+10/31 Test #12: local_constraints ................   Passed    0.00 sec
+      Start 14: viterbi
+11/31 Test #11: simulation_pair ..................   Passed    0.01 sec
+      Start 15: slva
+12/31 Test #13: trellis ..........................   Passed    0.01 sec
+      Start 16: quantum
+13/31 Test #14: viterbi ..........................   Passed    0.01 sec
+      Start 17: qbp
+14/31 Test #16: quantum ..........................   Passed    0.00 sec
+      Start 18: quantum_decoder
+15/31 Test #15: slva .............................   Passed    0.01 sec
+      Start 19: quantum_osd
+16/31 Test #17: qbp ..............................   Passed    0.01 sec
+      Start 20: quantum_lcosd
+17/31 Test #19: quantum_osd ......................   Passed    0.07 sec
+      Start 21: quantum_multi_alpha
+18/31 Test #21: quantum_multi_alpha ..............   Passed    0.01 sec
+      Start 22: qldpc_generator
+19/31 Test #22: qldpc_generator ..................   Passed    0.27 sec
+      Start 23: quantum_surface
+20/31 Test #18: quantum_decoder ..................   Passed    0.39 sec
+      Start 24: quantum_plot
+21/31 Test  #8: lcgcd_oracle .....................   Passed    0.64 sec
+      Start 25: quantization_plot
+22/31 Test #20: quantum_lcosd ....................   Passed    0.72 sec
+      Start 26: quantum_sim_cli
+23/31 Test #24: quantum_plot .....................   Passed    3.59 sec
+      Start 27: quantum_exact
+24/31 Test #27: quantum_exact ....................   Passed    0.14 sec
+      Start 28: quantum_exact_sim_cli
+25/31 Test #28: quantum_exact_sim_cli ............   Passed    0.11 sec
+      Start 29: surface_gcd
+26/31 Test #23: quantum_surface ..................   Passed    3.97 sec
+      Start 30: css_gcd
+27/31 Test #25: quantization_plot ................   Passed    3.83 sec
+      Start 31: multi_gcd
+28/31 Test #26: quantum_sim_cli ..................   Passed    4.30 sec
+29/31 Test #29: surface_gcd ......................   Passed    1.90 sec
+30/31 Test #30: css_gcd ..........................   Passed    1.83 sec
+31/31 Test #31: multi_gcd ........................   Passed    2.80 sec
+
+100% tests passed, 0 tests failed out of 31
+
+Total Test time (real) =   7.29 sec

@@ -1,0 +1,12 @@
+{"code": "gross", "p": 10, "frames": 3000, "seed": 6201, "legacy": false, "first": 0, "count": 1000, "name": "gross_10_00000.gz", "sha": "09b183d4a517f5852f71653fa02c95cbd9537ff7346a249d6f475bc048d2cb76"}
+{"code": "gross", "p": 10, "frames": 3000, "seed": 6201, "legacy": false, "first": 1000, "count": 1000, "name": "gross_10_01000.gz", "sha": "8d414d2dcf98488fefedd839633765abc3acac1db4244ead044f0e3a37ece4f8"}
+{"code": "gross", "p": 10, "frames": 3000, "seed": 6201, "legacy": false, "first": 2000, "count": 1000, "name": "gross_10_02000.gz", "sha": "fbdd6a8b78170c118b6c25b0fbaaa336bd127ed358079444243a1e4d84c2e21a"}
+{"code": "u9", "p": 10, "frames": 3000, "seed": 6201, "legacy": false, "first": 0, "count": 1000, "name": "u9_10_00000.gz", "sha": "dde442fe7726aa047d76127b358cd1501db25c043d16edee0d308603f0529829"}
+{"code": "u9", "p": 10, "frames": 3000, "seed": 6201, "legacy": false, "first": 1000, "count": 1000, "name": "u9_10_01000.gz", "sha": "4b6750ebc7a851321836b2b7bd2519892db760f48ffea7b89e780e5c47b4ca5c"}
+{"code": "u9", "p": 10, "frames": 3000, "seed": 6201, "legacy": false, "first": 2000, "count": 1000, "name": "u9_10_02000.gz", "sha": "e8b34a9ba46833d4609b6ca545a73064d3748c4ed872d32ad1ccff7e0a50d369"}
+{"code": "r13", "p": 10, "frames": 3000, "seed": 6201, "legacy": false, "first": 0, "count": 1000, "name": "r13_10_00000.gz", "sha": "6b58f99cdb5b3fb1e356406ba060c9b0069751306fe347107bd38b409328a6a7"}
+{"code": "r13", "p": 10, "frames": 3000, "seed": 6201, "legacy": false, "first": 1000, "count": 1000, "name": "r13_10_01000.gz", "sha": "318e021342e3fb82d6d0ec5e64a6b5d0eafdf0319953d8e0dd55b762e0686d1d"}
+{"code": "r13", "p": 10, "frames": 3000, "seed": 6201, "legacy": false, "first": 2000, "count": 1000, "name": "r13_10_02000.gz", "sha": "2d9dea2e5cb87fc2fe566da5428538235f787597aeb97ac24bcb09953e07c755"}
+{"code": "u13", "p": 10, "frames": 3000, "seed": 6201, "legacy": false, "first": 0, "count": 1000, "name": "u13_10_00000.gz", "sha": "dcdb5b46c94318822f567feef7af9dd27f15079ab42a324a112b83391d05b893"}
+{"code": "u13", "p": 10, "frames": 3000, "seed": 6201, "legacy": false, "first": 1000, "count": 1000, "name": "u13_10_01000.gz", "sha": "f9a0880cd1559fc23e50fc84192080d84e64f598f82f50a1ac8f955fedb8a799"}
+{"code": "u13", "p": 10, "frames": 3000, "seed": 6201, "legacy": false, "first": 2000, "count": 1000, "name": "u13_10_02000.gz", "sha": "cf947b153a2f7860deb378b0a8aa6f715a42b6f5365cf94396ea4f3f03c62bb3"}

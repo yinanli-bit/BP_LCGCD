@@ -1,0 +1,10 @@
+frames 426000
+triggered 314762
+direct_masks 436224
+new_lcosd 130557
+426 shards PASS, one original qOSD-10 winner and 1024 direct LU checks per shard
+rebuilt diagnostic SHA256 replay u9_p10_00000.csv.gz n=145 frames=1000 triggered=929 direct_masks=1024 new_lcosd=0 PASS
+rebuilt diagnostic SHA256 replay r11_p10_05000.csv.gz n=121 frames=1000 triggered=933 direct_masks=1024 new_lcosd=933 PASS
+rebuilt diagnostic SHA256 replay gross_p12_00000.csv.gz n=144 frames=1000 triggered=665 direct_masks=1024 new_lcosd=665 PASS
+rebuilt diagnostic SHA256 replay u13_p12_00000.csv.gz n=313 frames=1000 triggered=999 direct_masks=1024 new_lcosd=999 PASS
+All 34 frames NPZ, manifest, 2 CSV and 2 PNG/PDF pairs byte-identical on repack + regeneration PASS

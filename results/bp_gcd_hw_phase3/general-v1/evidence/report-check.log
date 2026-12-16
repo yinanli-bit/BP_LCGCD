@@ -1,0 +1,9 @@
+docs/hw_p3_generalized/matrices.md local links PASS
+docs/hw_p3_generalized/experiments.md local links PASS
+docs/hw_p3_generalized/algorithm.md local links PASS
+docs/hw_p3_generalized/README.md local links PASS
+docs/hw_p3_generalized/hardware.md local links PASS
+results/bp_gcd_hw_phase3/general-v1/acceptance_report.md local links PASS
+results/bp_gcd_hw_phase3/general-v1/reproduce.md local links PASS
+26 rows benchmark / holdout + paired intervals PASS
+10 redrawn images identical PASS

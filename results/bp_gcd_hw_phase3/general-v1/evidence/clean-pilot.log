@@ -1,0 +1,12 @@
+pilot gross_10_02000.gz fbdd6a8b78 n=144 width=192 frames=1000 triggers=388 arms=12 PASS
+pilot gross_10_01000.gz 8d414d2dcf n=144 width=192 frames=1000 triggers=384 arms=12 PASS
+pilot gross_10_00000.gz 09b183d4a5 n=144 width=192 frames=1000 triggers=394 arms=12 PASS
+pilot u9_10_01000.gz 4b6750ebc7 n=145 width=192 frames=1000 triggers=902 arms=12 PASS
+pilot u9_10_00000.gz dde442fe77 n=145 width=192 frames=1000 triggers=916 arms=12 PASS
+pilot u9_10_02000.gz e8b34a9ba4 n=145 width=192 frames=1000 triggers=918 arms=12 PASS
+pilot r13_10_01000.gz 318e021342 n=169 width=192 frames=1000 triggers=968 arms=12 PASS
+pilot r13_10_00000.gz 6b58f99cdb n=169 width=192 frames=1000 triggers=972 arms=12 PASS
+pilot r13_10_02000.gz 2d9dea2e5c n=169 width=192 frames=1000 triggers=960 arms=12 PASS
+pilot u13_10_00000.gz dcdb5b46c9 n=313 width=320 frames=1000 triggers=989 arms=12 PASS
+pilot u13_10_01000.gz f9a0880cd1 n=313 width=320 frames=1000 triggers=992 arms=12 PASS
+pilot u13_10_02000.gz cf947b153a n=313 width=320 frames=1000 triggers=992 arms=12 PASS

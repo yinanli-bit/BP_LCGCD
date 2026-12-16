@@ -1,0 +1,55 @@
+Internal ctest changing into directory: /home/liyinan/BP_LCGCD_CProject/build/p3san
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/p3san/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/p3san/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/liyinan/BP_LCGCD_CProject/build/p3san/DartConfiguration.tcl
+Parse Config file:/home/liyinan/BP_LCGCD_CProject/build/p3san/DartConfiguration.tcl
+Test project /home/liyinan/BP_LCGCD_CProject/build/p3san
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 31
+    Start 31: multi_gcd
+
+31: Test command: /home/liyinan/BP_LCGCD_CProject/.venv/bin/python "/home/liyinan/BP_LCGCD_CProject/tests/multi_gcd_test.py" "/home/liyinan/BP_LCGCD_CProject/build/p3san/multi_gcd_test_192" "/home/liyinan/BP_LCGCD_CProject/build/p3san/multi_gcd_test_320" "/home/liyinan/BP_LCGCD_CProject/build/p3san/multi_gcd_test_448"
+31: Working Directory: /home/liyinan/BP_LCGCD_CProject/build/p3san
+31: Test timeout computed to be: 240
+31: u5 41 1 5 20 20 PASS
+31: u7 85 1 7 42 42 PASS
+31: u9 145 1 9 72 72 PASS
+31: u11 221 1 11 110 110 PASS
+31: u13 313 1 13 156 156 PASS
+31: u15 421 1 15 210 210 PASS
+31: r5 25 1 5 12 12 PASS
+31: r7 49 1 7 24 24 PASS
+31: r9 81 1 9 40 40 PASS
+31: r11 121 1 11 60 60 PASS
+31: r13 169 1 13 84 84 PASS
+31: r15 225 1 15 112 112 PASS
+31: gross 144 12 12 66 66 PASS
+31: n=41 width=192 banks=224 BP=24+24 full=3072 exhaustive=384 PASS
+31: n=85 width=192 banks=224 BP=15+33 full=4224 exhaustive=384 PASS
+31: n=145 width=192 banks=224 BP=3+45 full=5760 exhaustive=384 PASS
+31: n=25 width=192 banks=224 BP=25+23 full=2944 exhaustive=384 PASS
+31: n=49 width=192 banks=224 BP=16+32 full=4096 exhaustive=384 PASS
+31: n=81 width=192 banks=224 BP=11+37 full=4736 exhaustive=384 PASS
+31: n=121 width=192 banks=224 BP=5+43 full=5504 exhaustive=384 PASS
+31: n=169 width=192 banks=224 BP=5+43 full=5504 exhaustive=384 PASS
+31: n=144 width=192 banks=224 BP=33+15 full=1920 exhaustive=384 PASS
+31: online GE=0 wrapped allocations=0 BP=432
+31: n=221 width=320 banks=224 BP=3+45 full=5760 exhaustive=384 PASS
+31: n=313 width=320 banks=224 BP=2+46 full=5888 exhaustive=384 PASS
+31: n=225 width=320 banks=224 BP=1+47 full=6016 exhaustive=384 PASS
+31: online GE=0 wrapped allocations=0 BP=144
+31: n=421 width=448 banks=224 BP=1+47 full=6016 exhaustive=384 PASS
+31: online GE=0 wrapped allocations=0 BP=48
+1/1 Test #31: multi_gcd ........................   Passed   12.23 sec
+
+The following tests passed:
+	multi_gcd
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =  12.23 sec

@@ -1,0 +1,127 @@
+-- Configuring done (1.0s)
+-- Generating done (0.2s)
+-- Build files have been written to: /home/liyinan/BP_LCGCD_CProject/build/p3
+-- Configuring done (0.9s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/liyinan/BP_LCGCD_CProject/build/p3
+[  2%] Built target bplcgcd_gf2
+[  5%] Building C object CMakeFiles/systematic_test.dir/tests/systematic_test.c.o
+[  5%] Building C object CMakeFiles/bplcgcd_channel.dir/src/channel/channel.c.o
+[  5%] Building C object CMakeFiles/gf2_test.dir/tests/gf2_test.c.o
+[ 10%] Built target bplcgcd_search
+[ 12%] Building C object CMakeFiles/slva_test.dir/tests/slva_test.c.o
+[ 12%] Building C object CMakeFiles/tep_test.dir/tests/tep_test.c.o
+[ 14%] Building C object CMakeFiles/bplcgcd_decoder.dir/src/decoders/decoder.c.o
+[ 14%] Building C object CMakeFiles/viterbi_test.dir/tests/viterbi_test.c.o
+[ 22%] Built target bplcgcd_quantum
+[ 22%] Building C object CMakeFiles/quantization_test.dir/tests/quantization_test.c.o
+[ 23%] Building C object CMakeFiles/quantum_surface_test.dir/tests/quantum_surface_test.c.o
+[ 26%] Built target bplcgcd_osd
+[ 27%] Building C object CMakeFiles/quantum_test.dir/tests/quantum_test.c.o
+[ 28%] Linking C static library libbplcgcd_channel.a
+[ 29%] Linking C executable quantization_test
+[ 29%] Built target bplcgcd_channel
+[ 30%] Linking C executable quantum_surface_test
+[ 31%] Building C object CMakeFiles/qbp_test.dir/tests/qbp_test.c.o
+[ 32%] Linking C executable gf2_test
+[ 33%] Linking C executable viterbi_test
+[ 34%] Linking C executable tep_test
+[ 35%] Linking C executable systematic_test
+[ 36%] Linking C executable quantum_test
+[ 36%] Built target quantization_test
+[ 37%] Linking C executable slva_test
+[ 38%] Linking C static library libbplcgcd_decoder.a
+[ 39%] Building C object CMakeFiles/quantum_decoder_test.dir/tests/quantum_decoder_test.c.o
+[ 39%] Built target gf2_test
+[ 39%] Built target quantum_surface_test
+[ 39%] Built target viterbi_test
+[ 40%] Built target bplcgcd_decoder
+[ 40%] Building CXX object CMakeFiles/quantum_osd_test.dir/tests/quantum_osd_test.cpp.o
+[ 40%] Building CXX object CMakeFiles/quantum_lcosd_test.dir/tests/quantum_lcosd_test.cpp.o
+[ 41%] Building C object CMakeFiles/quantum_multi_alpha_test.dir/tests/quantum_multi_alpha_test.c.o
+[ 41%] Built target systematic_test
+[ 41%] Built target tep_test
+[ 42%] Building C object CMakeFiles/quantum_sim_shared_bp.dir/src/apps/main.c.o
+[ 43%] Building CXX object CMakeFiles/quantum_exact_test.dir/tests/quantum_exact_test.cpp.o
+[ 44%] Building CXX object CMakeFiles/quantum_exact_sim.dir/src/apps/quantum_exact_sim.cpp.o
+[ 44%] Built target quantum_test
+[ 44%] Built target slva_test
+[ 46%] Built target surface_gcd
+[ 47%] Built target css_gcd
+[ 49%] Built target css_gcd_320
+[ 50%] Building C object CMakeFiles/quantum_sim_shared_bp.dir/tests/qbp_call_counter.c.o
+[ 52%] Built target css_gcd_448
+[ 52%] Building C object CMakeFiles/bp_lcgcd.dir/src/apps/main.c.o
+[ 53%] Building C object CMakeFiles/bplcgcd_simulation.dir/src/simulation/simulation.c.o
+[ 54%] Linking C executable quantum_multi_alpha_test
+[ 54%] Linking CXX executable quantum_sim_shared_bp
+[ 55%] Linking C executable qbp_test
+[ 56%] Linking C static library libbplcgcd_simulation.a
+[ 56%] Built target quantum_multi_alpha_test
+[ 57%] Building C object CMakeFiles/decoder_test.dir/tests/decoder_test.c.o
+[ 57%] Built target bplcgcd_simulation
+[ 58%] Building C object CMakeFiles/gcd_test.dir/tests/gcd_test.c.o
+[ 59%] Linking CXX executable bp_lcgcd
+[ 59%] Built target quantum_sim_shared_bp
+[ 60%] Building C object CMakeFiles/lcgcd_test.dir/tests/lcgcd_test.c.o
+[ 60%] Built target qbp_test
+[ 61%] Building C object CMakeFiles/lcgcd_oracle_test.dir/tests/lcgcd_oracle_test.c.o
+[ 62%] Linking C executable gcd_test
+[ 63%] Linking C executable lcgcd_test
+[ 64%] Linking C executable decoder_test
+[ 64%] Built target bp_lcgcd
+[ 65%] Building C object CMakeFiles/channel_test.dir/tests/channel_test.c.o
+[ 66%] Linking CXX executable quantum_exact_sim
+[ 66%] Built target gcd_test
+[ 66%] Built target lcgcd_test
+[ 66%] Built target decoder_test
+[ 67%] Building C object CMakeFiles/simulation_test.dir/tests/simulation_test.c.o
+[ 68%] Building C object CMakeFiles/simulation_pair_test.dir/tests/simulation_pair_test.c.o
+[ 69%] Building C object CMakeFiles/local_constraints_test.dir/tests/local_constraints_test.c.o
+[ 70%] Linking C executable quantum_decoder_test
+[ 71%] Linking C executable channel_test
+[ 71%] Linking C executable simulation_test
+[ 72%] Linking C executable local_constraints_test
+[ 72%] Built target quantum_decoder_test
+[ 72%] Built target quantum_exact_sim
+[ 73%] Building C object CMakeFiles/trellis_test.dir/tests/trellis_test.c.o
+[ 74%] Building CXX object CMakeFiles/surface_sim.dir/src/apps/surface_sim.cpp.o
+[ 76%] Linking CXX executable quantum_exact_test
+[ 76%] Linking C executable simulation_pair_test
+[ 76%] Built target channel_test
+[ 77%] Building CXX object CMakeFiles/surface_gcd_test.dir/tests/surface_gcd_test.cpp.o
+[ 77%] Built target simulation_test
+[ 77%] Built target local_constraints_test
+[ 78%] Building CXX object CMakeFiles/css_gcd_test.dir/tests/css_gcd_test.cpp.o
+[ 79%] Built target css_sim
+[ 80%] Linking C executable trellis_test
+[ 80%] Built target simulation_pair_test
+[ 82%] Built target multi_gcd_192
+[ 82%] Linking C executable lcgcd_oracle_test
+[ 84%] Built target multi_gcd_320
+[ 85%] Built target multi_gcd_448
+[ 86%] Building CXX object CMakeFiles/multi_gcd_test_192.dir/tests/multi_gcd_test.cpp.o
+[ 87%] Building CXX object CMakeFiles/multi_gcd_test_320.dir/tests/multi_gcd_test.cpp.o
+[ 88%] Linking CXX executable quantum_lcosd_test
+[ 88%] Built target quantum_exact_test
+[ 89%] Building CXX object CMakeFiles/multi_gcd_test_448.dir/tests/multi_gcd_test.cpp.o
+[ 89%] Built target trellis_test
+[ 89%] Built target lcgcd_oracle_test
+[ 90%] Built target multi_sim_192
+[ 92%] Built target multi_sim_320
+[ 94%] Built target multi_sim_448
+[ 94%] Built target quantum_lcosd_test
+[ 95%] Linking CXX executable surface_gcd_test
+[ 96%] Linking CXX executable css_gcd_test
+[ 96%] Built target surface_gcd_test
+[ 96%] Built target css_gcd_test
+[ 97%] Linking CXX executable multi_gcd_test_192
+[ 98%] Linking CXX executable multi_gcd_test_320
+[ 99%] Linking CXX executable quantum_osd_test
+[100%] Linking CXX executable multi_gcd_test_448
+[100%] Built target multi_gcd_test_192
+[100%] Built target multi_gcd_test_320
+[100%] Built target quantum_osd_test
+[100%] Built target multi_gcd_test_448
+[100%] Linking CXX executable surface_sim
+[100%] Built target surface_sim

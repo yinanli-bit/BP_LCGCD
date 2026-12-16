@@ -24,3 +24,7 @@
 .venv/
 __pycache__/
 *.pyc
+
+# HW-P3 formal archive and compact observations
+!/results/bp_gcd_hw_phase3/
+/results/bp_gcd_hw_phase3/*/local/

@@ -1,0 +1,8 @@
+0a4be0c0056b29c537bbbf52d144d8c930eef31d
+ d3429964cd4ffe1abfc041c6ec8b8425cb174f40 third_party/ldpc (heads/main)
+Linux x86_64
+cmake version 3.28.3
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+Python 3.12.3
+2.5.5 3.11.2 13.0.0
